@@ -10,6 +10,7 @@ import ToolAlert from "./ToolAlert";
 import FileList from "./FileList";
 import ProgressBar from "./ProgressBar";
 import ToolResult from "./ToolResult";
+import { usePdfFirstPages } from "./usePdfFirstPages";
 import { useToolFiles } from "./useToolFiles";
 import { buttonPrimary } from "@/components/ui/styles";
 import { trackTool } from "@/lib/stats-client";
@@ -20,7 +21,9 @@ export default function MergePdfTool() {
   const t = useTranslations("ToolUi");
   const tt = useTranslations("Tools.merge-pdf");
   const te = useTranslations("ApiErrors");
-  const { files, ready, detecting, add, remove, move, clear } = useToolFiles(ACCEPTED);
+  const { files, ready, detecting, add, remove, move, reorder, clear } = useToolFiles(ACCEPTED);
+  // Preview (phase 20.2b): the first page of each file, in merge order.
+  const thumbs = usePdfFirstPages(files);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<Blob | null>(null);
   const [failed, setFailed] = useState<ApiErrorCode | null>(null);
@@ -59,7 +62,15 @@ export default function MergePdfTool() {
       <Dropzone onFiles={add} compact={files.length > 0} accept="application/pdf,.pdf" />
       {files.length > 0 && (
         <div className="rounded-2xl border border-border bg-surface shadow-card p-4 sm:p-6">
-          <FileList files={files} onRemove={remove} onMove={move} rejectLabel={t("onlyPdf")} />
+          {files.length > 1 && <p className="text-sm text-muted">{t("dragFilesHint")}</p>}
+          <FileList
+            files={files}
+            onRemove={remove}
+            onMove={move}
+            onReorder={reorder}
+            thumbs={thumbs}
+            rejectLabel={t("onlyPdf")}
+          />
           <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
             {progress !== null && <ProgressBar value={progress} label={t("working")} />}
             {failed && (

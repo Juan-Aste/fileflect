@@ -39,3 +39,9 @@ export function formatPageRanges(pages: Iterable<number>): string {
   }
   return parts.join(", ");
 }
+
+/** 0-based pages (in order) that are in none of `groups`, for showing what a split leaves out. */
+export function pagesNotIn(groups: readonly (readonly number[])[], pageCount: number): number[] {
+  const used = new Set(groups.flat());
+  return Array.from({ length: pageCount }, (_, i) => i).filter((i) => !used.has(i));
+}

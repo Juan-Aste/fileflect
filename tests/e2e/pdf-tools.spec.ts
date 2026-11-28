@@ -44,6 +44,20 @@ test.describe("tool: merge-pdf", () => {
     await page.getByRole("button", { name: "Bajar document.pdf" }).click();
     expect((await pdfOf(page, "Unir PDF")).labels).toEqual(["1 of 1", "1 of 3", "2 of 3", "3 of 3"]);
   });
+
+  test("shows the first page of each file and reorders them by dragging", async ({ page }) => {
+    await openWithFiles(page, "/es/unir-pdf", ["document.pdf", "document-1page.pdf"]);
+    await expect(page.getByRole("img", { name: "Primera página de document.pdf" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("img", { name: "Primera página de document-1page.pdf" })).toBeVisible({ timeout: 20_000 });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "light" });
+    const rows = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Bajar / }) });
+    await rows.nth(1).dragTo(rows.nth(0));
+    await expect(rows.first()).toContainText("document-1page.pdf");
+    expect((await pdfOf(page, "Unir PDF")).labels).toEqual(["1 of 1", "1 of 3", "2 of 3", "3 of 3"]);
+  });
 });
 
 test.describe("tool: split-pdf", () => {
@@ -70,6 +84,27 @@ test.describe("tool: split-pdf", () => {
     await pagesBox(page).fill("1-2, 3");
     const parts = await zipOf(page, "Dividir PDF");
     expect(parts.map((p) => p.labels)).toEqual([["1 of 3", "2 of 3"], ["3 of 3"]]);
+  });
+
+  test("previews where each part is cut", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/es/dividir-pdf", ["document.pdf"]);
+    const parts = page.getByTestId("split-part");
+    await expect(page.getByRole("img", { name: /^Página \d$/ })).toHaveCount(3, { timeout: 20_000 });
+    await expect(parts).toHaveCount(3);
+    await expect(parts.first()).toContainText("PDF 1 · 1 página");
+    expect(await axeViolations(page)).toEqual([]);
+    await choose(page, "Un PDF por cada rango");
+    await pagesBox(page).fill("1-2");
+    await expect(parts).toHaveCount(1);
+    await expect(parts.first()).toContainText("PDF 1 · 2 páginas");
+    await expect(parts.first().getByRole("img")).toHaveCount(2);
+    const leftOut = page.getByTestId("split-left-out");
+    await expect(leftOut).toContainText("Quedan fuera · 1 página");
+    await expect(leftOut.getByRole("img", { name: "Página 3" })).toBeVisible();
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "light" });
+    expect((await pdfOf(page, "Dividir PDF")).labels).toEqual(["1 of 3", "2 of 3"]);
   });
 });
 

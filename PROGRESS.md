@@ -4222,3 +4222,7 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - Textos nuevos en 5 idiomas (`PdfTools.pagesMode`, `pagesModes`, `pickRotateHint`); `toolMessages` manda además el `action` de los otros modos (`src/config/tool-modes.ts`).
 - Tests: los e2e viejos de las 4 herramientas pasan sin cambios; nuevos: cada URL abre su modo en los 5 idiomas, cambio Ordenar → Girar (`@xb`, con axe claro y oscuro), Girar eligiendo miniaturas, Eliminar → Extraer conserva la selección. `families`, `clickable`, `layout-shift`, `a11y` en Chromium pasan (salvo «axe on the login page», por el email del entorno). Capturas 1280×900 y Pixel 7, claro y oscuro, revisadas. Firefox/WebKit no se pudieron instalar acá: los corre el CI en el PR. CI verde sobre 4d5c460.
 - Revisión: OK; marcó «点按» → «点击» (zh) y una coma (en), corregidos; `docs/perf/bundle.md` nombra los componentes viejos, pero es una medición histórica y quedó como está.
+
+## 2026-11-28 — Fase 20, tarea 20.2b: opciones de las herramientas tocadas (lista previa)
+- **Dividir PDF** (`SplitPdfTool`): un PDF a la vez; «Cada página en un PDF» (ZIP), «Un PDF por cada rango» (ZIP o PDF si es uno) y «Extraer páginas en un solo PDF», con el campo de rangos (`RangesInput`); nombres `documento-1-2.pdf` / `documento.zip`; registra `split-pdf`.
+- **Unir PDF** (`MergePdfTool`): varios archivos; botones Subir/Bajar y quitar por archivo; avisa si hay menos de 2; resultado `fileflect-merged.pdf`; registra `merge-pdf`.
