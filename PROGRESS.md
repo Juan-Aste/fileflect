@@ -4226,3 +4226,10 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 ## 2026-11-28 — Fase 20, tarea 20.2b: opciones de las herramientas tocadas (lista previa)
 - **Dividir PDF** (`SplitPdfTool`): un PDF a la vez; «Cada página en un PDF» (ZIP), «Un PDF por cada rango» (ZIP o PDF si es uno) y «Extraer páginas en un solo PDF», con el campo de rangos (`RangesInput`); nombres `documento-1-2.pdf` / `documento.zip`; registra `split-pdf`.
 - **Unir PDF** (`MergePdfTool`): varios archivos; botones Subir/Bajar y quitar por archivo; avisa si hay menos de 2; resultado `fileflect-merged.pdf`; registra `merge-pdf`.
+
+## 2026-11-28 — Fase 20, tarea 20.2b (miniaturas en Dividir y Unir PDF)
+- **Dividir PDF**: debajo de las opciones, «Así quedará dividido» muestra las miniaturas de cada PDF resultante («PDF 1 · 2 páginas») y aparte, atenuadas, las que «Quedan fuera»; con rangos inválidos o vacíos muestra las páginas del archivo. pdf.js se carga solo después de elegir el archivo.
+- **Unir PDF**: cada archivo muestra su primera página (alt «Primera página de …») y la lista se reordena arrastrando; los botones Subir/Bajar siguen para el teclado.
+- Opciones de la lista previa: todas conservadas (comprobado también por la revisión). URLs, textos, FAQ y canonical sin cambios; textos nuevos en 5 idiomas (`ToolUi`).
+- Tests: `pagesNotIn` en `ranges.test.ts`; e2e «previews where each part is cut» (`@xb`, axe claro y oscuro) y «shows the first page of each file and reorders them by dragging» (axe claro y oscuro); los e2e viejos pasan sin cambios. `families`, `clickable`, `layout-shift`, `a11y` en Chromium pasan (salvo «axe on the login page», por el email del entorno). Capturas 1280×900 y Pixel 7, claro y oscuro, revisadas. CI verde sobre 2ad8f71.
+- Revisión: OK; detalles aplicados: limpiar del estado las miniaturas de archivos quitados y sacar `@xb` del test de arrastre (el arrastre HTML5 de Playwright puede ser inestable en WebKit/Firefox; Unir conserva «merges in list order» con `@xb`). Se dejó el alt de la miniatura aunque repita el nombre del archivo: lo describe como primera página.
