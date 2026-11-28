@@ -6,7 +6,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { ConversionError } from "@/lib/convert-error";
 
 type Pdfjs = typeof import("pdfjs-dist");
-let pdfjs: Promise<{ lib: Pdfjs; worker: InstanceType<Pdfjs["PDFWorker"]> }> | null = null;
+let pdfjs: Promise<{ lib: Pdfjs; worker: InstanceType<Pdfjs["PDFWorker"]>; failed: Promise<never> }> | null = null;
 
 /**
  * pdf.js reads text with `for await` over a ReadableStream, which Safari
@@ -40,21 +40,40 @@ function loadPdfjs() {
   pdfjs ??= import("pdfjs-dist/legacy/build/pdf.min.mjs").then((mod) => {
     const lib = mod as unknown as Pdfjs;
     const port = new Worker(new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url), { type: "module" });
+    // A worker whose code can't load (connection lost after the page loaded)
+    // would leave pdf.js waiting forever and report an uncaught error: fail
+    // the open instead, and start a new worker next time.
+    const failed = new Promise<never>((_, reject) =>
+      port.addEventListener(
+        "error",
+        (event) => {
+          event.preventDefault();
+          pdfjs = null;
+          port.terminate();
+          reject(new Error(`NetworkError: the pdf.js worker failed to load (${event.message || "no details"})`));
+        },
+        { once: true },
+      ),
+    );
+    failed.catch(() => {});
     // One worker for every document, passed explicitly: pdf.js then never
     // destroys it with a document. (With GlobalWorkerOptions.workerPort, the
     // first `loadingTask.destroy()` tore the shared worker down and a PDF
     // opened at the same time in a batch failed.)
     // (The bundled types say `port` must be null; a Worker is what pdf.js expects.)
-    return { lib, worker: new lib.PDFWorker({ port: port as never }) };
+    return { lib, worker: new lib.PDFWorker({ port: port as never }), failed };
+  }).catch((error: unknown) => {
+    pdfjs = null; // pdf.js itself didn't load (offline): try again next time
+    throw error;
   });
   return pdfjs;
 }
 
 /** Opens a PDF; one with an open password fails with `pdfPasswordRequired` (B-18). */
 export async function openPdf(file: Blob): Promise<PDFDocumentProxy> {
-  const { lib, worker } = await loadPdfjs();
+  const { lib, worker, failed } = await loadPdfjs();
   try {
-    return await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), worker }).promise;
+    return await Promise.race([lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), worker }).promise, failed]);
   } catch (error) {
     if (error instanceof Error && error.name === "PasswordException") throw new ConversionError("pdfPasswordRequired");
     throw error;
