@@ -99,6 +99,26 @@
     "width": 800,
     "height": 1447
   },
+  "escanear-documento-esquinas": {
+    "width": 800,
+    "height": 1055
+  },
+  "escanear-documento-esquinas.en": {
+    "width": 800,
+    "height": 1055
+  },
+  "escanear-documento-esquinas.fr": {
+    "width": 800,
+    "height": 1055
+  },
+  "escanear-documento-esquinas.pt": {
+    "width": 800,
+    "height": 1055
+  },
+  "escanear-documento-esquinas.zh": {
+    "width": 800,
+    "height": 1055
+  },
   "excel-csv-opciones": {
     "width": 800,
     "height": 546
