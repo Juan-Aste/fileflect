@@ -53,7 +53,7 @@ If the procedure asks for several documents in one file, scan each one and join 
 
 - **The text comes out cut off**: one corner ended up inside the sheet. Select that page again and move the circle to the edge of the paper.
 - **A circle won't move where you want**: the editor doesn't accept positions that make the sides cross or leave a very small quadrilateral. The circles must keep their order: top left, top right, bottom right and bottom left.
-- **Grey blotches in black and white**: the photo has heavy shadow. Retake it with more even light or try **Greyscale**.
+- **Black blotches in black and white**: the photo has heavy shadow. Retake it with more even light or try **Greyscale**.
 - **A photo won't open**: it may be damaged or not one of the supported image types. A notice with the file name appears; remove it from the list and try again.
 - **Pages come out in the wrong order**: the PDF follows the order of the file list. Start over and choose the photos in the right order, or reorder the result with [Organize PDF pages](tool:organize-pdf).
 

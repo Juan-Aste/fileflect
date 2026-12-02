@@ -16,7 +16,7 @@ Le résultat dépend davantage de la photo que de l’outil. Quelques minutes de
 1. Ouvrez [Scanner un document](tool:scan-document) et glissez les photos, ou cliquez pour les choisir. L’outil accepte JPG, PNG, WEBP, AVIF et HEIC (le format des photos de l’iPhone), jusqu’à 50 Mo chacune. Vous pouvez en choisir plusieurs à la fois : chacune devient une page.
 2. Quand la photo est chargée, vous la voyez avec quatre cercles. **Faites-les glisser sur les quatre coins de la feuille**, à la souris ou au doigt. Vous pouvez aussi sélectionner un cercle avec Tab et le déplacer avec les flèches du clavier (avec Maj, par grands pas).
 3. Si vous avez chargé plusieurs photos, les boutons **Page 1**, **Page 2**… apparaissent. Choisissez chacun d’eux et marquez les coins de cette photo. Chaque page garde ses propres coins.
-4. Dans **Mode**, choisissez l’aspect voulu pour le papier (la différence est expliquée plus bas). Dans **Taille de la page**, choisissez **A4**, **Lettre US** ou **Taille de la feuille**.
+4. Dans **Mode**, choisissez l’aspect voulu pour le papier (la différence est expliquée plus bas). Dans **Format de page**, choisissez **A4**, **Lettre US** ou **Taille de la feuille**.
 5. Cliquez sur **Créer le PDF**. La barre de progression avance pendant que chaque page est redressée.
 6. Quand **Votre fichier est prêt** apparaît, avec la mention « PDF de N pages », téléchargez le résultat avec **Télécharger**. Il porte le nom de la première photo, avec l’extension \`.pdf\`.
 7. Pour scanner un autre document, cliquez sur **Recommencer**.
@@ -53,7 +53,7 @@ Si la démarche demande plusieurs documents dans un seul fichier, scannez chacun
 
 - **Le texte est coupé** : un coin est resté à l’intérieur de la feuille. Sélectionnez de nouveau cette page et amenez le cercle jusqu’au bord du papier.
 - **Un cercle ne va pas où vous voulez** : l’éditeur refuse les positions qui font se croiser les côtés ou qui laissent un quadrilatère trop petit. Les cercles doivent garder leur ordre : haut gauche, haut droit, bas droit et bas gauche.
-- **Des taches grises en noir et blanc** : la photo comporte beaucoup d’ombre. Refaites-la avec une lumière plus uniforme ou essayez **Niveaux de gris**.
+- **Des taches noires en noir et blanc** : la photo comporte beaucoup d’ombre. Refaites-la avec une lumière plus uniforme ou essayez **Niveaux de gris**.
 - **Une photo ne s’ouvre pas** : elle est peut-être endommagée ou d’un type d’image non pris en charge. Un message avec le nom du fichier s’affiche ; retirez-la de la liste et réessayez.
 - **Les pages sont dans le mauvais ordre** : le PDF suit l’ordre de la liste de fichiers. Recommencez en choisissant les photos dans le bon ordre, ou réordonnez le résultat avec [Organiser les pages d’un PDF](tool:organize-pdf).
 

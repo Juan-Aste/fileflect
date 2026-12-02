@@ -53,7 +53,7 @@ Si el trámite pide varios documentos en un solo archivo, escanea cada uno y une
 
 - **El texto sale cortado**: alguna esquina quedó dentro de la hoja. Vuelve a elegir esa página y mueve el círculo hasta el borde del papel.
 - **El círculo no se mueve hasta donde quieres**: el editor no acepta posiciones que crucen los lados o dejen un cuadrilátero demasiado chico. Los círculos deben conservar el orden: superior izquierda, superior derecha, inferior derecha e inferior izquierda.
-- **Hay manchas grises en blanco y negro**: la foto tiene mucha sombra. Repite la foto con luz más pareja o prueba **Escala de grises**.
+- **Hay manchas negras en blanco y negro**: la foto tiene mucha sombra. Repite la foto con luz más pareja o prueba **Escala de grises**.
 - **Una foto no se abre**: puede estar dañada o no ser una imagen de las admitidas. Aparece un aviso con el nombre del archivo; quítalo de la lista y vuelve a probar.
 - **Las páginas salen en otro orden**: el PDF sigue el orden de la lista de archivos. Empieza de nuevo y elige las fotos en el orden correcto, o ordena el resultado con [Ordenar páginas de PDF](tool:organize-pdf).
 

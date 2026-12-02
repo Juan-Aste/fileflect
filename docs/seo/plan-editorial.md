@@ -9,7 +9,7 @@ Plan para seguir publicando guías después de la fase 19, **de a 1 o 2 por sema
 - En `src/content/guides/meta.ts`: `published`/`updated` con la fecha real, `tools`, `related` y `mainFor` (las páginas de herramienta o conversión que la enlazan en «Guías paso a paso»).
 - Después de publicar: en Search Console, inspeccionar la URL nueva en español y pedir la indexación.
 
-Ya publicadas (18): PDF a Word, JPG/PNG/WebP/AVIF, reducir el peso de un PDF, HEIC a JPG, tabla de PDF a Excel, CSV o Excel, transcribir audio, leer en voz alta, firmar un PDF, PDF/A, editar un PDF, rellenar un formulario PDF, quitar el fondo de una foto, videos viejos a MP4, comparar dos textos, foto carnet unir PDF (2026-11-25) y escanear un documento con el celular (2026-12-02).
+Ya publicadas (18): PDF a Word, JPG/PNG/WebP/AVIF, reducir el peso de un PDF, HEIC a JPG, tabla de PDF a Excel, CSV o Excel, transcribir audio, leer en voz alta, firmar un PDF, PDF/A, editar un PDF, rellenar un formulario PDF, quitar el fondo de una foto, videos viejos a MP4, comparar dos textos, foto carnet, unir PDF (2026-11-25) y escanear un documento con el celular (2026-12-02).
 
 ## Próximas 12 guías (en este orden)
 

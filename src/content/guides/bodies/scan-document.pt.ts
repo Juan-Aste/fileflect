@@ -18,7 +18,7 @@ O resultado depende mais da foto do que da ferramenta. Alguns minutos de cuidado
 3. Se você carregou várias fotos, aparecem os botões **Página 1**, **Página 2**… Escolha cada um e marque os cantos dessa foto. Cada página guarda os seus próprios cantos.
 4. Em **Modo**, escolha como quer que o papel apareça (a diferença é explicada abaixo). Em **Tamanho da página**, escolha **A4**, **Carta** ou **Do tamanho da folha**.
 5. Clique em **Criar PDF**. A barra de progresso avança enquanto cada página é endireitada.
-6. Quando aparecer **Seu arquivo está pronto**, com o aviso «PDF com N páginas», baixe o resultado com **Baixar**. Ele tem o nome da primeira foto, com a extensão \`.pdf\`.
+6. Quando aparecer **Seu arquivo está pronto**, com o aviso “PDF com N páginas”, baixe o resultado com **Baixar**. Ele tem o nome da primeira foto, com a extensão \`.pdf\`.
 7. Para escanear outro documento, clique em **Começar de novo**.
 
 ![Uma foto de uma folha inclinada com os quatro círculos para marcar seus cantos](shot:escanear-documento-esquinas "Os círculos começam perto das bordas da foto: arraste-os até os cantos da folha, mesmo que ela esteja torta.")
@@ -53,7 +53,7 @@ Se o procedimento pedir vários documentos em um só arquivo, escaneie cada um e
 
 - **O texto sai cortado**: algum canto ficou dentro da folha. Escolha essa página de novo e leve o círculo até a borda do papel.
 - **O círculo não vai até onde você quer**: o editor não aceita posições que cruzem os lados ou deixem um quadrilátero pequeno demais. Os círculos devem manter a ordem: superior esquerdo, superior direito, inferior direito e inferior esquerdo.
-- **Manchas cinza em preto e branco**: a foto tem muita sombra. Refaça a foto com luz mais uniforme ou teste **Tons de cinza**.
+- **Manchas pretas em preto e branco**: a foto tem muita sombra. Refaça a foto com luz mais uniforme ou teste **Tons de cinza**.
 - **Uma foto não abre**: ela pode estar danificada ou não ser um dos tipos de imagem aceitos. Aparece um aviso com o nome do arquivo; tire-o da lista e tente de novo.
 - **As páginas saem em outra ordem**: o PDF segue a ordem da lista de arquivos. Comece de novo e escolha as fotos na ordem certa, ou reordene o resultado com [Organizar páginas de PDF](tool:organize-pdf).
 
