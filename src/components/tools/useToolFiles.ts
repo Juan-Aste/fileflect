@@ -49,10 +49,21 @@ export function useToolFiles(accepted: readonly FormatId[]) {
     });
   }, []);
 
+  /** Moves the file at index `from` to index `to` (drag and drop). */
+  const reorder = useCallback((from: number, to: number) => {
+    setFiles((prev) => {
+      if (from === to || from < 0 || to < 0 || from >= prev.length || to >= prev.length) return prev;
+      const next = [...prev];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item!);
+      return next;
+    });
+  }, []);
+
   const clear = useCallback(() => setFiles([]), []);
 
   const ready = files.filter((f) => f.format);
   const detecting = files.some((f) => f.format === undefined);
 
-  return { files, ready, detecting, add, remove, move, clear };
+  return { files, ready, detecting, add, remove, move, reorder, clear };
 }

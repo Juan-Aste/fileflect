@@ -66,6 +66,7 @@ export const plannedGuideIds = [
   "compare-text",
   "id-photo",
   "merge-pdf",
+  "scan-document",
 ] as const;
 
 export const guides: GuideMeta[] = [
@@ -695,6 +696,43 @@ export const guides: GuideMeta[] = [
         slug: "how-to-merge-pdf-files-into-one",
         title: "如何把多个 PDF 合并成一个（以及按什么顺序）",
         description: "无需上传到任何服务器，把多个 PDF 合并成一个：如何排好文件和页面顺序，带密码的 PDF、照片和扫描件怎么处理，以及合并后的 PDF 不会保留什么。",
+      },
+    },
+  },
+  {
+    id: "scan-document",
+    published: "2026-12-02",
+    updated: "2026-12-02",
+    tools: ["scan-document", "ocr-pdf", "compress-pdf", "merge-pdf", "organize-pdf", "images-to-pdf"],
+    related: ["merge-pdf", "reduce-pdf-size"],
+    mainFor: { tools: ["scan-document"] },
+    howTo: true,
+    image: "escanear-documento-esquinas",
+    versions: {
+      es: {
+        slug: "como-escanear-documento-con-el-celular",
+        title: "Cómo escanear un documento con el celular y guardarlo en PDF",
+        description: "Convierte fotos de hojas hechas con el celular en un PDF sin subirlas: cómo sacar la foto, marcar las esquinas, elegir el modo y qué hacer después.",
+      },
+      en: {
+        slug: "how-to-scan-a-document-with-your-phone",
+        title: "How to scan a document with your phone and save it as a PDF",
+        description: "Turn phone photos of paper pages into a PDF without uploading them: take the photo, mark the corners, pick a mode and see what to do next.",
+      },
+      pt: {
+        slug: "como-escanear-documento-com-o-celular",
+        title: "Como escanear um documento com o celular e salvá-lo em PDF",
+        description: "Transforme fotos de folhas feitas com o celular em um PDF sem enviá-las: como tirar a foto, marcar os cantos, escolher o modo e o que fazer depois.",
+      },
+      fr: {
+        slug: "comment-scanner-un-document-avec-son-telephone",
+        title: "Comment scanner un document avec son téléphone et l’enregistrer en PDF",
+        description: "Transformez des photos de feuilles prises au téléphone en PDF sans les envoyer : prise de vue, marquage des coins, choix du mode et suite.",
+      },
+      zh: {
+        slug: "how-to-scan-a-document-with-your-phone",
+        title: "如何用手机扫描文档并保存为 PDF",
+        description: "无需上传，把手机拍的纸质文档照片合成 PDF：怎样拍照、标出四个角、选择模式，以及之后如何让文字可搜索或缩小文件。",
       },
     },
   },

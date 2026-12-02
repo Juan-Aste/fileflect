@@ -189,6 +189,21 @@ async function photoContractPdf(browser, locale) {
   return file;
 }
 
+/** A phone photo of a printed page lying at an angle on a dark table (made up, nothing personal), for the scan guide. */
+async function tiltedPagePhoto(browser, locale) {
+  const s = samples[locale];
+  const page = await browser.newPage({ viewport: { width: 1000, height: 700 }, deviceScaleFactor: 1 });
+  const paragraphs = Array.from({ length: 5 }, (_, i) => `<p>${i + 1}. ${s.clause}</p>`).join("");
+  const heading = locale === "zh" ? `${s.contract} 1 页` : `${s.contract} 1`;
+  await page.setContent(
+    `<body style="margin:0;background:#2b2724;overflow:hidden"><div style="position:absolute;left:290px;top:40px;width:430px;height:600px;box-sizing:border-box;padding:36px 34px;background:#f4f1ea;color:#222;font:13px/1.55 serif;transform:perspective(900px) rotateX(14deg) rotateZ(-5deg);box-shadow:0 12px 40px #000a"><h2 style="font-size:19px;margin:0 0 12px">${heading}</h2>${paragraphs}<p style="margin-top:24px">${s.sign}: ____________</p></div></body>`,
+  );
+  const file = join(work, `page-photo-${locale}.jpg`);
+  writeFileSync(file, await sharp(await page.screenshot()).jpeg({ quality: 90 }).toBuffer());
+  await page.close();
+  return file;
+}
+
 /** A product photo drawn as SVG (a ceramic mug on a wooden table against a wall), nothing personal. */
 async function productPhoto() {
   const file = join(work, "taza.jpg");
@@ -784,6 +799,14 @@ const shots = {
     const [before, after] = msg(l, "IdPhotoTool.doneSheet").split("{copies}");
     const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     await page.getByText(new RegExp(`^${escape(before)}\\d+${escape(after)}$`)).waitFor({ timeout: 60_000 });
+    return toolBlock(page);
+  },
+  "escanear-documento-esquinas": async (page, l, browser) => {
+    await open(page, l, toolSlug("scan-document", l));
+    await pick(page, l, [await tiltedPagePhoto(browser, l)]);
+    await page.getByText(msg(l, "ScanDocumentTool.hint"), { exact: true }).waitFor({ timeout: 30_000 });
+    // The dev server's indicator is not part of the page.
+    await page.evaluate(() => document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()));
     return toolBlock(page);
   },
   "unir-pdf-lista": async (page, l, browser) => {

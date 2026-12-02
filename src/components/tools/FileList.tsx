@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, type DragEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   AlertCircle,
@@ -19,6 +20,10 @@ interface Props {
   onRemove: (id: string) => void;
   /** Shows reorder buttons when given. */
   onMove?: (id: string, delta: number) => void;
+  /** Makes the rows draggable: moves the row at `from` to `to`. */
+  onReorder?: (from: number, to: number) => void;
+  /** A thumbnail per file id (undefined while rendering, null if none), shown instead of the icon. */
+  thumbs?: Record<string, string | null | undefined>;
   rejectLabel: string;
 }
 
@@ -29,9 +34,12 @@ export default function FileList({
   files,
   onRemove,
   onMove,
+  onReorder,
+  thumbs,
   rejectLabel,
 }: Props) {
   const t = useTranslations("ToolUi");
+  const [dragged, setDragged] = useState<number | null>(null);
   const tc = useTranslations("Converter");
   const locale = useLocale() as Locale;
 
@@ -45,20 +53,54 @@ export default function FileList({
         return (
           <li
             key={item.id}
+            {...(onReorder && {
+              draggable: true,
+              onDragStart: (e: DragEvent) => {
+                // Firefox only starts a drag when data is set.
+                e.dataTransfer.setData("text/plain", String(i));
+                e.dataTransfer.effectAllowed = "move";
+                setDragged(i);
+              },
+              onDragEnd: () => setDragged(null),
+              onDragOver: (e: DragEvent) => e.preventDefault(),
+              onDrop: (e: DragEvent) => {
+                e.preventDefault();
+                if (dragged !== null) onReorder(dragged, i);
+                setDragged(null);
+              },
+            })}
             className={`flex items-center gap-2 rounded-xl border p-2.5 ${
               item.format === null
                 ? "border-danger/30 bg-danger-soft/60"
-                : "border-border bg-surface"
-            }`}
+                : dragged === i
+                  ? "border-brand bg-surface opacity-50"
+                  : "border-border bg-surface"
+            }${onReorder ? " cursor-grab" : ""}`}
           >
             {onMove && (
               <span className="w-5 text-right text-sm text-muted tabular-nums">
                 {i + 1}
               </span>
             )}
-            <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted sm:grid">
-              <Icon aria-hidden="true" className="h-5 w-5" />
-            </span>
+            {thumbs && item.format ? (
+              <span className="grid h-14 w-11 shrink-0 place-items-center overflow-hidden rounded-md bg-surface-2 text-muted">
+                {thumbs[item.id] ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- local blob URL
+                  <img
+                    src={thumbs[item.id]!}
+                    alt={t("firstPageOf", { name: item.file.name })}
+                    draggable={false}
+                    className="max-h-full max-w-full shadow"
+                  />
+                ) : (
+                  <Icon aria-hidden="true" className="h-5 w-5" />
+                )}
+              </span>
+            ) : (
+              <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted sm:grid">
+                <Icon aria-hidden="true" className="h-5 w-5" />
+              </span>
+            )}
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate font-medium" title={item.file.name}>
                 {item.file.name}

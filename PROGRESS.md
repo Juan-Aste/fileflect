@@ -4222,3 +4222,21 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - Textos nuevos en 5 idiomas (`PdfTools.pagesMode`, `pagesModes`, `pickRotateHint`); `toolMessages` manda además el `action` de los otros modos (`src/config/tool-modes.ts`).
 - Tests: los e2e viejos de las 4 herramientas pasan sin cambios; nuevos: cada URL abre su modo en los 5 idiomas, cambio Ordenar → Girar (`@xb`, con axe claro y oscuro), Girar eligiendo miniaturas, Eliminar → Extraer conserva la selección. `families`, `clickable`, `layout-shift`, `a11y` en Chromium pasan (salvo «axe on the login page», por el email del entorno). Capturas 1280×900 y Pixel 7, claro y oscuro, revisadas. Firefox/WebKit no se pudieron instalar acá: los corre el CI en el PR. CI verde sobre 4d5c460.
 - Revisión: OK; marcó «点按» → «点击» (zh) y una coma (en), corregidos; `docs/perf/bundle.md` nombra los componentes viejos, pero es una medición histórica y quedó como está.
+
+## 2026-11-28 — Fase 20, tarea 20.2b: opciones de las herramientas tocadas (lista previa)
+- **Dividir PDF** (`SplitPdfTool`): un PDF a la vez; «Cada página en un PDF» (ZIP), «Un PDF por cada rango» (ZIP o PDF si es uno) y «Extraer páginas en un solo PDF», con el campo de rangos (`RangesInput`); nombres `documento-1-2.pdf` / `documento.zip`; registra `split-pdf`.
+- **Unir PDF** (`MergePdfTool`): varios archivos; botones Subir/Bajar y quitar por archivo; avisa si hay menos de 2; resultado `fileflect-merged.pdf`; registra `merge-pdf`.
+
+## 2026-11-28 — Fase 20, tarea 20.2b (miniaturas en Dividir y Unir PDF)
+- **Dividir PDF**: debajo de las opciones, «Así quedará dividido» muestra las miniaturas de cada PDF resultante («PDF 1 · 2 páginas») y aparte, atenuadas, las que «Quedan fuera»; con rangos inválidos o vacíos muestra las páginas del archivo. pdf.js se carga solo después de elegir el archivo.
+- **Unir PDF**: cada archivo muestra su primera página (alt «Primera página de …») y la lista se reordena arrastrando; los botones Subir/Bajar siguen para el teclado.
+- Opciones de la lista previa: todas conservadas (comprobado también por la revisión). URLs, textos, FAQ y canonical sin cambios; textos nuevos en 5 idiomas (`ToolUi`).
+- Tests: `pagesNotIn` en `ranges.test.ts`; e2e «previews where each part is cut» (`@xb`, axe claro y oscuro) y «shows the first page of each file and reorders them by dragging» (axe claro y oscuro); los e2e viejos pasan sin cambios. `families`, `clickable`, `layout-shift`, `a11y` en Chromium pasan (salvo «axe on the login page», por el email del entorno). Capturas 1280×900 y Pixel 7, claro y oscuro, revisadas. CI verde sobre 2ad8f71.
+- Revisión: OK; detalles aplicados: limpiar del estado las miniaturas de archivos quitados y sacar `@xb` del test de arrastre (el arrastre HTML5 de Playwright puede ser inestable en WebKit/Firefox; Unir conserva «merges in list order» con `@xb`). Se dejó el alt de la miniatura aunque repita el nombre del archivo: lo describe como primera página.
+- CI del PR #19: `e2e-browsers` falló en «browser tool merge-pdf › offline after the page loaded» (el worker de pdf.js de las miniaturas no podía cargar sin conexión y quedaba un error sin capturar). Arreglado en `src/lib/pdf/render.ts`: si el worker no carga, la apertura falla con error de conexión y el próximo intento crea otro worker (56fb144). CI completo (check, e2e-browsers, e2e-ai-voice) verde.
+
+## 2026-12-02 — Ejecución semanal automática
+- Guía nueva: «Cómo escanear un documento con el celular y guardarlo en PDF» → `/es/guias/como-escanear-documento-con-el-celular` (+ en, pt, fr, zh, 1 captura por idioma). Pasos verificados contra `ScanDocumentTool`: las esquinas se marcan a mano (no hay detección automática), modos bw/gris/color, máx. 2400 px; sin texto buscable → remite a OCR de PDF.
+- Verificado: lint, typecheck, tests de guías/SEO/indexación (175), build y `guides.spec.ts` en Chromium (100 pasaron).
+- CI de dev: último run con código verde (d666599). Seguridad: `npm audit --omit=dev` sigue con next/postcss (salto mayor), nodemailer/next-auth (sin arreglo menor): no se tocó; decide el dueño.
+- Opus marcó 6 detalles (coma en el plan, etiqueta «Format de page» en fr, «manchas grises» en modo bw que en realidad son negras, dos giros en zh, comillas en pt): corregidos.
