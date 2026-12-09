@@ -67,6 +67,7 @@ export const plannedGuideIds = [
   "id-photo",
   "merge-pdf",
   "scan-document",
+  "image-to-text",
 ] as const;
 
 export const guides: GuideMeta[] = [
@@ -733,6 +734,43 @@ export const guides: GuideMeta[] = [
         slug: "how-to-scan-a-document-with-your-phone",
         title: "如何用手机扫描文档并保存为 PDF",
         description: "无需上传，把手机拍的纸质文档照片合成 PDF：怎样拍照、标出四个角、选择模式，以及之后如何让文字可搜索或缩小文件。",
+      },
+    },
+  },
+  {
+    id: "image-to-text",
+    published: "2026-12-09",
+    updated: "2026-12-09",
+    tools: ["image-to-text", "ocr-pdf", "scan-document", "pdf-to-excel"],
+    related: ["scan-document", "edit-pdf"],
+    mainFor: { tools: ["image-to-text"] },
+    howTo: true,
+    image: "imagen-a-texto-resultado",
+    versions: {
+      es: {
+        slug: "como-sacar-el-texto-de-una-foto",
+        title: "Cómo sacar el texto de una foto o de una captura (OCR)",
+        description: "Pasa el texto de una imagen a texto que puedes copiar, sin subirla a ningún servidor: qué fotos funcionan, el idioma, los errores típicos y los PDF escaneados.",
+      },
+      en: {
+        slug: "how-to-extract-text-from-a-photo",
+        title: "How to extract text from a photo or a screenshot (OCR)",
+        description: "Turn the text in an image into text you can copy, without uploading it: which photos work, picking the language, typical mistakes and scanned PDFs.",
+      },
+      pt: {
+        slug: "como-extrair-o-texto-de-uma-foto",
+        title: "Como extrair o texto de uma foto ou de uma captura de tela (OCR)",
+        description: "Transforme o texto de uma imagem em texto copiável, sem enviá-la a um servidor: quais fotos funcionam, o idioma, erros típicos e PDFs digitalizados.",
+      },
+      fr: {
+        slug: "comment-extraire-le-texte-d-une-photo",
+        title: "Comment extraire le texte d’une photo ou d’une capture d’écran (OCR)",
+        description: "Transformez le texte d’une image en texte copiable, sans l’envoyer à un serveur : photos adaptées, langue, erreurs habituelles et PDF numérisés.",
+      },
+      zh: {
+        slug: "how-to-extract-text-from-a-photo",
+        title: "如何从照片或截图中提取文字（OCR）",
+        description: "无需上传，把图片里的文字变成可复制的文本：哪些照片效果好、如何选择语言、如何检查错误，以及扫描版 PDF 怎么处理。",
       },
     },
   },

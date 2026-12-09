@@ -239,6 +239,26 @@
     "width": 800,
     "height": 663
   },
+  "imagen-a-texto-resultado": {
+    "width": 800,
+    "height": 508
+  },
+  "imagen-a-texto-resultado.en": {
+    "width": 800,
+    "height": 508
+  },
+  "imagen-a-texto-resultado.fr": {
+    "width": 800,
+    "height": 508
+  },
+  "imagen-a-texto-resultado.pt": {
+    "width": 800,
+    "height": 508
+  },
+  "imagen-a-texto-resultado.zh": {
+    "width": 800,
+    "height": 508
+  },
   "leer-en-voz-alta": {
     "width": 800,
     "height": 862
