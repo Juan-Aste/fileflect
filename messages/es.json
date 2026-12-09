@@ -3907,7 +3907,9 @@
     "relatedTitle": "Otras guías",
     "pageGuidesTitle": "Guías paso a paso",
     "allGuides": "Todas las guías",
-    "breadcrumb": "Ruta de navegación"
+    "breadcrumb": "Ruta de navegación",
+    "howMade": "Cómo se hizo esta guía: se redactó con ayuda de IA y los pasos se comprobaron contra la herramienta antes de publicarla.",
+    "howMadeLink": "Quién hace Fileflect"
   },
   "About": {
     "title": "Quiénes somos",
@@ -3923,8 +3925,8 @@
       "who": {
         "heading": "Quién está detrás",
         "body": [
-          "Fileflect lo hace y lo mantiene Juan Pablo Aste, desde Vicente López, en la provincia de Buenos Aires, Argentina. Es un proyecto independiente: no forma parte de una empresa más grande.",
-          "Las herramientas, los textos y las guías del sitio se escriben y se prueban acá. Si algo no funciona como esperabas, la persona que lee los correos es la misma que puede arreglarlo."
+          "Fileflect lo hace Juan Pablo Aste, un desarrollador independiente de Vicente López, en la provincia de Buenos Aires, Argentina. Es un proyecto personal, no una empresa: lo arma y lo mantiene una sola persona, con ayuda de herramientas de IA para programar y redactar.",
+          "Cada herramienta se prueba con archivos reales antes de publicarla. Si algo no funciona como esperabas, la persona que lee los correos es la misma que puede arreglarlo."
         ]
       },
       "why": {
@@ -3951,7 +3953,7 @@
       "funding": {
         "heading": "Cómo se financia",
         "body": [
-          "Fileflect es gratis y se sostiene con anuncios de Google AdSense que se muestran en las páginas. Los anuncios no tienen acceso a los archivos que procesas.",
+          "Fileflect se sostiene con publicidad (Google AdSense). Por eso todas las herramientas son gratis, sin registrarte y sin marcas de agua, y los anuncios nunca van pegados al botón de descarga. Los anuncios no tienen acceso a los archivos que procesas.",
           "No usamos Google Analytics ni píxeles de redes sociales."
         ]
       },

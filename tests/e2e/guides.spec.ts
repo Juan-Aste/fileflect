@@ -33,6 +33,10 @@ for (const l of guideLocales) {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(guide.versions[l]!.title);
       await expect(page.getByText(m.Guides.byline.replace("{author}", m.Guides.author))).toBeVisible();
 
+      // How the guide was made, linking to the About page (phase 20.0c).
+      await expect(page.getByText(m.Guides.howMade)).toBeVisible();
+      await expect(page.locator("main").getByRole("link", { name: m.Guides.howMadeLink })).toHaveAttribute("href", `/${l}/about`);
+
       // Breadcrumbs back to the index.
       await expect(page.getByRole("navigation", { name: m.Guides.breadcrumb }).getByRole("link", { name: m.Guides.indexTitle })).toHaveAttribute("href", `/${l}/${guidesSlugs[l]}`);
 

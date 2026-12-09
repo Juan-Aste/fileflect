@@ -22,6 +22,15 @@ describe("About page", () => {
     }
   });
 
+  it("tells who makes it and how the guides are made, in the 5 languages (phase 20.0c)", async () => {
+    for (const l of locales) {
+      const m = await load(l);
+      expect(m.About.sections.who.body.length, l).toBeGreaterThanOrEqual(2);
+      expect(m.Guides.howMade, l).toBeTruthy();
+      expect(m.Guides.howMadeLink, l).toBeTruthy();
+    }
+  });
+
   it("AboutPage schema with the Organization and no street address", () => {
     const ld = aboutJsonLd({ base: "https://fileflect.com", locale: "en", name: "About", description: "d", email: "contact@fileflect.com", source: "" });
     expect(ld["@type"]).toBe("AboutPage");

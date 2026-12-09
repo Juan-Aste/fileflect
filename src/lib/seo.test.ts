@@ -12,6 +12,20 @@ describe("alternatesFor", () => {
 describe("sitemapEntries", () => {
   const entries = sitemapEntries("https://fileflip.app");
 
+  it("only has real, past lastmod dates, never a made-up one (phase 20.0c)", () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const dated = entries.filter((e) => e.lastModified);
+    expect(dated.length).toBeGreaterThan(300);
+    for (const e of dated) {
+      const date = String(e.lastModified);
+      expect(date, e.url).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(date <= today, e.url).toBe(true);
+    }
+    // A tool page gets the date its component last changed in git; pages with no source of their own get none.
+    expect(entries.find((e) => e.url === "https://fileflip.app/es/unir-pdf")?.lastModified).toBeTruthy();
+    expect(entries.find((e) => e.url === "https://fileflip.app/es")?.lastModified).toBeUndefined();
+  });
+
   it("includes home, tools and conversion pages in every indexed language", () => {
     const urls = entries.map((e) => e.url);
     expect(urls).toContain("https://fileflip.app/es");

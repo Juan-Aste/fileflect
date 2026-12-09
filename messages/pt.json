@@ -3907,7 +3907,9 @@
     "relatedTitle": "Outros guias",
     "pageGuidesTitle": "Guias passo a passo",
     "allGuides": "Todos os guias",
-    "breadcrumb": "Trilha de navegação"
+    "breadcrumb": "Trilha de navegação",
+    "howMade": "Como este guia foi feito: foi redigido com ajuda de IA e os passos foram conferidos na ferramenta antes de publicar.",
+    "howMadeLink": "Quem faz o Fileflect"
   },
   "About": {
     "title": "Quem somos",
@@ -3923,8 +3925,8 @@
       "who": {
         "heading": "Quem está por trás",
         "body": [
-          "O Fileflect é feito e mantido por Juan Pablo Aste, de Vicente López, na província de Buenos Aires, Argentina. É um projeto independente, que não faz parte de uma empresa maior.",
-          "As ferramentas, os textos e os guias do site são escritos e testados aqui. Se algo não funcionar como você esperava, quem lê os e-mails é a mesma pessoa que pode corrigir o problema."
+          "O Fileflect é feito por Juan Pablo Aste, um desenvolvedor independente de Vicente López, na província de Buenos Aires, Argentina. É um projeto pessoal, não uma empresa: uma só pessoa o cria e o mantém, com a ajuda de ferramentas de IA para programar e redigir.",
+          "Cada ferramenta é testada com arquivos reais antes de ser publicada. Se algo não funcionar como você esperava, quem lê os e-mails é a mesma pessoa que pode corrigir o problema."
         ]
       },
       "why": {
@@ -3951,7 +3953,7 @@
       "funding": {
         "heading": "Como é financiado",
         "body": [
-          "O Fileflect é gratuito e se mantém com anúncios do Google AdSense exibidos nas páginas. Os anúncios não têm acesso aos arquivos que você processa.",
+          "O Fileflect se mantém com publicidade (Google AdSense). Por isso todas as ferramentas são gratuitas, sem cadastro e sem marcas d’água, e os anúncios nunca ficam colados ao botão de download. Os anúncios não têm acesso aos arquivos que você processa.",
           "Não usamos Google Analytics nem pixels de redes sociais."
         ]
       },

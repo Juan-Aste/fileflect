@@ -3907,7 +3907,9 @@
     "relatedTitle": "更多指南",
     "pageGuidesTitle": "分步指南",
     "allGuides": "全部指南",
-    "breadcrumb": "面包屑导航"
+    "breadcrumb": "面包屑导航",
+    "howMade": "本指南的制作方式：借助 AI 撰写，发布前已用工具核对过各个步骤。",
+    "howMadeLink": "谁在做 Fileflect"
   },
   "About": {
     "title": "关于我们",
@@ -3923,8 +3925,8 @@
       "who": {
         "heading": "谁在做 Fileflect",
         "body": [
-          "Fileflect 由住在阿根廷布宜诺斯艾利斯省 Vicente López 的 Juan Pablo Aste 开发和维护。这是一个独立项目，不隶属于任何大公司。",
-          "网站上的工具、文字和指南都在这里编写和测试。如果某个功能没有按你的预期工作，读邮件的人也正是能修复问题的人。"
+          "Fileflect 由 Juan Pablo Aste 制作，他是来自阿根廷布宜诺斯艾利斯省 Vicente López 的独立开发者。这是个人项目，不是公司：由一个人开发和维护，借助 AI 工具来编程和撰写文字。",
+          "每个工具在发布前都会用真实文件测试。如果某个功能没有按你的预期工作，读邮件的人也正是能修复问题的人。"
         ]
       },
       "why": {
@@ -3951,7 +3953,7 @@
       "funding": {
         "heading": "靠什么维持运营",
         "body": [
-          "Fileflect 免费使用，靠页面上展示的 Google AdSense 广告维持运营。广告无法访问你处理的文件。",
+          "Fileflect 靠广告（Google AdSense）维持运营。因此所有工具都免费，无需注册，也没有水印，广告也从不紧贴下载按钮。广告无法访问你处理的文件。",
           "我们不使用 Google Analytics，也不使用社交媒体像素。"
         ]
       },
