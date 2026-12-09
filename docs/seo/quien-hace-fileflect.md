@@ -4,7 +4,7 @@ Para la sección de «Quiénes somos» (tarea 20.0c). Usar este texto (adaptado 
 
 ---
 
-Fileflect lo hace Juan Pablo Aste, un desarrollador independiente de Argentina. Es un proyecto personal, no una empresa: lo programo y lo mantengo yo.
+Fileflect lo hace Juan Pablo Aste, un desarrollador independiente de Argentina. Es un proyecto personal, no una empresa: lo armo y lo mantengo yo, con ayuda de herramientas de IA para programar y redactar, y pruebo cada herramienta con archivos reales antes de publicarla.
 
 Fileflect se sostiene con publicidad. Por eso todas las herramientas son gratis, sin registrarse y sin marcas de agua, y los anuncios nunca van pegados al botón de descarga.
 
