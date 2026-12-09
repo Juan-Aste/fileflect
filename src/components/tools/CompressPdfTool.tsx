@@ -11,6 +11,7 @@ import type { ApiErrorCode } from "@/lib/api-errors";
 import ToolAlert from "./ToolAlert";
 import ChoiceGroup from "./ChoiceGroup";
 import PrimaryButton from "./PrimaryButton";
+import PdfFilePreview from "./PdfFilePreview";
 import ProgressBar from "./ProgressBar";
 import SinglePdfInput from "./SinglePdfInput";
 import ToolResult from "./ToolResult";
@@ -52,19 +53,25 @@ export default function CompressPdfTool() {
   if (result && pdf.file) {
     const before = pdf.file.size;
     const saved = 1 - result.size / before;
+    const filename = pdf.file.name.replace(/(\.pdf)?$/i, "-compressed.pdf");
     return (
       <ToolResult
         blob={result}
-        filename={pdf.file.name.replace(/(\.pdf)?$/i, "-compressed.pdf")}
+        filename={filename}
+        preview={
+          <div className="flex items-center gap-4">
+            <PdfFilePreview file={result} name={filename} size="lg" />
+            <dl className="grid grid-cols-[auto_auto] gap-x-3 gap-y-1 text-left text-sm">
+              <dt className="text-muted">{t("before")}</dt>
+              <dd className="font-medium tabular-nums">{formatBytes(before, locale)}</dd>
+              <dt className="text-muted">{t("after")}</dt>
+              <dd className="font-medium tabular-nums">{formatBytes(result.size, locale)}</dd>
+            </dl>
+          </div>
+        }
         note={
           saved > 0.01 ? (
-            <span className="text-success">
-              {t("reduced", {
-                before: formatBytes(before, locale),
-                after: formatBytes(result.size, locale),
-                percent: formatPercent(saved, locale),
-              })}
-            </span>
+            <span className="text-success">{t("reducedBy", { percent: formatPercent(saved, locale) })}</span>
           ) : (
             t("alreadyOptimized")
           )
@@ -79,7 +86,7 @@ export default function CompressPdfTool() {
 
   return (
     <div className="flex flex-col gap-4">
-      <SinglePdfInput pdf={pdf} />
+      <SinglePdfInput pdf={pdf} thumbnail />
       {pdf.pages !== null && (
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface shadow-card p-4 sm:p-6">
           <ChoiceGroup

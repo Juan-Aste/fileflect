@@ -67,6 +67,8 @@ interface Props {
   zipName?: string;
   /** Called with the picked files whenever they change (tools that edit a file before running). */
   onFilesChange?: (files: File[]) => void;
+  /** Drawn in each picked file's row instead of the file icon (e.g. a thumbnail of its first page). */
+  filePreview?: (file: File) => ReactNode;
   /** Tools that upload to our server get the plan's server limits. */
   engine?: Engine;
 }
@@ -95,7 +97,7 @@ const PREVIEW_CHARS = 100_000;
  * cancel, then the outputs with individual downloads or one ZIP. Limits shown
  * to the user are the ones enforced (plan limits, or the tool's own).
  */
-export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, engine = "browser" }: Props) {
+export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, engine = "browser" }: Props) {
   const t = useTranslations("ToolUi");
   const tc = useTranslations("Common");
   const tconv = useTranslations("Converter");
@@ -328,6 +330,8 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
                 <li key={f.id} className="flex items-center gap-2 rounded-xl border border-border p-2.5 text-sm">
                   {reorderable ? (
                     <span className="w-5 shrink-0 text-right text-muted tabular-nums">{i + 1}</span>
+                  ) : filePreview ? (
+                    filePreview(f.file)
                   ) : (
                     <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
                   )}

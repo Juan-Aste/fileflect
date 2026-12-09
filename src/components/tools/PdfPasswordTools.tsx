@@ -10,6 +10,7 @@ import { protectPdfFile, unlockPdfFile } from "@/lib/pdf/client";
 import { MAX_PASSWORD_LENGTH, type Permissions } from "@/lib/pdf/password-options";
 import { trackTool } from "@/lib/stats-client";
 import Checkbox from "./Checkbox";
+import PdfFilePreview from "./PdfFilePreview";
 import ToolShell from "./shell/ToolShell";
 import type { ShellOutput } from "./shell/state";
 
@@ -66,6 +67,9 @@ function ShowToggle({ visible, onChange }: { visible: boolean; onChange: (v: boo
   );
 }
 
+/** The first page of each picked PDF; one with an open password gets a placeholder. */
+const firstPage = (file: File) => <PdfFilePreview file={file} name={file.name} />;
+
 /** Runs one password operation over every picked PDF. */
 function passwordBatch(tool: ToolId, suffix: string, run: (file: File, signal?: AbortSignal) => Promise<Blob>) {
   return async ({ files }: { files: File[] }, { signal, onProgress }: { signal: AbortSignal; onProgress: (p: number) => void }) => {
@@ -102,6 +106,7 @@ export function ProtectPdfTool() {
       input={{ kind: "files", extensions: ["pdf"], multiple: true, maxFileBytes: tools["protect-pdf"].limits.maxFileBytes, ready: password !== "" && confirm === password }}
       actionLabel={tt("action")}
       zipName="fileflect-protected.zip"
+      filePreview={firstPage}
       options={
         <div className="flex flex-col gap-4">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -146,6 +151,7 @@ export function UnlockPdfTool() {
       input={{ kind: "files", extensions: ["pdf"], multiple: true, maxFileBytes: tools["unlock-pdf"].limits.maxFileBytes, ready: password !== "" }}
       actionLabel={tt("action")}
       zipName="fileflect-unlocked.zip"
+      filePreview={firstPage}
       options={
         <div className="flex flex-col gap-3">
           <PasswordField label={t("currentPassword")} value={password} onChange={setPassword} visible={visible} autoComplete="off" />

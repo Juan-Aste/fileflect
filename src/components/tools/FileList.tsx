@@ -13,6 +13,7 @@ import {
 import { formats } from "@/config/formats";
 import type { Locale } from "@/i18n/routing";
 import { formatBytes } from "@/lib/format";
+import { FileThumb } from "./PdfFilePreview";
 import type { ToolFile } from "./useToolFiles";
 
 interface Props {
@@ -83,19 +84,7 @@ export default function FileList({
               </span>
             )}
             {thumbs && item.format ? (
-              <span className="grid h-14 w-11 shrink-0 place-items-center overflow-hidden rounded-md bg-surface-2 text-muted">
-                {thumbs[item.id] ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- local blob URL
-                  <img
-                    src={thumbs[item.id]!}
-                    alt={t("firstPageOf", { name: item.file.name })}
-                    draggable={false}
-                    className="max-h-full max-w-full shadow"
-                  />
-                ) : (
-                  <Icon aria-hidden="true" className="h-5 w-5" />
-                )}
-              </span>
+              <FileThumb url={thumbs[item.id]} name={item.file.name} />
             ) : (
               <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted sm:grid">
                 <Icon aria-hidden="true" className="h-5 w-5" />

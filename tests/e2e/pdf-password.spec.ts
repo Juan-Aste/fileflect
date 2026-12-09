@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import type { Page } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
+import { axeViolations } from "./axe";
 import { expect, fileOf, fixturePath, inspectPdf, runTool, test, toolAlert, waitForResult } from "./support";
 
 interface Qpdf {
@@ -79,6 +80,29 @@ test.describe("tool: protect-pdf", () => {
     await expect(page.getByText(/already protected or restricted/)).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/damaged/i).first()).toBeVisible();
     await expect(page.locator("main a[download]")).toHaveCount(0);
+  });
+});
+
+test.describe("first-page thumbnails", () => {
+  test("protect: a thumbnail for a plain PDF, a placeholder without error for an encrypted one", { tag: "@xb" }, async ({ page }) => {
+    const locked = await encrypted("document-1page.pdf", "x", "y");
+    await pick(page, "/es/proteger-pdf", [fixturePath("document.pdf"), locked]);
+    await expect(page.getByRole("img", { name: "Primera página de document.pdf" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("img", { name: "Sin vista previa de locked-document-1page.pdf" })).toBeVisible({ timeout: 20_000 });
+    await expect(toolAlert(page)).toHaveCount(0);
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test("unlock: the locked PDF shows a placeholder and still unlocks", async ({ page }) => {
+    const locked = await encrypted("document-1page.pdf", "abc", "owner");
+    await pick(page, "/en/unlock-pdf", [locked]);
+    await expect(page.getByRole("img", { name: "No preview of locked-document-1page.pdf" })).toBeVisible({ timeout: 20_000 });
+    await expect(toolAlert(page)).toHaveCount(0);
+    await page.getByRole("textbox", { name: "PDF password" }).fill("abc");
+    const out = fileOf(await runTool(page, "Remove password"));
+    expect((await PDFDocument.load(out.buf)).isEncrypted).toBe(false);
   });
 });
 

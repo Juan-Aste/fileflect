@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { batchConcurrency, runLimited } from "./concurrency";
+import { batchConcurrency, runLimited, serialQueue } from "./concurrency";
 
 describe("batchConcurrency", () => {
   it("leaves a core free and caps at 4", () => {
@@ -46,5 +46,27 @@ describe("runLimited", () => {
     });
     expect(started).toEqual([0, 1, 2]);
     await expect(runLimited([], 4, async () => {})).resolves.toBeUndefined();
+  });
+});
+
+describe("serialQueue", () => {
+  it("runs one job at a time, in order, and goes on after a failure", async () => {
+    const enqueue = serialQueue();
+    const log: string[] = [];
+    let running = 0;
+    const job = (name: string, fail = false) => async () => {
+      running++;
+      expect(running).toBe(1);
+      log.push(`start ${name}`);
+      await new Promise((r) => setTimeout(r, 5));
+      log.push(`end ${name}`);
+      running--;
+      if (fail) throw new Error(name);
+      return name;
+    };
+    const results = await Promise.allSettled([enqueue(job("a")), enqueue(job("b", true)), enqueue(job("c"))]);
+    expect(log).toEqual(["start a", "end a", "start b", "end b", "start c", "end c"]);
+    expect(results.map((r) => r.status)).toEqual(["fulfilled", "rejected", "fulfilled"]);
+    expect(results[2]).toEqual({ status: "fulfilled", value: "c" });
   });
 });

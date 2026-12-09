@@ -4310,3 +4310,8 @@ Descartadas:
 - OCR de imagen + girar: no comprobé que Tesseract falle con fotos de costado; queda para revisar con datos.
 - Unir audio/videos con recorte por archivo: demasiado grande para una ejecución y de poca demanda.
 - CI: sin código, no aplica build ni e2e. Revisión: la hizo el diff de Sonnet (solo docs; sin cambios en src/). Para el dueño: revisar el orden de 20.4c–20.4j; siguiente: 20.3a (Opus).
+
+## 2026-12-09 — Fase 20, tarea 20.3a1: opciones de las herramientas tocadas (lista previa)
+- **Comprimir PDF** (`CompressPdfTool`): un PDF por vez (una nueva elección lo reemplaza; quitar archivo); recuento de páginas y aviso de PDF dañado al cargar; nivel de compresión Baja / Recomendada (por defecto) / Fuerte; progreso; error con código; resultado con descarga `<nombre>-compressed.pdf`, nota «antes → después (x % menos)» o «ya está optimizado», y «Empezar de nuevo».
+- **Proteger PDF** (`ProtectPdfTool`): varios PDF por lote (límite de peso de la herramienta); contraseña y repetir contraseña (aviso si no coinciden, botón deshabilitado hasta que coincidan); mostrar/ocultar contraseña; permisos imprimir, copiar y modificar (marcados por defecto); nota sobre la protección; salida `<nombre>-protected.pdf` o ZIP `fileflect-protected.zip`; error por archivo (ya cifrado, dañado); cancelar.
+- **Quitar contraseña** (`UnlockPdfTool`): varios PDF por lote; contraseña actual (sirve la de apertura o la de propietario para quitar restricciones); mostrar/ocultar; nota; salida `<nombre>-unlocked.pdf` o ZIP `fileflect-unlocked.zip`; error por archivo (contraseña incorrecta, sin contraseña, dañado); cancelar.

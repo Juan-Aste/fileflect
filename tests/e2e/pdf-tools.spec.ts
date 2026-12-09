@@ -6,6 +6,7 @@ import type { Page } from "@playwright/test";
 import sharp from "sharp";
 import { axeViolations } from "./axe";
 import { tools } from "../../src/config/tools";
+import { formatBytes } from "../../src/lib/format";
 import { locales } from "../../src/i18n/routing";
 import {
   expect,
@@ -436,6 +437,21 @@ test.describe("tool: compress-pdf", () => {
       expect(buf.length).toBeLessThan(original());
     });
   }
+
+  test("shows the file's first page, then the result's with its weight before and after", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/es/comprimir-pdf", ["document-images.pdf"]);
+    await expect(page.getByRole("img", { name: "Primera página de document-images.pdf" })).toBeVisible({ timeout: 20_000 });
+    expect(await axeViolations(page)).toEqual([]);
+    const result = fileOf(await runTool(page, "Comprimir PDF"));
+    await expect(page.getByRole("img", { name: "Primera página de document-images-compressed.pdf" })).toBeVisible({ timeout: 20_000 });
+    const weights = page.locator("main dl");
+    await expect(weights.locator("dt")).toHaveText(["Antes", "Después"]);
+    await expect(weights.locator("dd")).toHaveText([formatBytes(original(), "es"), formatBytes(result.buf.length, "es")]);
+    await expect(page.getByText(/menos de peso/)).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+  });
 });
 
 test.describe("corrupt inputs end in a visible error", () => {
