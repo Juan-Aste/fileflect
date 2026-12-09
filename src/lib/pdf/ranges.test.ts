@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPageRanges, parsePageRanges, rangeLabel } from "./ranges";
+import { formatPageRanges, pagesNotIn, parsePageRanges, rangeLabel } from "./ranges";
 
 describe("parsePageRanges", () => {
   it("parses single pages and ranges", () => {
@@ -37,5 +37,17 @@ describe("formatPageRanges", () => {
   it("round-trips with parsePageRanges", () => {
     const pages = [0, 2, 3, 4, 8];
     expect(parsePageRanges(formatPageRanges(pages), 10)!.flat()).toEqual(pages);
+  });
+});
+
+describe("pagesNotIn", () => {
+  it("lists the pages no group takes, in order", () => {
+    expect(pagesNotIn([[0, 1], [4]], 6)).toEqual([2, 3, 5]);
+    expect(pagesNotIn([[2, 0]], 3)).toEqual([1]);
+  });
+
+  it("is empty when every page is used", () => {
+    expect(pagesNotIn([[0], [1], [2]], 3)).toEqual([]);
+    expect(pagesNotIn([], 0)).toEqual([]);
   });
 });

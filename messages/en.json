@@ -1931,6 +1931,12 @@
     "brokenPdf": "This PDF couldn't be read. Is it damaged or password-protected?",
     "loadingPages": "Generating thumbnails…",
     "dragHint": "Drag the thumbnails to reorder them, or use the buttons.",
+    "dragFilesHint": "Drag the files to reorder them, or use the buttons.",
+    "firstPageOf": "First page of {name}",
+    "splitPreview": "How it will be split",
+    "splitPart": "PDF {n} · {count, plural, one {# page} other {# pages}}",
+    "splitLeftOut": "Left out · {count, plural, one {# page} other {# pages}}",
+    "splitFilePages": "Pages in the file",
     "pageLabel": "Page {n}",
     "rotatePage": "Rotate page {n}",
     "deletePage": "Delete page {n}",
@@ -3826,7 +3832,14 @@
     "pages": "Pages",
     "pageEdited": "edited",
     "surface": "Page {n}, {count, plural, =0 {no items added} one {# item added} other {# items added}}",
-    "save": "Save PDF"
+    "save": "Save PDF",
+    "view": "View",
+    "views": {
+      "edit": "Edit content",
+      "pages": "Organize pages"
+    },
+    "pagesHint": "Rotate, delete or reorder the pages: what you added stays on its page. Drag the thumbnails or use the buttons.",
+    "deletedEdits": "{count, plural, one {You deleted # page with changes: those changes won't be saved.} other {You deleted # pages with changes: those changes won't be saved.}} “Restore all” brings them back."
   },
   "FillPdfForm": {
     "reading": "Looking for the form fields…",
@@ -3890,7 +3903,7 @@
     "indexTitle": "Guides",
     "indexMetaTitle": "Guides to converting and editing files",
     "indexIntro": "Step-by-step explanations for specific file tasks: which format to choose, how to do it with our tools and what to watch out for.",
-    "author": "Fileflect Team",
+    "author": "Juan Pablo Aste",
     "byline": "By {author}",
     "published": "Published {date}",
     "updated": "updated {date}",
@@ -3901,7 +3914,9 @@
     "relatedTitle": "More guides",
     "pageGuidesTitle": "Step-by-step guides",
     "allGuides": "All guides",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "howMade": "How this guide was made: it was written with the help of AI, and the steps were checked against the tool before publishing.",
+    "howMadeLink": "Who makes Fileflect"
   },
   "About": {
     "title": "About Fileflect",
@@ -3917,8 +3932,8 @@
       "who": {
         "heading": "Who is behind it",
         "body": [
-          "Fileflect is built and maintained by Juan Pablo Aste, from Vicente López, in the province of Buenos Aires, Argentina. It is an independent project, not part of a larger company.",
-          "The tools, texts and guides on the site are written and tested here. If something doesn't work the way you expected, the person reading the emails is the same one who can fix it."
+          "Fileflect is made by Juan Pablo Aste, an independent developer from Vicente López, in the province of Buenos Aires, Argentina. It is a personal project, not a company: one person builds and maintains it, with the help of AI tools for coding and writing.",
+          "Every tool is tested with real files before it is published. If something doesn't work the way you expected, the person reading the emails is the same one who can fix it."
         ]
       },
       "why": {
@@ -3945,7 +3960,7 @@
       "funding": {
         "heading": "How it is funded",
         "body": [
-          "Fileflect is free and is paid for by Google AdSense ads shown on its pages. The ads have no access to the files you process.",
+          "Fileflect is paid for by advertising (Google AdSense). That is why every tool is free, with no sign-up and no watermarks, and the ads are never placed next to the download button. The ads have no access to the files you process.",
           "We don't use Google Analytics or social media pixels."
         ]
       },

@@ -2,9 +2,10 @@ import type { MetadataRoute } from "next";
 import { allToolsSlugs, categorySlug, publishedCategories } from "@/config/categories";
 import { conversionPages, conversionSlug } from "@/config/conversion-pages";
 import { creditsSlugs } from "@/config/credits";
-import { hreflangLocales, isIndexedCategory, isIndexedConversion, isIndexedLocale, isIndexedTool } from "@/config/indexing";
+import { hreflangLocales, isIndexedCategory, isIndexedConversion, isIndexedLocale, isIndexedLongtail, isIndexedTool } from "@/config/indexing";
 import { availableTools, tools } from "@/config/tools";
 import { longtailPages, longtailTranslation } from "@/content/longtail";
+import lastmod from "@/config/lastmod.json";
 import { guideLocales, guidePath, guides, guidesFor, guidesSlugs } from "@/content/guides/meta";
 import { defaultLocale, type Locale } from "@/i18n/routing";
 import { proEnabled } from "@/lib/pro";
@@ -48,32 +49,33 @@ export function alternatesFor(locale: Locale, path: LocalizedPath) {
 
 /** Every public, indexable page in every language, with its translations (noindex pages left out, see config/indexing.ts). */
 export function sitemapEntries(base = siteUrl()): MetadataRoute.Sitemap {
-  const pages: { path: LocalizedPath; priority: number }[] = [
+  const pages: { path: LocalizedPath; priority: number; lastmod?: string }[] = [
     { path: () => "", priority: 1 },
     ...(proEnabled() ? [{ path: () => "/pricing", priority: 0.6 }] : []),
-    { path: () => "/privacy", priority: 0.3 },
-    { path: () => "/terms", priority: 0.3 },
-    { path: () => "/contact", priority: 0.3 },
-    { path: () => "/about", priority: 0.5 },
-    { path: (l: Locale) => `/${creditsSlugs[l]}`, priority: 0.2 },
+    { path: () => "/privacy", priority: 0.3, lastmod: lastmod.pages.privacy },
+    { path: () => "/terms", priority: 0.3, lastmod: lastmod.pages.terms },
+    { path: () => "/contact", priority: 0.3, lastmod: lastmod.pages.contact },
+    { path: () => "/about", priority: 0.5, lastmod: lastmod.pages.about },
+    { path: (l: Locale) => `/${creditsSlugs[l]}`, priority: 0.2, lastmod: lastmod.pages.credits },
     { path: (l: Locale) => `/${allToolsSlugs[l]}`, priority: 0.8 },
     ...publishedCategories.filter(isIndexedCategory).map((c) => ({ path: (l: Locale) => `/${categorySlug(c, l)}`, priority: 0.8 })),
-    ...availableTools.filter(isIndexedTool).map((id) => ({ path: (l: Locale) => `/${tools[id].slugs[l]}`, priority: 0.9 })),
+    ...availableTools.filter(isIndexedTool).map((id) => ({ path: (l: Locale) => `/${tools[id].slugs[l]}`, priority: 0.9, lastmod: (lastmod.tools as Record<string, string>)[id] })),
     ...conversionPages.filter(isIndexedConversion).map((c) => ({ path: (l: Locale) => `/${conversionSlug(c, l)}`, priority: 0.8 })),
   ];
-  const localized = pages.flatMap(({ path, priority }) =>
+  const localized = pages.flatMap(({ path, priority, lastmod: modified }) =>
     hreflangLocales.map((locale) => ({
       url: `${base}/${locale}${path(locale)}`,
+      ...(modified ? { lastModified: modified } : {}),
       changeFrequency: "monthly" as const,
       priority,
       alternates: { languages: Object.fromEntries(hreflangLocales.map((l) => [l, `${base}/${l}${path(l)}`])) },
     })),
   );
   // Long-tail pages exist only in the languages they were written in.
-  const longtail = longtailPages.filter((page) => isIndexedLocale(page.locale)).map((page) => {
+  const longtail = longtailPages.filter((page) => isIndexedLocale(page.locale) && isIndexedLongtail(page)).map((page) => {
     const versions = hreflangLocales.flatMap((l) => {
       const t = longtailTranslation(page, l);
-      return t ? [[l, `${base}/${l}/${t.slug}`] as const] : [];
+      return t && isIndexedLongtail(t) ? [[l, `${base}/${l}/${t.slug}`] as const] : [];
     });
     return {
       url: `${base}/${page.locale}/${page.slug}`,

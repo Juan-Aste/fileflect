@@ -22,11 +22,22 @@ describe("About page", () => {
     }
   });
 
+  it("tells who makes it and how the guides are made, in the 5 languages (phase 20.0c)", async () => {
+    for (const l of locales) {
+      const m = await load(l);
+      expect(m.About.sections.who.body.length, l).toBeGreaterThanOrEqual(2);
+      expect(m.Guides.author, l).toBe("Juan Pablo Aste");
+      expect(m.Guides.howMade, l).toBeTruthy();
+      expect(m.Guides.howMadeLink, l).toBeTruthy();
+    }
+  });
+
   it("AboutPage schema with the Organization and no street address", () => {
     const ld = aboutJsonLd({ base: "https://fileflect.com", locale: "en", name: "About", description: "d", email: "contact@fileflect.com", source: "" });
     expect(ld["@type"]).toBe("AboutPage");
     expect(ld.mainEntity["@type"]).toBe("Organization");
     expect(ld.mainEntity.founder.name).toBe("Juan Pablo Aste");
+    expect(ld.mainEntity.founder.url).toBe("https://fileflect.com/en/about");
     expect(JSON.stringify(ld)).not.toMatch(/streetAddress|postalCode|telephone/);
     expect("sameAs" in ld.mainEntity).toBe(false);
     const withSource = aboutJsonLd({ base: "https://fileflect.com", locale: "es", name: "x", description: "d", email: "e", source: "https://github.com/x/y" });

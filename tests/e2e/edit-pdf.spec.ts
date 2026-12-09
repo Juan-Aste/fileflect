@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import sharp from "sharp";
+import { axeViolations } from "./axe";
 import { expect, fileOf, inspectPdf, openWithFiles, runTool, test } from "./support";
 
 test.afterEach(({ serverCalls }) => {
@@ -134,6 +135,52 @@ test.describe("tool: edit-pdf", () => {
     const out = fileOf(await runTool(page, "Guardar PDF"));
     expect(await painted(out.buf, 1, 200, 710, [29, 63, 158])).toBe(true);
     expect(await painted(out.buf, 1, 425, 500, [211, 47, 47])).toBe(true);
+  });
+
+  test("pages view: rotate, delete and reorder pages, keeping the edits @xb", async ({ page }) => {
+    await openWithFiles(page, "/es/editar-pdf", ["document.pdf"]);
+    const surface = page.getByTestId("edit-surface");
+    const nav = page.getByRole("navigation", { name: "Páginas" });
+    await fit(page, "Alejar");
+    const write = async (n: number, value: string) => {
+      await nav.getByRole("button", { name: new RegExp(`Página ${n}`) }).click();
+      await tool(page, "Texto");
+      const p = await at(page, 100, 400);
+      await page.mouse.click(p.x, p.y);
+      await page.getByRole("textbox", { name: "Texto" }).fill(value);
+      await expect(surface).toHaveAttribute("aria-label", `Página ${n}, 1 elemento agregado`);
+    };
+    await write(1, "Aprobado por Ana Pérez");
+    await write(2, "Se descarta");
+    await write(3, "Nota de la tres");
+
+    const choose = (label: string) => page.locator("label").filter({ hasText: label }).first().click();
+    await choose("Organizar páginas");
+    await expect(page.getByRole("img", { name: /^Página \d$/ })).toHaveCount(3, { timeout: 20_000 });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.getByRole("button", { name: "Girar página 1" }).click();
+    await page.getByRole("button", { name: "Eliminar página 2" }).click();
+    await expect(page.getByRole("status")).toContainText("Eliminaste 1 página con cambios");
+    await page.getByRole("button", { name: "Mover página 3 antes" }).click();
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "light" });
+
+    // Back in the editor: two pages, in the new order, with their edits.
+    await choose("Editar contenido");
+    await expect(nav.getByRole("button")).toHaveCount(2);
+    await nav.getByRole("button", { name: /Página 2/ }).click();
+    await expect(surface).toHaveAttribute("aria-label", "Página 2, 1 elemento agregado");
+
+    const out = fileOf(await runTool(page, "Guardar PDF"));
+    expect(out.name).toBe("document-edited.pdf");
+    const info = await inspectPdf(out.buf);
+    expect(info.pages).toBe(2);
+    expect(info.labels).toEqual(["3 of 3", "1 of 3"]);
+    expect(info.rotations).toEqual([0, 90]);
+    expect(pdftotext(out.buf, 1)).toContain("Nota de la tres");
+    expect(pdftotext(out.buf, 2)).toContain("Aprobado por Ana Pérez");
+    expect(pdftotext(out.buf, 1) + pdftotext(out.buf, 2)).not.toContain("descarta");
   });
 
   test("a white box only covers, unless the page is really hidden", async ({ page }) => {

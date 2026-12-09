@@ -3,7 +3,7 @@ import { guidesSlugs } from "@/content/guides/meta";
 import type { Locale } from "@/i18n/routing";
 import { shotSrc, type RenderedGuide } from "./render";
 
-/** Article (+ HowTo when the guide has numbered steps) and BreadcrumbList structured data. */
+/** Article (author = the person who makes Fileflect, linked to the About page; publisher = the organization) (+ HowTo when the guide has numbered steps) and BreadcrumbList structured data. */
 export function guideJsonLd({
   guide,
   locale,
@@ -31,7 +31,7 @@ export function guideJsonLd({
     mainEntityOfPage: url,
     datePublished: guide.published,
     dateModified: guide.updated,
-    author: { "@type": "Organization", name: names.author, url: base },
+    author: { "@type": "Person", name: names.author, url: `${base}/${locale}/about` },
     publisher,
     ...(image ? { image } : {}),
   };

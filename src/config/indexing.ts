@@ -30,45 +30,26 @@ export const hreflangLocales: readonly Locale[] = locales.filter(isIndexedLocale
 /** Conversion pages that stay indexed, by from → to. */
 export const indexedConversionPairs: ReadonlyArray<readonly [FormatId, FormatId]> = [
   // Photos from phones and the web
-  ["heic", "jpg"],
   ["heic", "png"],
   ["heic", "pdf"],
   ["webp", "jpg"],
   ["webp", "png"],
   ["avif", "jpg"],
-  ["avif", "png"],
   // Everyday image formats
-  ["jpg", "png"],
   ["png", "jpg"],
-  ["jpg", "webp"],
-  ["png", "webp"],
-  ["jpg", "avif"],
-  ["gif", "png"],
-  ["gif", "jpg"],
-  ["bmp", "jpg"],
   ["bmp", "png"],
   ["tiff", "jpg"],
   ["tiff", "pdf"],
   // Icons and vector
   ["png", "ico"],
-  ["jpg", "ico"],
-  ["ico", "png"],
-  ["svg", "png"],
-  ["svg", "jpg"],
   ["svg", "pdf"],
   // Images and PDF
-  ["jpg", "pdf"],
   ["png", "pdf"],
   ["pdf", "jpg"],
   ["pdf", "png"],
   // Office documents
-  ["pdf", "docx"],
-  ["docx", "pdf"],
-  ["doc", "pdf"],
   ["xlsx", "pdf"],
   ["xls", "pdf"],
-  ["pptx", "pdf"],
-  ["ppt", "pdf"],
   ["odt", "pdf"],
   ["rtf", "pdf"],
   ["txt", "pdf"],
@@ -88,20 +69,52 @@ export const noindexTools: ReadonlySet<ToolId> = new Set<ToolId>([
   "json-to-toml",
   "toml-to-json",
   "excel-to-ods",
-  "ods-to-excel",
+  // Phase 20.0b (docs/seo/inventario-2026-12.md): secondary URLs of the tools
+  // that phase 20 merges into one interface, with no demand in Search Console.
+  // Main URLs that stay indexed: organize-pdf and json-to-csv.
+  "extract-pdf-pages",
+  "delete-pdf-pages",
+  "json-to-xml",
+  "yaml-to-json",
+  "csv-to-json",
+  "json-to-yaml",
+  "xml-to-json",
 ]);
 
 export function isIndexedTool(id: ToolId): boolean {
   return !noindexTools.has(id);
 }
 
+/** Entries (tools + conversions) a category needs to be indexed (phase 20.0b). */
+export const minIndexedCategoryEntries = 5;
+
+/** Small categories that stay indexed because their page had demand (inventario-2026-12). */
+const demandedCategories: ReadonlySet<ToolCategory> = new Set<ToolCategory>(["archive"]);
+
 /**
- * A category page with one or two tools is almost the same page as the tool
- * itself: indexed only from three entries up.
+ * A category page with few tools is almost the same page as the tool itself:
+ * indexed from five entries up, or when it had clicks or impressions.
  */
 export function isIndexedCategory(category: ToolCategory): boolean {
+  if (demandedCategories.has(category)) return true;
   const { tools, conversions } = categoryEntries(category);
-  return tools.length + conversions.length >= 3;
+  return tools.length + conversions.length >= minIndexedCategoryEntries;
+}
+
+/**
+ * Long-tail pages out of the index in phase 20.0b (by page id; a page and its
+ * translations go together): no clicks or impressions to speak of in es/en/pt.
+ */
+export const noindexLongtailIds: ReadonlySet<string> = new Set([
+  "heic-jpg-iphone-es",
+  "heic-jpg-iphone-pt",
+  "foto-sat-es",
+  "pdf-govbr-pt",
+  "pdf-whatsapp-es",
+]);
+
+export function isIndexedLongtail(page: { id: string }): boolean {
+  return !noindexLongtailIds.has(page.id);
 }
 
 /** Next metadata for a page that works but should stay out of the index. */

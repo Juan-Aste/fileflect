@@ -1931,6 +1931,12 @@
     "brokenPdf": "Impossible de lire ce PDF. Est-il endommagé ou protégé par un mot de passe ?",
     "loadingPages": "Génération des miniatures…",
     "dragHint": "Faites glisser les miniatures pour changer l’ordre, ou utilisez les boutons.",
+    "dragFilesHint": "Faites glisser les fichiers pour changer l’ordre, ou utilisez les boutons.",
+    "firstPageOf": "Première page de {name}",
+    "splitPreview": "Le découpage prévu",
+    "splitPart": "PDF {n} · {count, plural, one {# page} other {# pages}}",
+    "splitLeftOut": "Non incluses · {count, plural, one {# page} other {# pages}}",
+    "splitFilePages": "Pages du fichier",
     "pageLabel": "Page {n}",
     "rotatePage": "Pivoter la page {n}",
     "deletePage": "Supprimer la page {n}",
@@ -3826,7 +3832,14 @@
     "pages": "Pages",
     "pageEdited": "modifiée",
     "surface": "Page {n}, {count, plural, =0 {aucun élément ajouté} one {# élément ajouté} other {# éléments ajoutés}}",
-    "save": "Enregistrer le PDF"
+    "save": "Enregistrer le PDF",
+    "view": "Affichage",
+    "views": {
+      "edit": "Modifier le contenu",
+      "pages": "Organiser les pages"
+    },
+    "pagesHint": "Faites pivoter, supprimez ou réordonnez les pages : ce que vous avez ajouté reste sur sa page. Faites glisser les miniatures ou utilisez les boutons.",
+    "deletedEdits": "{count, plural, one {Vous avez supprimé # page modifiée : ces modifications ne seront pas enregistrées.} other {Vous avez supprimé # pages modifiées : ces modifications ne seront pas enregistrées.}} « Tout restaurer » les récupère."
   },
   "FillPdfForm": {
     "reading": "Recherche des champs du formulaire…",
@@ -3890,7 +3903,7 @@
     "indexTitle": "Guides",
     "indexMetaTitle": "Guides pour convertir et modifier vos fichiers",
     "indexIntro": "Des explications pas à pas pour des tâches précises sur vos fichiers : quel format choisir, comment faire avec nos outils et à quoi faire attention.",
-    "author": "l’équipe Fileflect",
+    "author": "Juan Pablo Aste",
     "byline": "Par {author}",
     "published": "Publié le {date}",
     "updated": "mis à jour le {date}",
@@ -3901,7 +3914,9 @@
     "relatedTitle": "Autres guides",
     "pageGuidesTitle": "Guides pas à pas",
     "allGuides": "Tous les guides",
-    "breadcrumb": "Fil d’Ariane"
+    "breadcrumb": "Fil d’Ariane",
+    "howMade": "Comment ce guide a été fait : il a été rédigé avec l’aide de l’IA, et les étapes ont été vérifiées dans l’outil avant publication.",
+    "howMadeLink": "Qui fait Fileflect"
   },
   "About": {
     "title": "Qui sommes-nous",
@@ -3917,8 +3932,8 @@
       "who": {
         "heading": "Qui est derrière Fileflect",
         "body": [
-          "Fileflect est conçu et maintenu par Juan Pablo Aste, à Vicente López, dans la province de Buenos Aires, en Argentine. C’est un projet indépendant, qui ne dépend pas d’une plus grande entreprise.",
-          "Les outils, les textes et les guides du site sont rédigés et testés ici. Si quelque chose ne fonctionne pas comme prévu, la personne qui lit les e-mails est aussi celle qui peut le corriger."
+          "Fileflect est fait par Juan Pablo Aste, un développeur indépendant de Vicente López, dans la province de Buenos Aires, en Argentine. C’est un projet personnel, pas une entreprise : une seule personne le conçoit et le maintient, avec l’aide d’outils d’IA pour programmer et rédiger.",
+          "Chaque outil est testé avec de vrais fichiers avant d’être publié. Si quelque chose ne fonctionne pas comme prévu, la personne qui lit les e-mails est aussi celle qui peut le corriger."
         ]
       },
       "why": {
@@ -3945,7 +3960,7 @@
       "funding": {
         "heading": "Comment il est financé",
         "body": [
-          "Fileflect est gratuit et se finance grâce aux annonces Google AdSense affichées sur ses pages. Les annonces n’ont pas accès aux fichiers que vous traitez.",
+          "Fileflect se finance grâce à la publicité (Google AdSense). C’est pourquoi tous les outils sont gratuits, sans inscription et sans filigrane, et les annonces ne sont jamais collées au bouton de téléchargement. Les annonces n’ont pas accès aux fichiers que vous traitez.",
           "Nous n’utilisons ni Google Analytics ni pixels de réseaux sociaux."
         ]
       },

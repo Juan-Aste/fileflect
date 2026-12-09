@@ -84,6 +84,16 @@ import editPdfEs from "./bodies/edit-pdf.es";
 import editPdfFr from "./bodies/edit-pdf.fr";
 import editPdfPt from "./bodies/edit-pdf.pt";
 import editPdfZh from "./bodies/edit-pdf.zh";
+import imageToTextEn from "./bodies/image-to-text.en";
+import imageToTextEs from "./bodies/image-to-text.es";
+import imageToTextFr from "./bodies/image-to-text.fr";
+import imageToTextPt from "./bodies/image-to-text.pt";
+import imageToTextZh from "./bodies/image-to-text.zh";
+import scanDocumentEn from "./bodies/scan-document.en";
+import scanDocumentEs from "./bodies/scan-document.es";
+import scanDocumentFr from "./bodies/scan-document.fr";
+import scanDocumentPt from "./bodies/scan-document.pt";
+import scanDocumentZh from "./bodies/scan-document.zh";
 
 // Markdown body of each guide, by guide id and language (see meta.ts and
 // src/lib/guides/render.ts for the link and screenshot syntax). Imported only
@@ -104,6 +114,8 @@ export const guideBodies: Record<string, Partial<Record<Locale, string>>> = {
   "id-photo": { es: idPhotoEs, en: idPhotoEn, pt: idPhotoPt, fr: idPhotoFr, zh: idPhotoZh },
   "fill-pdf-form": { es: fillPdfFormEs, en: fillPdfFormEn, pt: fillPdfFormPt, fr: fillPdfFormFr, zh: fillPdfFormZh },
   "old-video-to-mp4": { es: oldVideoToMp4Es, en: oldVideoToMp4En, pt: oldVideoToMp4Pt, fr: oldVideoToMp4Fr, zh: oldVideoToMp4Zh },
+  "image-to-text": { es: imageToTextEs, en: imageToTextEn, pt: imageToTextPt, fr: imageToTextFr, zh: imageToTextZh },
+  "scan-document": { es: scanDocumentEs, en: scanDocumentEn, pt: scanDocumentPt, fr: scanDocumentFr, zh: scanDocumentZh },
   "merge-pdf": { es: mergePdfEs, en: mergePdfEn, pt: mergePdfPt, fr: mergePdfFr, zh: mergePdfZh },
   "edit-pdf": { es: editPdfEs, en: editPdfEn, pt: editPdfPt, fr: editPdfFr, zh: editPdfZh },
 };

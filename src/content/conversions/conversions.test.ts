@@ -10,11 +10,11 @@ import {
 } from ".";
 
 // Phase 19.2b: every indexed conversion page must carry text of its own, not
-// only the template: the 38 of docs/seo/indexacion.md, in every language.
+// only the template: the 19 of docs/seo/indexacion.md (phase 20.0b), in every
+// language. The text of the 19 pages that left the index stays for the day
+// they come back (phase 20.5b).
 const required = indexedConversionPairs;
-const indexedKeys = new Set(
-  indexedConversionPairs.map(([from, to]) => conversionKey({ from, to })),
-);
+const conversionKeys = new Set(conversions.map(conversionKey));
 
 const allText = (c: ConversionContent) => [
   ...c.when,
@@ -36,8 +36,8 @@ const cjkChars = (c: ConversionContent) =>
   ).length;
 
 describe("conversion page content", () => {
-  it("covers every indexed conversion (38)", () => {
-    expect(required).toHaveLength(38);
+  it("covers every indexed conversion (19)", () => {
+    expect(required).toHaveLength(19);
   });
 
   for (const [from, to] of required) {
@@ -86,10 +86,10 @@ describe("conversion page content", () => {
     });
   }
 
-  it("only indexed conversions get text (noindex pages stay out of the effort)", () => {
+  it("only real conversions get text", () => {
     for (const locale of locales) {
       for (const key of Object.keys(conversionContentByLocale[locale]))
-        expect(indexedKeys.has(key as never), key).toBe(true);
+        expect(conversionKeys.has(key as never), key).toBe(true);
     }
   });
 

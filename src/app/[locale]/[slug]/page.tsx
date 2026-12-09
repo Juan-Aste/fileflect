@@ -28,7 +28,7 @@ import {
   relatedConversions,
 } from "@/config/conversion-pages";
 import { creditsSlugs } from "@/config/credits";
-import { hreflangLocales, isIndexedCategory, isIndexedConversion, isIndexedLocale, isIndexedTool, noindexFollow } from "@/config/indexing";
+import { hreflangLocales, isIndexedCategory, isIndexedConversion, isIndexedLocale, isIndexedLongtail, isIndexedTool, noindexFollow } from "@/config/indexing";
 import { formats, type Conversion } from "@/config/formats";
 import {
   availableTools,
@@ -129,7 +129,7 @@ export async function generateMetadata({
     const lt = page.page;
     const versions = hreflangLocales.flatMap((l) => {
       const t = longtailTranslation(lt, l);
-      return t ? [[l, `/${l}/${t.slug}`] as const] : [];
+      return t && isIndexedLongtail(t) ? [[l, `/${l}/${t.slug}`] as const] : [];
     });
     return {
       title: `${lt.metaTitle} — Fileflect`,
@@ -138,6 +138,7 @@ export async function generateMetadata({
         canonical: `/${lt.locale}/${lt.slug}`,
         languages: Object.fromEntries(versions),
       },
+      ...(isIndexedLongtail(lt) ? {} : { robots: noindexFollow }),
     };
   }
   const alternates = alternatesFor(

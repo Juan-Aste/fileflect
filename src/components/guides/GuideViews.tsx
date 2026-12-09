@@ -154,6 +154,12 @@ export async function GuideArticleView({ guide, locale }: { guide: GuideMeta; lo
         </nav>
       )}
       <div className="guide-body" dangerouslySetInnerHTML={{ __html: rendered.html }} />
+      <p className="text-sm text-muted">
+        {t("howMade")}{" "}
+        <Link href="/about" className="font-semibold text-brand underline-offset-4 hover:underline">
+          {t("howMadeLink")}
+        </Link>
+      </p>
       <section aria-labelledby="guide-tools" className="flex flex-col gap-3">
         <h2 id="guide-tools" className="text-2xl font-bold">
           {t("toolsTitle")}

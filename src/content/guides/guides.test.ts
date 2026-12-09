@@ -119,7 +119,7 @@ describe.each(guides)("guide $id", (guide) => {
   it("publishes Article and breadcrumb structured data", () => {
     const l = published[0];
     const ld = guideJsonLd({ guide, locale: l, rendered: renderGuide(guideBodies[guide.id]![l]!, l), base: "https://x.test", names: { home: "H", index: "G", author: "A" } });
-    expect(ld[0]).toMatchObject({ "@type": "Article", datePublished: guide.published, dateModified: guide.updated, author: { name: "A" } });
+    expect(ld[0]).toMatchObject({ "@type": "Article", datePublished: guide.published, dateModified: guide.updated, author: { "@type": "Person", name: "A", url: `https://x.test/${l}/about` }, publisher: { "@type": "Organization", name: "Fileflect" } });
     expect(ld.at(-1)).toMatchObject({ "@type": "BreadcrumbList" });
     expect(ld.some((d) => d["@type"] === "HowTo")).toBe(!!guide.howTo);
   });

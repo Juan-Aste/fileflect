@@ -4222,3 +4222,66 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - Textos nuevos en 5 idiomas (`PdfTools.pagesMode`, `pagesModes`, `pickRotateHint`); `toolMessages` manda además el `action` de los otros modos (`src/config/tool-modes.ts`).
 - Tests: los e2e viejos de las 4 herramientas pasan sin cambios; nuevos: cada URL abre su modo en los 5 idiomas, cambio Ordenar → Girar (`@xb`, con axe claro y oscuro), Girar eligiendo miniaturas, Eliminar → Extraer conserva la selección. `families`, `clickable`, `layout-shift`, `a11y` en Chromium pasan (salvo «axe on the login page», por el email del entorno). Capturas 1280×900 y Pixel 7, claro y oscuro, revisadas. Firefox/WebKit no se pudieron instalar acá: los corre el CI en el PR. CI verde sobre 4d5c460.
 - Revisión: OK; marcó «点按» → «点击» (zh) y una coma (en), corregidos; `docs/perf/bundle.md` nombra los componentes viejos, pero es una medición histórica y quedó como está.
+
+## 2026-11-28 — Fase 20, tarea 20.2b: opciones de las herramientas tocadas (lista previa)
+- **Dividir PDF** (`SplitPdfTool`): un PDF a la vez; «Cada página en un PDF» (ZIP), «Un PDF por cada rango» (ZIP o PDF si es uno) y «Extraer páginas en un solo PDF», con el campo de rangos (`RangesInput`); nombres `documento-1-2.pdf` / `documento.zip`; registra `split-pdf`.
+- **Unir PDF** (`MergePdfTool`): varios archivos; botones Subir/Bajar y quitar por archivo; avisa si hay menos de 2; resultado `fileflect-merged.pdf`; registra `merge-pdf`.
+
+## 2026-11-28 — Fase 20, tarea 20.2b (miniaturas en Dividir y Unir PDF)
+- **Dividir PDF**: debajo de las opciones, «Así quedará dividido» muestra las miniaturas de cada PDF resultante («PDF 1 · 2 páginas») y aparte, atenuadas, las que «Quedan fuera»; con rangos inválidos o vacíos muestra las páginas del archivo. pdf.js se carga solo después de elegir el archivo.
+- **Unir PDF**: cada archivo muestra su primera página (alt «Primera página de …») y la lista se reordena arrastrando; los botones Subir/Bajar siguen para el teclado.
+- Opciones de la lista previa: todas conservadas (comprobado también por la revisión). URLs, textos, FAQ y canonical sin cambios; textos nuevos en 5 idiomas (`ToolUi`).
+- Tests: `pagesNotIn` en `ranges.test.ts`; e2e «previews where each part is cut» (`@xb`, axe claro y oscuro) y «shows the first page of each file and reorders them by dragging» (axe claro y oscuro); los e2e viejos pasan sin cambios. `families`, `clickable`, `layout-shift`, `a11y` en Chromium pasan (salvo «axe on the login page», por el email del entorno). Capturas 1280×900 y Pixel 7, claro y oscuro, revisadas. CI verde sobre 2ad8f71.
+- Revisión: OK; detalles aplicados: limpiar del estado las miniaturas de archivos quitados y sacar `@xb` del test de arrastre (el arrastre HTML5 de Playwright puede ser inestable en WebKit/Firefox; Unir conserva «merges in list order» con `@xb`). Se dejó el alt de la miniatura aunque repita el nombre del archivo: lo describe como primera página.
+- CI del PR #19: `e2e-browsers` falló en «browser tool merge-pdf › offline after the page loaded» (el worker de pdf.js de las miniaturas no podía cargar sin conexión y quedaba un error sin capturar). Arreglado en `src/lib/pdf/render.ts`: si el worker no carga, la apertura falla con error de conexión y el próximo intento crea otro worker (56fb144). CI completo (check, e2e-browsers, e2e-ai-voice) verde.
+
+## 2026-12-02 — Ejecución semanal automática
+- Guía nueva: «Cómo escanear un documento con el celular y guardarlo en PDF» → `/es/guias/como-escanear-documento-con-el-celular` (+ en, pt, fr, zh, 1 captura por idioma). Pasos verificados contra `ScanDocumentTool`: las esquinas se marcan a mano (no hay detección automática), modos bw/gris/color, máx. 2400 px; sin texto buscable → remite a OCR de PDF.
+- Verificado: lint, typecheck, tests de guías/SEO/indexación (175), build y `guides.spec.ts` en Chromium (100 pasaron).
+- CI de dev: último run con código verde (d666599). Seguridad: `npm audit --omit=dev` sigue con next/postcss (salto mayor), nodemailer/next-auth (sin arreglo menor): no se tocó; decide el dueño.
+- Opus marcó 6 detalles (coma en el plan, etiqueta «Format de page» en fr, «manchas grises» en modo bw que en realidad son negras, dos giros en zh, comillas en pt): corregidos.
+
+## 2026-12-09 — Ejecución semanal automática
+- Guía nueva: «Cómo sacar el texto de una foto o de una captura (OCR)» → `/es/guias/como-sacar-el-texto-de-una-foto` (+ en, pt, fr, zh, 1 captura por idioma). Pasos verificados contra `ImageToTextTool` y `OcrPdfTool` (límites 50 MB / 100 MB y 100 páginas, aviso de confianza < 60 %, `-ocr.pdf`).
+- Verificado: lint, typecheck, tests de contenido/SEO (398), build y `guides.spec.ts` en Chromium (105 pasaron).
+- CI de dev: el run 05dc0b0 falló solo en `e2e-browsers` (timeout WebKit en `model-tools` STL→GLB, ajeno a código tocado); check y ai-voice verdes.
+- Seguridad: `npm audit --omit=dev` sin arreglos dentro de la versión mayor (dompurify, next, postcss, nodemailer piden `--force`; mongodb sin arreglo): decide el dueño.
+- Opus marcó: zh con 3 viñetas de más, «dos cosas» vs. 4 pasos, coma en el plan, aviso «ya es buscable» solo con la casilla marcada, claim de texto claro sobre fondo oscuro: corregidos.
+
+## 2026-12-09 — Fase 20, tarea 20.0a (inventario de URLs indexables), hecha por Sonnet
+- `scripts/seo/inventory.ts` (`npx vite-node --config vitest.config.ts scripts/seo/inventory.ts`) genera `docs/seo/inventario-2026-12.md`: cruza el sitemap real con `rendimiento-paginas.csv` (demanda sumada en es/en/pt por página) y aplica el criterio aprobado. No cambia nada del sitio; el script falla si sus URLs de hoy no coinciden con las del sitemap (544).
+- Resultado: 544 → 458 URLs indexables (86 salen, 31 páginas): 7 herramientas secundarias de las unificadas sin demanda (extraer/eliminar páginas PDF, JSON↔YAML/XML, CSV→JSON), 19 conversiones indexadas sin demanda (jpg→png, svg→png, doc→pdf, word→pdf, pdf→word…), 4 long tail y la categoría de libros electrónicos.
+- Quedan solos con demanda sin tocar: portada, guías, legales y 92 herramientas.
+- Para el dueño: con el criterio (1) también deberían indexarse `ods-a-excel` y `archivos-comprimidos` (ya tienen texto) y 7 conversiones con demanda más que las 3 de 20.5b (WEBP→PDF, ODS→PDF, JPG→BMP, JPG→TIFF, TIFF→PNG, HEIC→WEBP, ICO→PDF); decidir si se amplía 20.5b. Las conversiones que salen incluyen pares clásicos como JPG → PNG y DOC → PDF: salen por falta de clics en una sola exportación.
+- Sin revisión de Opus (no hay cambios de código del sitio ni de contenido, solo script y documento). Lint y tests sin cambios; `typecheck` solo falla en `src/lib/sheet` por el entorno (`dense`). CI verde sobre 953bc63.
+
+## 2026-12-09 — Fase 20, tarea 20.0b (aplicar el inventario de indexación), hecha por Sonnet
+- `indexing.ts`: de 38 a 19 conversiones indexadas; 7 herramientas secundarias de las unificadas pasan a `noindex, follow` (Extraer/Eliminar páginas PDF, JSON↔XML/YAML, CSV→JSON, YAML→JSON); long tail sin demanda (HEIC iPhone es/pt, SAT, gov.br, WhatsApp) fuera; categorías desde 5 entradas. Vuelven al índice `ods-to-excel` y la categoría de archivos comprimidos (tenían demanda). Sitemap: 544 → 464 URLs (el inventario preveía 458; las 6 de diferencia son esas dos). Ninguna URL cambia ni deja de responder 200; sin 301.
+- El texto propio de las 19 conversiones que salen se conserva; ya no tienen control de calidad en `conversions.test.ts` (solo lo tienen las indexadas).
+- Tests: `indexing.test.ts`, `seo.test.ts`, `seo-urls.spec.ts` (exhaustivo, ahora con long tail), `conversion-content.spec.ts` adaptado. Lint, typecheck, build y e2e en Chromium pasan. CI verde sobre 49ae355.
+- Revisión de Opus: OK; 4 nits (docs desactualizadas, hreflang del long tail sin filtro) corregidos.
+- Para el dueño: decidir si 20.5b se amplía a las 7 conversiones con demanda extra; reenviar el sitemap en Search Console tras mergear.
+
+## 2026-12-09 — Fase 20, tarea 20.0c (quién hace Fileflect, nota en las guías, lastmod), hecha por Sonnet
+- «Quiénes somos»: «Quién está detrás» y «Cómo se financia» con el texto aprobado en `docs/seo/quien-hace-fileflect.md` (proyecto personal, ayuda de IA, probado con archivos reales, gratis por la publicidad, anuncios lejos del botón de descarga), en 5 idiomas. Se dejó «Vicente López» porque ya estaba publicado en el sitio y lo exigen `about.test.ts` y `legal.spec.ts`.
+- Cada guía lleva «Cómo se hizo esta guía: redactada con ayuda de IA, pasos comprobados contra la herramienta» con enlace a «Quiénes somos» (`Guides.howMade`). El byline sigue siendo «Equipo de Fileflect» y el autor del schema, la `Organization`.
+- Sitemap: 354 URLs con `lastmod` real (herramientas: último commit de su componente; legales: `LEGAL_UPDATED`; guías: `updated`). Portada, categorías, conversiones y long tail no llevan. `src/config/lastmod.json` no se regenera solo: `node scripts/seo/lastmod.mjs` (documentado en `docs/seo/indexacion.md`).
+- Tests: `seo.test.ts`, `about.test.ts`, `guides.spec.ts`, `legal.spec.ts`, `seo-urls.spec.ts` en Chromium (el de aceptación del login falla por el email del entorno). Sin capturas: solo cambió texto.
+- Revisión de Opus: marcó «equipo» en la nota (quitado), `lastmod` legal y de «Quiénes somos» (corregidos) y la ciudad (se mantiene). Para el dueño: decidir si el byline de las guías pasa a Juan Pablo Aste como `Person`.
+
+## 2026-12-09 — Fase 20, tarea 20.0d (firma de las guías con persona), hecha por Sonnet
+- El byline de las guías pasa a «Juan Pablo Aste» en los 5 idiomas (`Guides.author`); en el JSON-LD de cada guía `author` es `Person` con `url` a `/{locale}/about` y `publisher` sigue siendo la organización Fileflect. El `founder` (Person) de «Quiénes somos» suma el mismo `url`. La nota «cómo se hizo esta guía» queda igual; sin foto, cargo ni redes.
+- Tests: `guides.test.ts` (author Person + url + publisher), `about.test.ts` (nombre en los 5 idiomas y url del founder), `guides.spec.ts` (JSON-LD real de cada guía, 105 pasan en Chromium). Lint, typecheck y build ok.
+- Revisión de Opus: OK; sugirió comparar el nombre fijo con el de los mensajes (agregado a `about.test.ts`).
+- CI: primer run con un timeout de WebKit en `split-excel` (ajeno, flaky); reintento del job en verde sobre 20a7e7e.
+- Siguiente: 20.2c (Opus).
+
+## 2026-12-09 — Fase 20, tarea 20.2c: opciones de las herramientas tocadas (lista previa)
+- Editar PDF (`EditPdfTool`): herramientas Seleccionar, Texto, Resaltar, Dibujar, Rectángulo, Línea, Flecha, Tapar (con «Ocultar de verdad», que rasteriza la página) e Imagen (PNG/JPG, hasta 10 MB); color por herramienta (6 colores + otro color), grosor 1–20, fuente (4) y tamaño 4–144, texto multilínea; mover, cambiar tamaño (imagen, resaltado, tapar) y eliminar elementos; deshacer/rehacer (también Ctrl+Z / Ctrl+Y / Supr); zoom 50–300 %; miniaturas con marca de «con cambios»; aviso de que tapar no borra el texto; guardar como `-edited.pdf`.
+- Páginas PDF (`PdfPagesTool`): modos ordenar (arrastrar o flechas, girar 90° por página, eliminar sin dejar el PDF vacío, «Restaurar todas»), rotar (90/180/270, todas o algunas por miniatura o rangos), eliminar (miniaturas o rangos, todas a la vez no) y extraer (un PDF o uno por página en ZIP); cambiar de modo conserva el archivo y la selección.
+
+## 2026-12-09 — Fase 20, tarea 20.2c1 (Organizar páginas dentro de Editar PDF), hecha por Opus (subagente) y verificada por Sonnet
+- `EditPdfTool` suma el modo «Organizar páginas» (reordenar, girar, eliminar, restaurar) con la grilla compartida `PageGrid` (sacada de `PdfPagesTool`, sin cambiar su comportamiento) y la lógica pura `src/lib/pdf/page-layout.ts`. Las ediciones quedan con el índice de su página original; al guardar se dibujan sobre el original y después corre `organizePdf`. Páginas giradas se siguen editando; eliminar con ediciones avisa y se puede restaurar.
+- Opciones de Editar PDF y de Páginas PDF: todas conservadas (lista previa arriba). Textos nuevos en 5 idiomas.
+- Tests: `page-layout.test.ts` (incluye recorrido con pdf-lib), e2e nuevo en `edit-pdf.spec.ts` (axe claro/oscuro, `@xb`, salida: 2 páginas, rotaciones, textos en su página); `pdf-tools`, `families`, `clickable`, `layout-shift`, `a11y` en Chromium pasan (salvo el login por email del entorno). Capturas 1280×900 y Pixel 7 revisadas. CI verde sobre e6cf538.
+- Revisión: como lo escribió Opus, la revisé yo (diff sin problemas; `-w` muestra 116 líneas reales en `EditPdfTool`). Siguiente: 20.2c2 (Sonnet, repite el patrón en Firmar PDF y Rellenar formulario).
