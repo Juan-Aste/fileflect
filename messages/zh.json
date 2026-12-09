@@ -1958,6 +1958,7 @@
     "levelLow": "低（画质最好）",
     "levelRecommended": "推荐",
     "levelStrong": "强（文件最小）",
+    "reduced": "{before} → {after}（减小 {percent}）",
     "reducedBy": "减小 {percent}",
     "alreadyOptimized": "此 PDF 已经过优化，无法再缩小。",
     "cancel": "取消",

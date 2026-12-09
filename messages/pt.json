@@ -1958,6 +1958,7 @@
     "levelLow": "Baixa (melhor qualidade)",
     "levelRecommended": "Recomendada",
     "levelStrong": "Forte (arquivo mais leve)",
+    "reduced": "{before} → {after} ({percent} menor)",
     "reducedBy": "{percent} mais leve",
     "alreadyOptimized": "Este PDF já está otimizado: não conseguimos reduzi-lo mais.",
     "cancel": "Cancelar",
