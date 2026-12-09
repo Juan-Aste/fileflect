@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { allToolsSlugs, categorySlug, publishedCategories } from "@/config/categories";
 import { conversionPages, conversionSlug } from "@/config/conversion-pages";
 import { creditsSlugs } from "@/config/credits";
-import { hreflangLocales, isIndexedCategory, isIndexedConversion, isIndexedLocale, isIndexedTool } from "@/config/indexing";
+import { hreflangLocales, isIndexedCategory, isIndexedConversion, isIndexedLocale, isIndexedLongtail, isIndexedTool } from "@/config/indexing";
 import { availableTools, tools } from "@/config/tools";
 import { longtailPages, longtailTranslation } from "@/content/longtail";
 import { guideLocales, guidePath, guides, guidesFor, guidesSlugs } from "@/content/guides/meta";
@@ -70,10 +70,10 @@ export function sitemapEntries(base = siteUrl()): MetadataRoute.Sitemap {
     })),
   );
   // Long-tail pages exist only in the languages they were written in.
-  const longtail = longtailPages.filter((page) => isIndexedLocale(page.locale)).map((page) => {
+  const longtail = longtailPages.filter((page) => isIndexedLocale(page.locale) && isIndexedLongtail(page)).map((page) => {
     const versions = hreflangLocales.flatMap((l) => {
       const t = longtailTranslation(page, l);
-      return t ? [[l, `${base}/${l}/${t.slug}`] as const] : [];
+      return t && isIndexedLongtail(t) ? [[l, `${base}/${l}/${t.slug}`] as const] : [];
     });
     return {
       url: `${base}/${page.locale}/${page.slug}`,

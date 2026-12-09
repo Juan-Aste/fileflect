@@ -3,12 +3,13 @@ import { locales } from "@/i18n/routing";
 import { sitemapEntries } from "@/lib/seo";
 import { conversionPages, conversionSlug } from "./conversion-pages";
 import { categorySlug, publishedCategories } from "./categories";
-import { indexedConversionPairs, indexedLocales, isIndexedCategory, isIndexedConversion, isIndexedLocale, isIndexedTool, noindexTools } from "./indexing";
+import { indexedConversionPairs, indexedLocales, isIndexedCategory, isIndexedConversion, isIndexedLocale, isIndexedLongtail, isIndexedTool, noindexLongtailIds, noindexTools } from "./indexing";
+import { longtailPages } from "@/content/longtail";
 import { availableTools, tools } from "./tools";
 
 describe("indexing", () => {
-  it("indexes 30 to 60 existing conversions, each once", () => {
-    expect(indexedConversionPairs.length).toBeGreaterThanOrEqual(30);
+  it("indexes 15 to 60 existing conversions, each once", () => {
+    expect(indexedConversionPairs.length).toBeGreaterThanOrEqual(15);
     expect(indexedConversionPairs.length).toBeLessThanOrEqual(60);
     const keys = indexedConversionPairs.map(([from, to]) => `${from}>${to}`);
     expect(new Set(keys).size).toBe(keys.length);
@@ -19,7 +20,40 @@ describe("indexing", () => {
 
   it("keeps the big categories indexed and the one- or two-tool ones out", () => {
     for (const c of ["image", "pdf", "document", "data", "audio", "video"] as const) expect(isIndexedCategory(c), c).toBe(true);
-    for (const c of ["font", "cad", "3d"] as const) expect(isIndexedCategory(c), c).toBe(false);
+    for (const c of ["font", "cad", "3d", "ebook"] as const) expect(isIndexedCategory(c), c).toBe(false);
+  });
+
+  it("keeps the small archive category indexed because it had demand (phase 20.0b)", () => {
+    expect(isIndexedCategory("archive")).toBe(true);
+  });
+
+  it("phase 20.0b: secondary URLs of the merged tools leave the index, the main ones and ods-to-excel stay", () => {
+    for (const id of ["extract-pdf-pages", "delete-pdf-pages", "json-to-xml", "yaml-to-json", "csv-to-json", "json-to-yaml", "xml-to-json"] as const) {
+      expect(isIndexedTool(id), id).toBe(false);
+    }
+    for (const id of ["organize-pdf", "rotate-pdf", "json-to-csv", "ods-to-excel", "spreadsheet-converter"] as const) {
+      expect(isIndexedTool(id), id).toBe(true);
+    }
+  });
+
+  it("phase 20.0b: the 19 conversions without demand leave the index, the ones with demand stay", () => {
+    expect(indexedConversionPairs).toHaveLength(19);
+    for (const [from, to] of [["jpg", "png"], ["jpg", "pdf"], ["heic", "jpg"], ["docx", "pdf"], ["pdf", "docx"], ["svg", "png"]] as const) {
+      expect(isIndexedConversion({ from, to }), `${from}>${to}`).toBe(false);
+    }
+    for (const [from, to] of [["heic", "pdf"], ["webp", "jpg"], ["pdf", "jpg"], ["xlsx", "pdf"], ["txt", "pdf"]] as const) {
+      expect(isIndexedConversion({ from, to }), `${from}>${to}`).toBe(true);
+    }
+  });
+
+  it("long tail: the pages without demand are out of the index and the sitemap, the others stay", () => {
+    const urls = new Set(sitemapEntries("https://x").map((e) => e.url));
+    for (const id of noindexLongtailIds) expect(longtailPages.some((p) => p.id === id), id).toBe(true);
+    for (const page of longtailPages) {
+      const url = `https://x/${page.locale}/${page.slug}`;
+      expect(urls.has(url), url).toBe(isIndexedLocale(page.locale) && isIndexedLongtail(page));
+    }
+    expect(longtailPages.some((p) => isIndexedLocale(p.locale) && isIndexedLongtail(p))).toBe(true);
   });
 
   it("only noindexes published tools", () => {

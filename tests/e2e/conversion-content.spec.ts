@@ -1,7 +1,7 @@
 // Phase 19.2b: indexed conversion pages carry text of their own (when to
 // convert, differences, what is kept and lost, limits, steps, FAQ with
 // FAQPage data), in every language, accessible and without overflow.
-import { isIndexedLocale } from "../../src/config/indexing";
+import { isIndexedConversion, isIndexedLocale } from "../../src/config/indexing";
 import { conversionSlug } from "../../src/config/conversion-pages";
 import { conversionContentByLocale } from "../../src/content/conversions";
 import type { FormatId } from "../../src/config/formats";
@@ -12,7 +12,7 @@ import { expect, test } from "./support";
 const pages = locales.flatMap((locale) =>
   Object.keys(conversionContentByLocale[locale]).map((key) => {
     const [from, to] = key.split(">") as [FormatId, FormatId];
-    return { locale, key, path: `/${locale}/${conversionSlug({ from, to }, locale)}` };
+    return { locale, key, path: `/${locale}/${conversionSlug({ from, to }, locale)}`, indexed: isIndexedLocale(locale) && isIndexedConversion({ from, to }) };
   }),
 );
 
@@ -22,12 +22,13 @@ test.describe("conversion pages with own content", () => {
   for (const locale of locales) {
     test(`all pages in ${locale}${locale === "es" ? " @xb" : ""}`, async ({ page }) => {
       test.setTimeout(180_000);
-      for (const { key, path } of pages.filter((p) => p.locale === locale)) {
+      for (const { key, path, indexed } of pages.filter((p) => p.locale === locale)) {
         const c = conversionContentByLocale[locale][key as keyof (typeof conversionContentByLocale)[typeof locale]]!;
         const response = await page.goto(path, { waitUntil: "networkidle" });
         expect(response?.status(), path).toBe(200);
-        // French and Chinese pages are noindex as a whole language (phase 20.5a).
-        await expect(page.locator('meta[name="robots"][content*="noindex"]'), path).toHaveCount(isIndexedLocale(locale) ? 0 : 1);
+        // French and Chinese pages are noindex as a whole language (phase 20.5a), and so are the
+        // conversions that left the index in phase 20.0b (they keep their text for when they return).
+        await expect(page.locator('meta[name="robots"][content*="noindex"]'), path).toHaveCount(indexed ? 0 : 1);
         for (const id of ["when", "how", "differences", "kept", "lost", "limits", "faq"]) {
           await expect(page.locator(`h2#${id}`), `${path} #${id}`).toBeVisible();
         }

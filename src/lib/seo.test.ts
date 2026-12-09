@@ -17,27 +17,33 @@ describe("sitemapEntries", () => {
     expect(urls).toContain("https://fileflip.app/es");
     expect(urls).toContain("https://fileflip.app/pt");
     expect(urls).toContain("https://fileflip.app/es/unir-pdf");
-    expect(urls).toContain("https://fileflip.app/en/heic-to-jpg");
+    expect(urls).toContain("https://fileflip.app/en/heic-to-pdf");
     expect(urls).toContain("https://fileflip.app/es/creditos");
     expect(urls).toContain("https://fileflip.app/en/credits");
     // French and Chinese are out of the index (phase 20.5a).
     expect(urls).not.toContain("https://fileflip.app/zh");
-    expect(urls).not.toContain("https://fileflip.app/fr/heic-en-jpg");
+    expect(urls).not.toContain("https://fileflip.app/fr/heic-en-pdf");
+    // Phase 20.0b: conversions without demand are out of the sitemap.
+    expect(urls).not.toContain("https://fileflip.app/en/jpg-to-png");
+    expect(urls).not.toContain("https://fileflip.app/es/extraer-paginas-pdf");
     expect(new Set(urls).size).toBe(urls.length);
   });
 
   it("links each URL to its translations", () => {
-    const entry = entries.find((e) => e.url === "https://fileflip.app/en/jpg-to-webp");
+    const entry = entries.find((e) => e.url === "https://fileflip.app/en/webp-to-jpg");
     expect(entry?.alternates?.languages).toMatchObject({
-      es: "https://fileflip.app/es/jpg-a-webp",
-      pt: "https://fileflip.app/pt/jpg-para-webp",
+      es: "https://fileflip.app/es/webp-a-jpg",
+      pt: "https://fileflip.app/pt/webp-para-jpg",
     });
   });
 
   it("includes long-tail pages only in their own language", () => {
     const urls = entries.map((e) => e.url);
-    expect(urls).toContain("https://fileflip.app/es/heic-a-jpg-desde-iphone");
-    expect(urls).not.toContain("https://fileflip.app/en/heic-a-jpg-desde-iphone");
+    expect(urls).toContain("https://fileflip.app/es/comprimir-pdf-para-afip");
+    expect(urls).not.toContain("https://fileflip.app/en/comprimir-pdf-para-afip");
+    // Phase 20.0b: long-tail pages without demand are out of the sitemap.
+    expect(urls).not.toContain("https://fileflip.app/es/heic-a-jpg-desde-iphone");
+    expect(urls).not.toContain("https://fileflip.app/es/reducir-pdf-para-whatsapp");
   });
 
   it("leaves out private pages", () => {

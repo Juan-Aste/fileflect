@@ -9,8 +9,9 @@ import { readFileSync } from "node:fs";
 import type { APIRequestContext } from "@playwright/test";
 import { categorySlug, publishedCategories } from "../../src/config/categories";
 import { conversionPages, conversionSlug } from "../../src/config/conversion-pages";
-import { isIndexedCategory, isIndexedConversion, isIndexedLocale, isIndexedTool } from "../../src/config/indexing";
+import { isIndexedCategory, isIndexedConversion, isIndexedLocale, isIndexedLongtail, isIndexedTool } from "../../src/config/indexing";
 import { availableTools, tools } from "../../src/config/tools";
+import { longtailPages } from "../../src/content/longtail";
 import type { Locale } from "../../src/i18n/routing";
 import { expect, test } from "./support";
 
@@ -108,7 +109,7 @@ test.describe("Search Console URLs", () => {
   test("pages out of the index say noindex, follow and are their own canonical", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     // Sample of noindex pages (docs/seo/indexacion.md): template conversions, near-copy tools, tiny categories.
-    const noindex = ["/es/gif-a-bmp", "/en/ico-to-tiff", "/pt/webp-para-avif", "/fr/heic-en-ico", "/zh/csv-to-pdf", "/es/json-a-toml", "/en/ods-to-excel", "/en/cad-tools", "/fr/outils-polices"];
+    const noindex = ["/es/gif-a-bmp", "/en/ico-to-tiff", "/pt/webp-para-avif", "/fr/heic-en-ico", "/zh/csv-to-pdf", "/es/json-a-toml", "/en/cad-tools", "/fr/outils-polices", "/es/jpg-a-png", "/en/extract-pdf-pages", "/pt/json-para-yaml", "/en/ebook-tools", "/es/reducir-pdf-para-whatsapp", "/pt/pdf-para-gov-br"];
     for (const path of noindex) {
       const res = await request.get(path, { maxRedirects: 0 });
       expect(res.status(), path).toBe(200);
@@ -130,6 +131,8 @@ test.describe("Search Console URLs", () => {
       ...conversionPages.map((c) => ({ path: `/${locale}/${conversionSlug(c, locale)}`, indexed: isIndexedLocale(locale) && isIndexedConversion(c) })),
       ...availableTools.map((id) => ({ path: `/${locale}/${tools[id].slugs[locale]}`, indexed: isIndexedLocale(locale) && isIndexedTool(id) })),
       ...publishedCategories.map((c) => ({ path: `/${locale}/${categorySlug(c, locale)}`, indexed: isIndexedLocale(locale) && isIndexedCategory(c) })),
+      // Long-tail pages exist only in the language they were written in (phase 20.0b).
+      ...longtailPages.filter((p) => p.locale === locale).map((p) => ({ path: `/${locale}/${p.slug}`, indexed: isIndexedLocale(locale) && isIndexedLongtail(p) })),
     ]);
     // A tool page and a conversion page never share a URL, so each path is checked once.
     const unique = [...new Map(pages.map((p) => [p.path, p])).values()];
