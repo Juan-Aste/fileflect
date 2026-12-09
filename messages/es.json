@@ -3185,7 +3185,13 @@
     "positionValue": "{x} % desde la izquierda, {y} % desde arriba",
     "size": "Tamaño de la firma: {value} % del ancho",
     "prevPage": "Página anterior",
-    "nextPage": "Página siguiente"
+    "nextPage": "Página siguiente",
+    "view": "Vista",
+    "views": {
+      "sign": "Colocar la firma",
+      "pages": "Organizar páginas"
+    },
+    "pagesHint": "Gira, elimina o cambia el orden de las páginas antes de firmar. Arrastra las miniaturas o usa los botones; la firma se coloca en la página tal como quede."
   },
   "FontTools": {
     "target": "Convertir a",
@@ -3859,7 +3865,16 @@
     "flatten": "Aplanar el formulario (los valores quedan fijos en la página y ya no se pueden editar)",
     "flattenHint": "Sin aplanar, el PDF sigue siendo un formulario y se puede volver a completar o corregir.",
     "notFlattened": "No se pudo aplanar: estos campos tienen caracteres que la fuente del formulario no puede dibujar (por ejemplo, chino o emojis): {fields}. El PDF se guardó con los valores, sin aplanar; Chrome, Firefox, Acrobat y Vista Previa los muestran igual.",
-    "redrawnByReader": "Estos campos tienen caracteres que la fuente del formulario no puede dibujar (por ejemplo, chino o emojis): {fields}. Se guardaron los valores y el lector de PDF los dibuja al abrirlo (Chrome, Firefox, Acrobat y Vista Previa lo hacen)."
+    "redrawnByReader": "Estos campos tienen caracteres que la fuente del formulario no puede dibujar (por ejemplo, chino o emojis): {fields}. Se guardaron los valores y el lector de PDF los dibuja al abrirlo (Chrome, Firefox, Acrobat y Vista Previa lo hacen).",
+    "view": "Vista",
+    "views": {
+      "form": "Rellenar campos",
+      "pages": "Organizar páginas"
+    },
+    "pagesHint": "Gira, elimina o cambia el orden de las páginas: lo que escribiste en los campos sigue en su página. Arrastra las miniaturas o usa los botones.",
+    "deletedFields": "{count, plural, one {Eliminaste # página con campos: esos campos no se guardan.} other {Eliminaste # páginas con campos: esos campos no se guardan.}}",
+    "arrangedFlatten": "Con las páginas reordenadas, giradas o eliminadas, lo que escribiste queda dentro de las páginas y el formulario ya no se puede editar.",
+    "arrangedUnsupported": "Algún valor tiene caracteres que no se pueden escribir dentro de la página, así que no se puede guardar con las páginas reorganizadas. Vuelve a «Organizar páginas» y restaura todas, o cambia esos valores."
   },
   "PdfPptTool": {
     "imagesNote": "Cada diapositiva es una imagen de la página: se ve igual que el PDF, pero el texto no se puede editar.",

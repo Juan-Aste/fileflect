@@ -3185,7 +3185,13 @@
     "positionValue": "{x} % depuis la gauche, {y} % depuis le haut",
     "size": "Taille de la signature : {value} % de la largeur",
     "prevPage": "Page précédente",
-    "nextPage": "Page suivante"
+    "nextPage": "Page suivante",
+    "view": "Affichage",
+    "views": {
+      "sign": "Placer la signature",
+      "pages": "Organiser les pages"
+    },
+    "pagesHint": "Faites pivoter, supprimez ou réordonnez les pages avant de signer. Faites glisser les miniatures ou utilisez les boutons ; la signature se place sur la page telle qu’elle sera."
   },
   "FontTools": {
     "target": "Convertir en",
@@ -3859,7 +3865,16 @@
     "flatten": "Aplatir le formulaire (les valeurs sont figées sur la page et ne peuvent plus être modifiées)",
     "flattenHint": "Sans aplatissement, le PDF reste un formulaire et peut être rempli ou corrigé à nouveau.",
     "notFlattened": "Impossible d’aplatir : ces champs contiennent des caractères que la police du formulaire ne sait pas dessiner (par exemple du chinois ou des emoji) : {fields}. Le PDF a été enregistré avec les valeurs, sans aplatissement ; Chrome, Firefox, Acrobat et Aperçu les affichent quand même.",
-    "redrawnByReader": "Ces champs contiennent des caractères que la police du formulaire ne sait pas dessiner (par exemple du chinois ou des emoji) : {fields}. Les valeurs ont été enregistrées et le lecteur PDF les dessine à l’ouverture (Chrome, Firefox, Acrobat et Aperçu le font)."
+    "redrawnByReader": "Ces champs contiennent des caractères que la police du formulaire ne sait pas dessiner (par exemple du chinois ou des emoji) : {fields}. Les valeurs ont été enregistrées et le lecteur PDF les dessine à l’ouverture (Chrome, Firefox, Acrobat et Aperçu le font).",
+    "view": "Affichage",
+    "views": {
+      "form": "Remplir les champs",
+      "pages": "Organiser les pages"
+    },
+    "pagesHint": "Faites pivoter, supprimez ou réordonnez les pages : ce que vous avez saisi dans les champs reste sur sa page. Faites glisser les miniatures ou utilisez les boutons.",
+    "deletedFields": "{count, plural, one {Vous avez supprimé # page avec des champs : ces champs ne sont pas enregistrés.} other {Vous avez supprimé # pages avec des champs : ces champs ne sont pas enregistrés.}}",
+    "arrangedFlatten": "Quand des pages sont réordonnées, pivotées ou supprimées, ce que vous avez saisi est écrit dans les pages et le formulaire n’est plus modifiable.",
+    "arrangedUnsupported": "Une valeur contient des caractères qui ne peuvent pas être écrits dans la page : l’enregistrement avec des pages réorganisées est impossible. Retournez à « Organiser les pages » et tout restaurer, ou modifiez ces valeurs."
   },
   "PdfPptTool": {
     "imagesNote": "Chaque diapositive est une image de la page : elle est identique au PDF, mais le texte n’est pas modifiable.",

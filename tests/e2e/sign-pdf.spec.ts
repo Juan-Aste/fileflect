@@ -3,6 +3,7 @@
 // operators with pdf.js (not the app's code).
 import type { Page } from "@playwright/test";
 import sharp from "sharp";
+import { axeViolations } from "./axe";
 import { expect, fileOf, inspectPdf, openWithFiles, runTool, test } from "./support";
 
 /** Images drawn on each page: center and width as fractions of the visible page (origin top-left). */
@@ -78,6 +79,41 @@ test.describe("tool: sign-pdf", () => {
     expect(image!.width).toBeCloseTo(0.3, 2);
     // The page's own content is still there.
     expect((await inspectPdf(out.buf)).labels).toEqual(["1 of 3", "2 of 3", "3 of 3"]);
+  });
+
+  test("pages view: rotate and delete pages, then sign the page as it ends up @xb", async ({ page }) => {
+    await openWithFiles(page, "/es/firmar-pdf", ["document.pdf"]);
+    await drawSignature(page);
+    await page.getByRole("button", { name: "Usar esta firma" }).click();
+    const choose = (label: string) => page.locator("label").filter({ hasText: label }).first().click();
+    await choose("Organizar páginas");
+    await expect(page.getByRole("img", { name: /^Página \d$/ })).toHaveCount(3, { timeout: 20_000 });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.getByRole("button", { name: "Girar página 1" }).click();
+    await page.getByRole("button", { name: "Eliminar página 2" }).click();
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "light" });
+
+    await choose("Colocar la firma");
+    await expect(page.getByText("Página 1 de 2")).toBeVisible();
+    const preview = page.getByTestId("sign-preview");
+    await expect(preview.getByRole("img", { name: "Página 1" })).toBeVisible();
+    await preview.scrollIntoViewIfNeeded();
+    const box = (await preview.boundingBox())!;
+    // The preview is the turned page: the aspect is the sideways one.
+    expect(box.width).toBeGreaterThan(box.height);
+    await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.8);
+    const out = fileOf(await runTool(page, "Firmar y descargar"));
+    expect(out.name).toBe("document-signed.pdf");
+    const info = await inspectPdf(out.buf);
+    expect(info.labels).toEqual(["1 of 3", "3 of 3"]);
+    expect(info.rotations).toEqual([90, 0]);
+    const [image, ...rest] = await placedImages(out.buf);
+    expect(rest).toEqual([]);
+    expect(image!.page).toBe(0);
+    expect(image!.x).toBeCloseTo(0.25, 1);
+    expect(image!.y).toBeCloseTo(0.8, 1);
   });
 
   test("uploaded photo on white paper, moved with the keyboard and resized", async ({ page }) => {

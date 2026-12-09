@@ -4,7 +4,8 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, fileOf, openWithFiles, runTool, test, toolAlert } from "./support";
+import { axeViolations } from "./axe";
+import { expect, fileOf, inspectPdf, openWithFiles, runTool, test, toolAlert } from "./support";
 
 test.afterEach(({ serverCalls }) => {
   expect(serverCalls, "filling a form must not call the server").toEqual([]);
@@ -63,6 +64,57 @@ test.describe("tool: fill-pdf-form", () => {
       pais: ["Chile"],
       intereses: ["PDF", "Audio"],
     });
+  });
+
+  test("pages view: reorder and rotate pages, keeping what was typed @xb", async ({ page }) => {
+    await openWithFiles(page, "/es/rellenar-formulario-pdf", ["form-sample.pdf"]);
+    await page.getByLabel("Nombre completo").fill("Ana Pérez");
+    await page.getByRole("radio", { name: "Anual" }).check();
+    const choose = (label: string) => page.locator("label").filter({ hasText: label }).first().click();
+    await choose("Organizar páginas");
+    await expect(page.getByRole("img", { name: /^Página \d$/ })).toHaveCount(2, { timeout: 20_000 });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.getByRole("button", { name: "Mover página 2 antes" }).click();
+    await page.getByRole("button", { name: "Girar página 1" }).click();
+    await expect(page.getByText(/el formulario ya no se puede editar/)).toBeVisible();
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "light" });
+
+    const out = fileOf(await runTool(page, "Guardar PDF"));
+    expect(out.name).toBe("form-sample-flattened.pdf");
+    const info = await inspectPdf(out.buf);
+    expect(info.pages).toBe(2);
+    expect(info.rotations).toEqual([0, 90]);
+    // The original page 2 now comes first, and the name stays on the original page 1.
+    expect(pdftotext(out.buf, 1)).toContain("Anual");
+    expect(pdftotext(out.buf, 2)).toContain("Ana Pérez");
+  });
+
+  test("deleting a page drops its fields and says so", async ({ page }) => {
+    await openWithFiles(page, "/en/fill-pdf-form", ["form-sample.pdf"]);
+    await page.getByLabel("Nombre completo").fill("Jane Doe");
+    await page.locator("label").filter({ hasText: "Organize pages" }).first().click();
+    await expect(page.getByRole("img", { name: /^Page \d$/ })).toHaveCount(2, { timeout: 20_000 });
+    await page.getByRole("button", { name: "Delete page 2" }).click();
+    await expect(page.getByRole("status")).toContainText("You deleted 1 page with fields");
+    await page.locator("label").filter({ hasText: "Fill in fields" }).first().click();
+    await expect(page.getByLabel("Pais de residencia")).toHaveCount(0);
+    const out = fileOf(await runTool(page, "Save PDF"));
+    expect((await inspectPdf(out.buf)).pages).toBe(1);
+    expect(pdftotext(out.buf, 1)).toContain("Jane Doe");
+  });
+
+  test("pages view: a value the page cannot draw blocks saving rearranged pages", async ({ page }) => {
+    await openWithFiles(page, "/es/rellenar-formulario-pdf", ["form-sample.pdf"]);
+    await page.getByLabel("Nombre completo").fill("你好");
+    await page.locator("label").filter({ hasText: "Organizar páginas" }).first().click();
+    await expect(page.getByRole("img", { name: /^Página \d$/ })).toHaveCount(2, { timeout: 20_000 });
+    await page.getByRole("button", { name: "Girar página 1" }).click();
+    await page.locator("label").filter({ hasText: "Rellenar campos" }).first().click();
+    await expect(page.getByLabel(/Aplanar/)).toBeDisabled();
+    await page.getByRole("button", { name: "Guardar PDF" }).click();
+    await expect(toolAlert(page)).toContainText("no se puede guardar con las páginas reorganizadas");
   });
 
   test("flattens the values into the page", async ({ page }) => {

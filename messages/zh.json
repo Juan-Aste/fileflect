@@ -3185,7 +3185,13 @@
     "positionValue": "距左边 {x}%，距顶部 {y}%",
     "size": "签名大小：宽度的 {value}%",
     "prevPage": "上一页",
-    "nextPage": "下一页"
+    "nextPage": "下一页",
+    "view": "视图",
+    "views": {
+      "sign": "放置签名",
+      "pages": "整理页面"
+    },
+    "pagesHint": "签名前可以旋转、删除或调整页面顺序。拖动缩略图或使用按钮；签名会放在页面最终的样子上。"
   },
   "FontTools": {
     "target": "转换为",
@@ -3859,7 +3865,16 @@
     "flatten": "扁平化表单（填写的值固定在页面上，之后无法再编辑）",
     "flattenHint": "不扁平化的话，PDF 仍然是表单，可以再次填写或修改。",
     "notFlattened": "无法扁平化：以下字段包含表单字体无法绘制的字符（例如中文或表情符号）：{fields}。PDF 已保存填写的值，但未扁平化；Chrome、Firefox、Acrobat 和预览仍会正常显示。",
-    "redrawnByReader": "以下字段包含表单字体无法绘制的字符（例如中文或表情符号）：{fields}。值已保存，PDF 阅读器打开时会自动绘制（Chrome、Firefox、Acrobat 和预览都会这样做）。"
+    "redrawnByReader": "以下字段包含表单字体无法绘制的字符（例如中文或表情符号）：{fields}。值已保存，PDF 阅读器打开时会自动绘制（Chrome、Firefox、Acrobat 和预览都会这样做）。",
+    "view": "视图",
+    "views": {
+      "form": "填写字段",
+      "pages": "整理页面"
+    },
+    "pagesHint": "可以旋转、删除或调整页面顺序：你在字段中填写的内容仍留在原来的页面上。拖动缩略图或使用按钮。",
+    "deletedFields": "{count, plural, other {你删除了 # 个带字段的页面：这些字段不会保存。}}",
+    "arrangedFlatten": "页面被调整顺序、旋转或删除后，你填写的内容会写入页面，表单将无法再编辑。",
+    "arrangedUnsupported": "某些值含有无法写入页面的字符，因此无法在调整页面后保存。请回到“整理页面”并全部恢复，或修改这些值。"
   },
   "PdfPptTool": {
     "imagesNote": "每张幻灯片都是页面的图片：看起来与 PDF 相同，但文字无法编辑。",

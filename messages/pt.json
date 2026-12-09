@@ -3185,7 +3185,13 @@
     "positionValue": "{x} % da esquerda, {y} % do topo",
     "size": "Tamanho da assinatura: {value} % da largura",
     "prevPage": "Página anterior",
-    "nextPage": "Próxima página"
+    "nextPage": "Próxima página",
+    "view": "Visualização",
+    "views": {
+      "sign": "Posicionar a assinatura",
+      "pages": "Organizar páginas"
+    },
+    "pagesHint": "Gire, exclua ou reordene as páginas antes de assinar. Arraste as miniaturas ou use os botões; a assinatura é colocada na página como ela ficar."
   },
   "FontTools": {
     "target": "Converter para",
@@ -3859,7 +3865,16 @@
     "flatten": "Achatar o formulário (os valores ficam fixos na página e não podem mais ser editados)",
     "flattenHint": "Sem achatar, o PDF continua sendo um formulário e pode ser preenchido ou corrigido de novo.",
     "notFlattened": "Não foi possível achatar: estes campos têm caracteres que a fonte do formulário não consegue desenhar (por exemplo, chinês ou emojis): {fields}. O PDF foi salvo com os valores, sem achatar; Chrome, Firefox, Acrobat e Pré-Visualização mostram mesmo assim.",
-    "redrawnByReader": "Estes campos têm caracteres que a fonte do formulário não consegue desenhar (por exemplo, chinês ou emojis): {fields}. Os valores foram salvos e o leitor de PDF os desenha ao abrir (Chrome, Firefox, Acrobat e Pré-Visualização fazem isso)."
+    "redrawnByReader": "Estes campos têm caracteres que a fonte do formulário não consegue desenhar (por exemplo, chinês ou emojis): {fields}. Os valores foram salvos e o leitor de PDF os desenha ao abrir (Chrome, Firefox, Acrobat e Pré-Visualização fazem isso).",
+    "view": "Visualização",
+    "views": {
+      "form": "Preencher campos",
+      "pages": "Organizar páginas"
+    },
+    "pagesHint": "Gire, exclua ou reordene as páginas: o que você digitou nos campos continua na sua página. Arraste as miniaturas ou use os botões.",
+    "deletedFields": "{count, plural, one {Você excluiu # página com campos: esses campos não são salvos.} other {Você excluiu # páginas com campos: esses campos não são salvos.}}",
+    "arrangedFlatten": "Com as páginas reordenadas, giradas ou excluídas, o que você digitou fica dentro das páginas e o formulário não pode mais ser editado.",
+    "arrangedUnsupported": "Algum valor tem caracteres que não podem ser escritos dentro da página, então não dá para salvar com as páginas reorganizadas. Volte a «Organizar páginas» e restaure todas, ou altere esses valores."
   },
   "PdfPptTool": {
     "imagesNote": "Cada slide é uma imagem da página: fica igual ao PDF, mas o texto não pode ser editado.",

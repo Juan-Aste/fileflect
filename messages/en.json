@@ -3185,7 +3185,13 @@
     "positionValue": "{x}% from the left, {y}% from the top",
     "size": "Signature size: {value}% of the width",
     "prevPage": "Previous page",
-    "nextPage": "Next page"
+    "nextPage": "Next page",
+    "view": "View",
+    "views": {
+      "sign": "Place the signature",
+      "pages": "Organize pages"
+    },
+    "pagesHint": "Rotate, delete or reorder pages before signing. Drag the thumbnails or use the buttons; the signature is placed on the page as it ends up."
   },
   "FontTools": {
     "target": "Convert to",
@@ -3859,7 +3865,16 @@
     "flatten": "Flatten the form (the values are fixed on the page and can no longer be edited)",
     "flattenHint": "Without flattening, the PDF is still a form and can be filled in or corrected again.",
     "notFlattened": "It couldn't be flattened: these fields have characters the form's font can't draw (for example, Chinese or emoji): {fields}. The PDF was saved with the values, not flattened; Chrome, Firefox, Acrobat and Preview show them anyway.",
-    "redrawnByReader": "These fields have characters the form's font can't draw (for example, Chinese or emoji): {fields}. The values were saved and the PDF reader draws them when opening it (Chrome, Firefox, Acrobat and Preview do)."
+    "redrawnByReader": "These fields have characters the form's font can't draw (for example, Chinese or emoji): {fields}. The values were saved and the PDF reader draws them when opening it (Chrome, Firefox, Acrobat and Preview do).",
+    "view": "View",
+    "views": {
+      "form": "Fill in fields",
+      "pages": "Organize pages"
+    },
+    "pagesHint": "Rotate, delete or reorder pages: what you typed in the fields stays on its page. Drag the thumbnails or use the buttons.",
+    "deletedFields": "{count, plural, one {You deleted # page with fields: those fields are not saved.} other {You deleted # pages with fields: those fields are not saved.}}",
+    "arrangedFlatten": "With pages reordered, rotated or deleted, what you typed is written into the pages and the form can no longer be edited.",
+    "arrangedUnsupported": "Some value has characters that can't be written into the page, so it can't be saved with rearranged pages. Go back to “Organize pages” and restore all, or change those values."
   },
   "PdfPptTool": {
     "imagesNote": "Each slide is a picture of the page: it looks just like the PDF, but the text can't be edited.",

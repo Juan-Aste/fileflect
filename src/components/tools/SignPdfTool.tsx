@@ -5,21 +5,26 @@ import { useTranslations } from "next-intl";
 import Dropzone from "@/components/converter/Dropzone";
 import { buttonSecondary } from "@/components/ui/styles";
 import type { ApiErrorCode } from "@/lib/api-errors";
-import { signPdfFile } from "@/lib/pdf/client";
+import { organizePdfFile, signPdfFile } from "@/lib/pdf/client";
+import type { PageSpec } from "@/lib/pdf/ops";
+import { identityLayout, isIdentityLayout } from "@/lib/pdf/page-layout";
 import { canvasToBlob, openPdf, renderPage } from "@/lib/pdf/render";
 import { trimSignature } from "@/lib/pdf/sign";
 import { trackTool } from "@/lib/stats-client";
 import Checkbox from "./Checkbox";
 import ChoiceGroup from "./ChoiceGroup";
+import PageGrid from "./PageGrid";
 import PrimaryButton from "./PrimaryButton";
 import SignaturePad from "./SignaturePad";
 import SinglePdfInput from "./SinglePdfInput";
 import { ConversionError, errorCode } from "@/lib/convert-error";
 import ToolAlert from "./ToolAlert";
 import ToolResult from "./ToolResult";
+import { usePdfThumbnails } from "./usePdfThumbnails";
 import { useSinglePdf } from "./useSinglePdf";
 
 type Source = "draw" | "image";
+type View = "sign" | "pages";
 const INKS = { black: "#111111", blue: "#1d3f9e" } as const;
 /** Signature photos bigger than this are scaled down before trimming. */
 const MAX_IMAGE_SIDE = 1600;
@@ -43,6 +48,20 @@ async function signaturePng(source: CanvasImageSource, width: number, height: nu
   return canvasToBlob(out, "image/png");
 }
 
+/** The canvas turned clockwise by `degrees` (a multiple of 90), as the page will look once saved. */
+function turnCanvas(canvas: HTMLCanvasElement, degrees: number): HTMLCanvasElement {
+  if (!degrees) return canvas;
+  const sideways = degrees % 180 !== 0;
+  const out = document.createElement("canvas");
+  out.width = sideways ? canvas.height : canvas.width;
+  out.height = sideways ? canvas.width : canvas.height;
+  const ctx = out.getContext("2d")!;
+  ctx.translate(out.width / 2, out.height / 2);
+  ctx.rotate((degrees * Math.PI) / 180);
+  ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+  return out;
+}
+
 export default function SignPdfTool() {
   const t = useTranslations("SignPdf");
   const tu = useTranslations("ToolUi");
@@ -57,7 +76,12 @@ export default function SignPdfTool() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [removeWhite, setRemoveWhite] = useState(true);
   const [signature, setSignature] = useState<{ blob: Blob; url: string; ratio: number } | null>(null);
+  // `pageIndex` is a position in `layout` (the pages as arranged in the "Pages"
+  // view); the signature goes on that page of the arranged document.
   const [pageIndex, setPageIndex] = useState(0);
+  const [view, setView] = useState<View>("sign");
+  const [layout, setLayout] = useState<PageSpec[]>([]);
+  const [thumbsOn, setThumbsOn] = useState(false);
   const [preview, setPreview] = useState<{ url: string; ratio: number } | null>(null);
   const [place, setPlace] = useState({ x: 0.7, y: 0.85 });
   const [size, setSize] = useState(30);
@@ -67,7 +91,22 @@ export default function SignPdfTool() {
   const dragging = useRef(false);
 
   const pages = pdf.pages ?? 0;
-  useEffect(() => setPageIndex(0), [pdf.file]);
+  const { thumbs } = usePdfThumbnails(thumbsOn ? pdf.file : null);
+  useEffect(() => {
+    setPageIndex(0);
+    setView("sign");
+    setThumbsOn(false);
+    setLayout(identityLayout(pdf.pages ?? 0));
+  }, [pdf.file, pdf.pages]);
+  const total = layout.length || pages;
+  const spec = layout[pageIndex];
+  const sourcePage = spec?.index ?? pageIndex;
+  const turn = spec?.rotation ?? 0;
+  const arranged = layout.length > 0 && !isIdentityLayout(layout, pages);
+  // Back from "Pages" with the open page deleted: stay on the last one.
+  useEffect(() => {
+    if (layout.length && pageIndex >= layout.length) setPageIndex(layout.length - 1);
+  }, [layout, pageIndex]);
 
   // Preview of the chosen page.
   useEffect(() => {
@@ -77,7 +116,7 @@ export default function SignPdfTool() {
     let url = "";
     (async () => {
       const doc = await openPdf(pdf.file!);
-      const canvas = await renderPage(doc, pageIndex, { scale: 1.2, maxSide: 1400 });
+      const canvas = turnCanvas(await renderPage(doc, sourcePage, { scale: 1.2, maxSide: 1400 }), turn);
       void doc.loadingTask.destroy();
       url = URL.createObjectURL(await canvasToBlob(canvas, "image/jpeg", 0.8));
       if (cancelled) URL.revokeObjectURL(url);
@@ -87,7 +126,7 @@ export default function SignPdfTool() {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [pdf.file, pages, pageIndex]);
+  }, [pdf.file, pages, sourcePage, turn]);
 
   useEffect(
     () => () => {
@@ -133,7 +172,11 @@ export default function SignPdfTool() {
         await trackTool(
           "sign-pdf",
           { from: "pdf", to: "pdf", files: [file] },
-          () => signPdfFile(file, signature.blob, [{ page: pageIndex, x: place.x, y: place.y, width: size / 100 }]),
+          async () => {
+            // The pages are arranged first, so the signature lands where the preview showed it.
+            const base = arranged ? await organizePdfFile(file, layout) : file;
+            return signPdfFile(base, signature.blob, [{ page: pageIndex, x: place.x, y: place.y, width: size / 100 }]);
+          },
           (b) => b.size,
         ),
       );
@@ -221,14 +264,39 @@ export default function SignPdfTool() {
             </>
           ) : (
             <>
+              <ChoiceGroup
+                legend={t("view")}
+                hideLegend
+                value={view}
+                onChange={(next) => {
+                  if (next === "pages") setThumbsOn(true);
+                  setView(next);
+                }}
+                options={[
+                  { value: "sign", label: t("views.sign") },
+                  { value: "pages", label: t("views.pages") },
+                ]}
+              />
+              {view === "pages" ? (
+                <div className="flex flex-col gap-3">
+                  <p className="text-sm text-muted">{t("pagesHint")}</p>
+                  <PageGrid pages={layout} onChange={setLayout} thumbs={thumbs} />
+                  <div>
+                    <button type="button" className={buttonSecondary} disabled={!arranged} onClick={() => setLayout(identityLayout(pages))}>
+                      {tu("restorePages")}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+              <>
               <div className="flex flex-wrap items-center gap-3">
                 <button type="button" className={buttonSecondary} disabled={pageIndex === 0} onClick={() => setPageIndex((i) => i - 1)} aria-label={t("prevPage")}>
                   ←
                 </button>
                 <span id={ids.page} className="text-sm font-medium tabular-nums">
-                  {t("pageOf", { n: pageIndex + 1, total: pages })}
+                  {t("pageOf", { n: pageIndex + 1, total })}
                 </span>
-                <button type="button" className={buttonSecondary} disabled={pageIndex >= pages - 1} onClick={() => setPageIndex((i) => i + 1)} aria-label={t("nextPage")}>
+                <button type="button" className={buttonSecondary} disabled={pageIndex >= total - 1} onClick={() => setPageIndex((i) => i + 1)} aria-label={t("nextPage")}>
                   →
                 </button>
                 <button type="button" className={`${buttonSecondary} ml-auto`} onClick={() => setSignature(null)}>
@@ -297,6 +365,8 @@ export default function SignPdfTool() {
               <PrimaryButton onClick={sign} disabled={working || !preview}>
                 {working ? tu("working") : tt("action")}
               </PrimaryButton>
+              </>
+              )}
             </>
           )}
         </div>
