@@ -4247,3 +4247,10 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - CI de dev: el run 05dc0b0 falló solo en `e2e-browsers` (timeout WebKit en `model-tools` STL→GLB, ajeno a código tocado); check y ai-voice verdes.
 - Seguridad: `npm audit --omit=dev` sin arreglos dentro de la versión mayor (dompurify, next, postcss, nodemailer piden `--force`; mongodb sin arreglo): decide el dueño.
 - Opus marcó: zh con 3 viñetas de más, «dos cosas» vs. 4 pasos, coma en el plan, aviso «ya es buscable» solo con la casilla marcada, claim de texto claro sobre fondo oscuro: corregidos.
+
+## 2026-12-09 — Fase 20, tarea 20.0a (inventario de URLs indexables), hecha por Sonnet
+- `scripts/seo/inventory.ts` (`npx vite-node --config vitest.config.ts scripts/seo/inventory.ts`) genera `docs/seo/inventario-2026-12.md`: cruza el sitemap real con `rendimiento-paginas.csv` (demanda sumada en es/en/pt por página) y aplica el criterio aprobado. No cambia nada del sitio; el script falla si sus URLs de hoy no coinciden con las del sitemap (544).
+- Resultado: 544 → 458 URLs indexables (86 salen, 31 páginas): 7 herramientas secundarias de las unificadas sin demanda (extraer/eliminar páginas PDF, JSON↔YAML/XML, CSV→JSON), 19 conversiones indexadas sin demanda (jpg→png, svg→png, doc→pdf, word→pdf, pdf→word…), 4 long tail y la categoría de libros electrónicos.
+- Quedan solos con demanda sin tocar: portada, guías, legales y 92 herramientas.
+- Para el dueño: con el criterio (1) también deberían indexarse `ods-a-excel` y `archivos-comprimidos` (ya tienen texto) y 7 conversiones con demanda más que las 3 de 20.5b (WEBP→PDF, ODS→PDF, JPG→BMP, JPG→TIFF, TIFF→PNG, HEIC→WEBP, ICO→PDF); decidir si se amplía 20.5b. Las conversiones que salen incluyen pares clásicos como JPG → PNG y DOC → PDF: salen por falta de clics en una sola exportación.
+- Sin revisión de Opus (no hay cambios de código del sitio ni de contenido, solo script y documento). Lint y tests sin cambios; `typecheck` solo falla en `src/lib/sheet` por el entorno (`dense`). CI verde sobre 953bc63.
