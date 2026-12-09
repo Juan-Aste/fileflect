@@ -7,11 +7,13 @@ import { buttonSecondary } from "@/components/ui/styles";
 import type { ToolId } from "@/config/tools";
 import { organizePdfFile, rotatePdfFile, splitPdfFile } from "@/lib/pdf/client";
 import type { PageSpec, Rotation } from "@/lib/pdf/ops";
+import { identityLayout } from "@/lib/pdf/page-layout";
 import { formatPageRanges, parsePageRanges } from "@/lib/pdf/ranges";
 import { errorCode } from "@/lib/convert-error";
 import type { ApiErrorCode } from "@/lib/api-errors";
 import { trackTool } from "@/lib/stats-client";
 import ChoiceGroup from "./ChoiceGroup";
+import PageGrid from "./PageGrid";
 import PrimaryButton from "./PrimaryButton";
 import ProgressBar from "./ProgressBar";
 import RangesInput from "./RangesInput";
@@ -40,9 +42,6 @@ type Output = "single" | "each";
 
 const baseName = (name: string) => name.replace(/\.pdf$/i, "") || "document";
 
-const pageButton =
-  "grid h-7 w-7 place-items-center rounded-md text-sm text-muted hover:bg-brand-soft hover:text-foreground disabled:opacity-30";
-
 export default function PdfPagesTool({ initialMode }: { initialMode: PagesMode }) {
   const t = useTranslations("ToolUi");
   const tp = useTranslations("PdfTools");
@@ -53,7 +52,6 @@ export default function PdfPagesTool({ initialMode }: { initialMode: PagesMode }
   const [mode, setMode] = useState<PagesMode>(initialMode);
   // Organize: the new page order with each page's rotation.
   const [pages, setPages] = useState<PageSpec[]>([]);
-  const [dragged, setDragged] = useState<number | null>(null);
   // Rotate (some pages), delete and extract: the picked pages, shared so switching keeps them.
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [ranges, setRanges] = useState("");
@@ -65,21 +63,12 @@ export default function PdfPagesTool({ initialMode }: { initialMode: PagesMode }
   const [failed, setFailed] = useState<ApiErrorCode | null>(null);
 
   const total = pdf.pages ?? 0;
-  const restore = () => setPages(Array.from({ length: total }, (_, index) => ({ index, rotation: 0 })));
+  const restore = () => setPages(identityLayout(total));
   useEffect(restore, [total, pdf.file]);
   useEffect(() => {
     setSelected(new Set());
     setRanges("");
   }, [pdf.file, pdf.pages]);
-
-  const move = (from: number, to: number) =>
-    setPages((prev) => {
-      if (to < 0 || to >= prev.length) return prev;
-      const next = [...prev];
-      const [item] = next.splice(from, 1);
-      next.splice(to, 0, item!);
-      return next;
-    });
 
   const choose = (next: Set<number>) => {
     setSelected(next);
@@ -217,91 +206,7 @@ export default function PdfPagesTool({ initialMode }: { initialMode: PagesMode }
             </p>
           )}
           {mode === "organize" ? (
-            <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-              {pages.map((spec, i) => {
-                const n = spec.index + 1;
-                return (
-                  <li
-                    key={spec.index}
-                    draggable
-                    onDragStart={(e) => {
-                      // Firefox only starts a drag when data is set.
-                      e.dataTransfer.setData("text/plain", String(i));
-                      e.dataTransfer.effectAllowed = "move";
-                      setDragged(i);
-                    }}
-                    onDragEnd={() => setDragged(null)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (dragged !== null) move(dragged, i);
-                      setDragged(null);
-                    }}
-                    className={`flex cursor-grab flex-col items-center gap-2 rounded-xl border bg-background p-2 ${
-                      dragged === i ? "border-brand opacity-50" : "border-border"
-                    }`}
-                  >
-                    <div className="grid aspect-[3/4] w-full place-items-center overflow-hidden">
-                      {thumbs[spec.index] ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- local blob URL
-                        <img
-                          src={thumbs[spec.index]}
-                          alt={t("pageLabel", { n })}
-                          draggable={false}
-                          style={{ transform: `rotate(${spec.rotation}deg)` }}
-                          className="max-h-full max-w-full shadow transition-transform"
-                        />
-                      ) : (
-                        <span className="text-sm text-muted">{t("pageLabel", { n })}</span>
-                      )}
-                    </div>
-                    <span className="text-xs font-medium">{n}</span>
-                    <div className="flex gap-1">
-                      <button
-                        type="button"
-                        className={pageButton}
-                        disabled={i === 0}
-                        onClick={() => move(i, i - 1)}
-                        aria-label={t("movePageLeft", { n })}
-                      >
-                        ←
-                      </button>
-                      <button
-                        type="button"
-                        className={pageButton}
-                        onClick={() =>
-                          setPages((prev) =>
-                            prev.map((p, j) =>
-                              j === i ? { ...p, rotation: ((p.rotation + 90) % 360) as PageSpec["rotation"] } : p,
-                            ),
-                          )
-                        }
-                        aria-label={t("rotatePage", { n })}
-                      >
-                        ↻
-                      </button>
-                      <button
-                        type="button"
-                        className={pageButton}
-                        disabled={pages.length === 1}
-                        onClick={() => setPages((prev) => prev.filter((_, j) => j !== i))}
-                        aria-label={t("deletePage", { n })}
-                      >
-                        🗑
-                      </button>
-                      <button
-                        type="button"
-                        className={pageButton}
-                        disabled={i === pages.length - 1}
-                        onClick={() => move(i, i + 1)}
-                        aria-label={t("movePageRight", { n })}
-                      >
-                        →
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+            <PageGrid pages={pages} onChange={setPages} thumbs={thumbs} />
           ) : (
             <ol className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
               {Array.from({ length: total }, (_, index) => {

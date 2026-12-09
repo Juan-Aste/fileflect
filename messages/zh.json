@@ -3832,7 +3832,14 @@
     "pages": "页面",
     "pageEdited": "已修改",
     "surface": "第 {n} 页，已添加 {count} 个元素",
-    "save": "保存 PDF"
+    "save": "保存 PDF",
+    "view": "视图",
+    "views": {
+      "edit": "编辑内容",
+      "pages": "整理页面"
+    },
+    "pagesHint": "旋转、删除页面或调整顺序：已添加的内容会留在原来的页面上。拖动缩略图或使用按钮。",
+    "deletedEdits": "你删除了 {count} 个已修改的页面：这些修改不会被保存。点击“全部恢复”可找回。"
   },
   "FillPdfForm": {
     "reading": "正在查找表单字段…",

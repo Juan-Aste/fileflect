@@ -3832,7 +3832,14 @@
     "pages": "Pages",
     "pageEdited": "edited",
     "surface": "Page {n}, {count, plural, =0 {no items added} one {# item added} other {# items added}}",
-    "save": "Save PDF"
+    "save": "Save PDF",
+    "view": "View",
+    "views": {
+      "edit": "Edit content",
+      "pages": "Organize pages"
+    },
+    "pagesHint": "Rotate, delete or reorder the pages: what you added stays on its page. Drag the thumbnails or use the buttons.",
+    "deletedEdits": "{count, plural, one {You deleted # page with changes: those changes won't be saved.} other {You deleted # pages with changes: those changes won't be saved.}} “Restore all” brings them back."
   },
   "FillPdfForm": {
     "reading": "Looking for the form fields…",

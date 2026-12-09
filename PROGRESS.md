@@ -4275,3 +4275,7 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - Revisión de Opus: OK; sugirió comparar el nombre fijo con el de los mensajes (agregado a `about.test.ts`).
 - CI: primer run con un timeout de WebKit en `split-excel` (ajeno, flaky); reintento del job en verde sobre 20a7e7e.
 - Siguiente: 20.2c (Opus).
+
+## 2026-12-09 — Fase 20, tarea 20.2c: opciones de las herramientas tocadas (lista previa)
+- Editar PDF (`EditPdfTool`): herramientas Seleccionar, Texto, Resaltar, Dibujar, Rectángulo, Línea, Flecha, Tapar (con «Ocultar de verdad», que rasteriza la página) e Imagen (PNG/JPG, hasta 10 MB); color por herramienta (6 colores + otro color), grosor 1–20, fuente (4) y tamaño 4–144, texto multilínea; mover, cambiar tamaño (imagen, resaltado, tapar) y eliminar elementos; deshacer/rehacer (también Ctrl+Z / Ctrl+Y / Supr); zoom 50–300 %; miniaturas con marca de «con cambios»; aviso de que tapar no borra el texto; guardar como `-edited.pdf`.
+- Páginas PDF (`PdfPagesTool`): modos ordenar (arrastrar o flechas, girar 90° por página, eliminar sin dejar el PDF vacío, «Restaurar todas»), rotar (90/180/270, todas o algunas por miniatura o rangos), eliminar (miniaturas o rangos, todas a la vez no) y extraer (un PDF o uno por página en ZIP); cambiar de modo conserva el archivo y la selección.

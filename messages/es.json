@@ -3832,7 +3832,14 @@
     "pages": "Páginas",
     "pageEdited": "con cambios",
     "surface": "Página {n}, {count, plural, =0 {sin elementos agregados} one {# elemento agregado} other {# elementos agregados}}",
-    "save": "Guardar PDF"
+    "save": "Guardar PDF",
+    "view": "Vista",
+    "views": {
+      "edit": "Editar contenido",
+      "pages": "Organizar páginas"
+    },
+    "pagesHint": "Gira, elimina o cambia el orden de las páginas: lo que agregaste sigue en su página. Arrastra las miniaturas o usa los botones.",
+    "deletedEdits": "{count, plural, one {Eliminaste # página con cambios: esos cambios no se guardan.} other {Eliminaste # páginas con cambios: esos cambios no se guardan.}} «Restaurar todas» las recupera."
   },
   "FillPdfForm": {
     "reading": "Buscando los campos del formulario…",

@@ -23,10 +23,14 @@ import { buttonSecondary, field } from "@/components/ui/styles";
 import type { ApiErrorCode } from "@/lib/api-errors";
 import { ConversionError, errorCode } from "@/lib/convert-error";
 import { ASCENT, HIGHLIGHT_OPACITY, LINE_HEIGHT, MAX_EDIT_ITEMS, MAX_TEXT_LENGTH, strokePath, type EditFont, type EditItem, type Rgb } from "@/lib/pdf/edit";
-import { editPdfFile, rasterizePdfPages } from "@/lib/pdf/client";
+import { editPdfFile, organizePdfFile, rasterizePdfPages } from "@/lib/pdf/client";
+import type { PageSpec } from "@/lib/pdf/ops";
+import { deletedEditedPages, identityLayout, isIdentityLayout, itemsInLayout, positionOf } from "@/lib/pdf/page-layout";
 import { canvasToBlob, openPdf, pageThumbnail, renderPage } from "@/lib/pdf/render";
 import { trackTool } from "@/lib/stats-client";
 import Checkbox from "./Checkbox";
+import ChoiceGroup from "./ChoiceGroup";
+import PageGrid from "./PageGrid";
 import PrimaryButton from "./PrimaryButton";
 import SinglePdfInput from "./SinglePdfInput";
 import ToolAlert from "./ToolAlert";
@@ -36,6 +40,7 @@ import { useSinglePdf } from "./useSinglePdf";
 type Tool = "select" | "text" | "highlight" | "ink" | "rect" | "line" | "arrow" | "whiteout" | "image";
 type Item = EditItem & { id: number; url?: string };
 type Size = { width: number; height: number };
+type View = "edit" | "pages";
 
 const TOOLS: { id: Tool; icon: typeof Type }[] = [
   { id: "select", icon: MousePointer2 },
@@ -63,6 +68,29 @@ const RASTER_SCALE = 2;
 
 const toRgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
 const toHex = ([r, g, b]: Rgb) => `#${[r, g, b].map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("")}`;
+
+/**
+ * A page shown turned `turn` degrees clockwise (the "Pages" view's rotation):
+ * the outer box takes the turned shape, the inner one keeps the page's own
+ * shape and coordinates, rotated with CSS.
+ */
+function turnedBox({ width, height }: Size, turn: number): { outer: React.CSSProperties; inner: React.CSSProperties } {
+  const sideways = turn % 180 !== 0;
+  return {
+    outer: { aspectRatio: sideways ? `${height} / ${width}` : `${width} / ${height}` },
+    inner: sideways
+      ? { position: "absolute", left: "50%", top: "50%", width: `${(width / height) * 100}%`, aspectRatio: `${width} / ${height}`, transform: `translate(-50%, -50%) rotate(${turn}deg)` }
+      : { position: "absolute", inset: 0, transform: turn ? `rotate(${turn}deg)` : undefined },
+  };
+}
+
+/** A point of the turned box (0–1 from its top-left corner) on the page itself (0–1). */
+function unturn(u: number, v: number, turn: number): [number, number] {
+  if (turn === 90) return [v, 1 - u];
+  if (turn === 180) return [1 - u, 1 - v];
+  if (turn === 270) return [1 - v, u];
+  return [u, v];
+}
 
 let measureCtx: CanvasRenderingContext2D | null = null;
 function textWidth(text: string, font: EditFont, size: number) {
@@ -188,6 +216,10 @@ export default function EditPdfTool() {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<ApiErrorCode | null>(null);
   const [result, setResult] = useState<Blob | null>(null);
+  // "Pages" view: order, extra rotation and deleted pages, by source page.
+  // Items keep the source page they were drawn on; see `save`.
+  const [view, setView] = useState<View>("edit");
+  const [layout, setLayout] = useState<PageSpec[]>([]);
   const surface = useRef<SVGSVGElement>(null);
   const textBox = useRef<HTMLTextAreaElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -203,6 +235,7 @@ export default function EditPdfTool() {
   };
 
   const size = sizes[pageIndex];
+  const turn = layout.find((spec) => spec.index === pageIndex)?.rotation ?? 0;
   const selectedItem = items.find((i) => i.id === selected) ?? null;
 
   // Open the document once per file: page sizes as seen (with /Rotate) and thumbnails.
@@ -216,6 +249,8 @@ export default function EditPdfTool() {
     setSelected(null);
     setPageIndex(0);
     setError(null);
+    setView("edit");
+    setLayout(identityLayout(pdf.pages ?? 0));
     if (!pdf.file || !pdf.pages) return;
     let cancelled = false;
     let opened: PDFDocumentProxy | null = null;
@@ -252,7 +287,9 @@ export default function EditPdfTool() {
     const timer = setTimeout(async () => {
       try {
         const cssWidth = (container.current?.clientWidth ?? 800) * zoom;
-        const scale = Math.min(4, (cssWidth * (window.devicePixelRatio || 1)) / size.width);
+        // A page turned sideways shows its height across.
+        const shown = turn % 180 ? size.height : size.width;
+        const scale = Math.min(4, (cssWidth * (window.devicePixelRatio || 1)) / shown);
         const canvas = await renderPage(doc, pageIndex, { scale, maxSide: 5000 });
         url = URL.createObjectURL(await canvasToBlob(canvas, "image/png"));
         if (cancelled) URL.revokeObjectURL(url);
@@ -266,8 +303,12 @@ export default function EditPdfTool() {
       clearTimeout(timer);
       if (url) URL.revokeObjectURL(url);
     };
-  }, [doc, size, pageIndex, zoom]);
+  }, [doc, size, pageIndex, zoom, turn]);
   useEffect(() => setPageImage(null), [pageIndex, doc]);
+  // Back from "Pages" with the open page deleted: open the first one left.
+  useEffect(() => {
+    if (layout.length && positionOf(layout, pageIndex) < 0) setPageIndex(layout[0]!.index);
+  }, [layout, pageIndex]);
 
   // Blob URLs of placed images live as long as the editor.
   const itemsRef = useRef(items);
@@ -319,7 +360,7 @@ export default function EditPdfTool() {
 
   // Keyboard: undo/redo, delete and nudge the selected item.
   useEffect(() => {
-    if (!doc) return;
+    if (!doc || view === "pages") return;
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
       if (target.closest("textarea, input, select")) return;
@@ -341,8 +382,10 @@ export default function EditPdfTool() {
   });
 
   const toPoint = (e: { clientX: number; clientY: number }): [number, number] => {
+    // The bounding box of the turned surface: undo the turn to get page points.
     const rect = surface.current!.getBoundingClientRect();
-    return [((e.clientX - rect.left) / rect.width) * size!.width, ((e.clientY - rect.top) / rect.height) * size!.height];
+    const [a, b] = unturn((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height, turn);
+    return [a * size!.width, b * size!.height];
   };
 
   const style = () => ({ color: toRgb(color), page: pageIndex });
@@ -475,24 +518,31 @@ export default function EditPdfTool() {
     commit([...items, item]);
   }
 
+  const arranged = !isIdentityLayout(layout, pdf.pages ?? 0);
+  const kept = itemsInLayout(items, layout);
+
   async function save() {
-    if (!pdf.file || items.length === 0) return;
+    if (!pdf.file || (kept.length === 0 && !arranged)) return;
     const file = pdf.file;
     setWorking(true);
     setError(null);
     try {
-      const list: EditItem[] = items.filter((i) => i.kind !== "text" || i.text.trim()).map((i) => {
+      // Edits are drawn on the source pages first (their coordinates are those
+      // of the page as it was shown, before any turn from the "Pages" view),
+      // then the pages are reordered, turned and deleted with the drawings on
+      // them: nothing needs to be moved. Edits of deleted pages are dropped.
+      const list: EditItem[] = kept.filter((i) => i.kind !== "text" || i.text.trim()).map((i) => {
         const item: Partial<Item> = { ...i };
         delete item.id;
         delete item.url;
         return item as EditItem;
       });
-      const redact = [...new Set(items.filter((i) => i.kind === "whiteout" && i.redact).map((i) => i.page))];
+      const redact = [...new Set(kept.filter((i) => i.kind === "whiteout" && i.redact).map((i) => i.page))];
       const out = await trackTool(
         "edit-pdf",
         { from: "pdf", to: "pdf", files: [file] },
         async () => {
-          let edited = await editPdfFile(file, list);
+          let edited: Blob = list.length ? await editPdfFile(file, list) : file;
           if (redact.length) {
             const editedDoc = await openPdf(edited);
             const pages = [];
@@ -503,6 +553,7 @@ export default function EditPdfTool() {
             void editedDoc.loadingTask.destroy();
             edited = await rasterizePdfPages(edited, pages);
           }
+          if (arranged) edited = await organizePdfFile(edited, layout);
           return edited;
         },
         (b) => b.size,
@@ -540,281 +591,327 @@ export default function EditPdfTool() {
   };
   const editedPages = new Set(items.map((i) => i.page));
   const hasWhiteout = items.some((i) => i.kind === "whiteout");
+  const lostPages = deletedEditedPages(items, layout);
+  const position = positionOf(layout, pageIndex);
+  const box = size ? turnedBox(size, turn) : null;
 
   return (
     <div className="flex flex-col gap-4">
       <SinglePdfInput pdf={pdf} />
       {pdf.file && pdf.pages !== null && (
         <div data-editor className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-3 shadow-card sm:p-5">
-          <div role="toolbar" aria-label={t("toolbar")} className="flex flex-wrap items-center gap-1">
-            {TOOLS.map(({ id, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={tool === id}
-                title={t(`tools.${id}`)}
-                onClick={() => {
-                  setTool(id);
-                  if (id !== "select") select(null);
-                  if (id === "image") imageInput.current?.click();
-                }}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold transition ${tool === id ? "border-brand-solid bg-brand-solid text-white" : "border-border-strong bg-surface hover:border-brand hover:text-brand"}`}
-              >
-                <Icon aria-hidden="true" className="h-4 w-4" />
-                <span className="sr-only sm:not-sr-only">{t(`tools.${id}`)}</span>
-              </button>
-            ))}
-            <input
-              ref={imageInput}
-              type="file"
-              accept="image/png,image/jpeg"
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden="true"
-              onChange={(e) => {
-                void addImage(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-            <span className="mx-1 h-6 w-px bg-border" aria-hidden="true" />
-            <button type="button" onClick={undo} disabled={!past.length} title={t("undo")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-strong hover:border-brand disabled:opacity-40">
-              <Undo2 aria-hidden="true" className="h-4 w-4" />
-              <span className="sr-only">{t("undo")}</span>
-            </button>
-            <button type="button" onClick={redo} disabled={!future.length} title={t("redo")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-strong hover:border-brand disabled:opacity-40">
-              <Redo2 aria-hidden="true" className="h-4 w-4" />
-              <span className="sr-only">{t("redo")}</span>
-            </button>
-            <span className="mx-1 h-6 w-px bg-border" aria-hidden="true" />
-            <button type="button" onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)]!)} disabled={zoom === ZOOMS[0]} title={t("zoomOut")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-strong hover:border-brand disabled:opacity-40">
-              <ZoomOut aria-hidden="true" className="h-4 w-4" />
-              <span className="sr-only">{t("zoomOut")}</span>
-            </button>
-            <span className="w-12 text-center text-sm tabular-nums" aria-live="polite">
-              {Math.round(zoom * 100)} %
-            </span>
-            <button type="button" onClick={() => setZoom((z) => ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + 1)]!)} disabled={zoom === ZOOMS[ZOOMS.length - 1]} title={t("zoomIn")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-strong hover:border-brand disabled:opacity-40">
-              <ZoomIn aria-hidden="true" className="h-4 w-4" />
-              <span className="sr-only">{t("zoomIn")}</span>
-            </button>
-          </div>
-
-          <div className="flex flex-col gap-3 rounded-xl bg-surface-2 p-3 sm:flex-row sm:flex-wrap sm:items-end">
-            {showsColor && (
-              <fieldset className="flex flex-col gap-1">
-                <legend className="mb-1 text-sm font-medium">{t("color")}</legend>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {Object.entries(COLORS).map(([name, hex]) => (
-                    <button
-                      key={name}
-                      type="button"
-                      aria-pressed={currentColor === hex}
-                      onClick={() => setItemColor(hex)}
-                      className={`h-8 w-8 rounded-full border-2 ${currentColor === hex ? "border-brand ring-2 ring-brand/40" : "border-border-strong"}`}
-                      style={{ background: hex }}
-                    >
-                      <span className="sr-only">{t(`colors.${name as keyof typeof COLORS}`)}</span>
-                    </button>
-                  ))}
-                  <label className="relative h-8 w-8 cursor-pointer overflow-hidden rounded-full border-2 border-border-strong" title={t("otherColor")}>
-                    <span className="sr-only">{t("otherColor")}</span>
-                    <input id={ids.color} type="color" value={currentColor} onChange={(e) => setItemColor(e.target.value)} className="absolute -inset-2 h-12 w-12 cursor-pointer" />
-                  </label>
-                </div>
-              </fieldset>
-            )}
-            {showsStroke && (
-              <div className="flex flex-col gap-1">
-                <label htmlFor={ids.width} className="text-sm font-medium">
-                  {t("width", { value: selectedItem && "width" in selectedItem && selectedItem.kind !== "image" && selectedItem.kind !== "highlight" && selectedItem.kind !== "whiteout" ? selectedItem.width : strokeWidth })}
-                </label>
-                <input
-                  id={ids.width}
-                  type="range"
-                  min={1}
-                  max={20}
-                  value={selectedItem && (selectedItem.kind === "ink" || selectedItem.kind === "rect" || selectedItem.kind === "line" || selectedItem.kind === "arrow") ? selectedItem.width : strokeWidth}
-                  onChange={(e) => {
-                    const value = Number(e.target.value);
-                    setStrokeWidth(value);
-                    if (selectedItem && (selectedItem.kind === "ink" || selectedItem.kind === "rect" || selectedItem.kind === "line" || selectedItem.kind === "arrow")) update(selectedItem.id, (i) => ({ ...i, width: value }) as Item, false);
-                  }}
-                  className="w-40 accent-[var(--brand-solid)]"
-                />
+          <ChoiceGroup
+            legend={t("view")}
+            hideLegend
+            value={view}
+            onChange={(next) => {
+              select(null);
+              setTool("select");
+              setView(next);
+            }}
+            options={[
+              { value: "edit", label: t("views.edit") },
+              { value: "pages", label: t("views.pages") },
+            ]}
+          />
+          {view === "pages" ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm text-muted">{t("pagesHint")}</p>
+              <PageGrid pages={layout} onChange={setLayout} thumbs={thumbs} marked={editedPages} markedLabel={t("pageEdited")} />
+              {lostPages.length > 0 && (
+                <p role="status" className="rounded-xl bg-warning-soft px-3 py-2 text-sm">
+                  {t("deletedEdits", { count: lostPages.length })}
+                </p>
+              )}
+              <div>
+                <button type="button" className={buttonSecondary} disabled={!arranged} onClick={() => setLayout(identityLayout(pdf.pages ?? 0))}>
+                  {tu("restorePages")}
+                </button>
               </div>
-            )}
-            {showsText && (
-              <>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor={ids.font} className="text-sm font-medium">
-                    {t("font")}
-                  </label>
-                  <select
-                    id={ids.font}
-                    value={selectedItem?.kind === "text" ? selectedItem.font : font}
-                    onChange={(e) => {
-                      const value = e.target.value as EditFont;
-                      setFont(value);
-                      if (selectedItem?.kind === "text") update(selectedItem.id, (i) => ({ ...i, font: value }) as Item);
-                    }}
-                    className={`h-10 ${field}`}
-                  >
-                    {FONTS.map((f) => (
-                      <option key={f} value={f}>
-                        {t(`fonts.${f}`)}
-                      </option>
+            </div>
+          ) : (
+          <>
+            <div role="toolbar" aria-label={t("toolbar")} className="flex flex-wrap items-center gap-1">
+              {TOOLS.map(({ id, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={tool === id}
+                  title={t(`tools.${id}`)}
+                  onClick={() => {
+                    setTool(id);
+                    if (id !== "select") select(null);
+                    if (id === "image") imageInput.current?.click();
+                  }}
+                  className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold transition ${tool === id ? "border-brand-solid bg-brand-solid text-white" : "border-border-strong bg-surface hover:border-brand hover:text-brand"}`}
+                >
+                  <Icon aria-hidden="true" className="h-4 w-4" />
+                  <span className="sr-only sm:not-sr-only">{t(`tools.${id}`)}</span>
+                </button>
+              ))}
+              <input
+                ref={imageInput}
+                type="file"
+                accept="image/png,image/jpeg"
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={(e) => {
+                  void addImage(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+              <span className="mx-1 h-6 w-px bg-border" aria-hidden="true" />
+              <button type="button" onClick={undo} disabled={!past.length} title={t("undo")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-strong hover:border-brand disabled:opacity-40">
+                <Undo2 aria-hidden="true" className="h-4 w-4" />
+                <span className="sr-only">{t("undo")}</span>
+              </button>
+              <button type="button" onClick={redo} disabled={!future.length} title={t("redo")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-strong hover:border-brand disabled:opacity-40">
+                <Redo2 aria-hidden="true" className="h-4 w-4" />
+                <span className="sr-only">{t("redo")}</span>
+              </button>
+              <span className="mx-1 h-6 w-px bg-border" aria-hidden="true" />
+              <button type="button" onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)]!)} disabled={zoom === ZOOMS[0]} title={t("zoomOut")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-strong hover:border-brand disabled:opacity-40">
+                <ZoomOut aria-hidden="true" className="h-4 w-4" />
+                <span className="sr-only">{t("zoomOut")}</span>
+              </button>
+              <span className="w-12 text-center text-sm tabular-nums" aria-live="polite">
+                {Math.round(zoom * 100)} %
+              </span>
+              <button type="button" onClick={() => setZoom((z) => ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + 1)]!)} disabled={zoom === ZOOMS[ZOOMS.length - 1]} title={t("zoomIn")} className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-strong hover:border-brand disabled:opacity-40">
+                <ZoomIn aria-hidden="true" className="h-4 w-4" />
+                <span className="sr-only">{t("zoomIn")}</span>
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-3 rounded-xl bg-surface-2 p-3 sm:flex-row sm:flex-wrap sm:items-end">
+              {showsColor && (
+                <fieldset className="flex flex-col gap-1">
+                  <legend className="mb-1 text-sm font-medium">{t("color")}</legend>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {Object.entries(COLORS).map(([name, hex]) => (
+                      <button
+                        key={name}
+                        type="button"
+                        aria-pressed={currentColor === hex}
+                        onClick={() => setItemColor(hex)}
+                        className={`h-8 w-8 rounded-full border-2 ${currentColor === hex ? "border-brand ring-2 ring-brand/40" : "border-border-strong"}`}
+                        style={{ background: hex }}
+                      >
+                        <span className="sr-only">{t(`colors.${name as keyof typeof COLORS}`)}</span>
+                      </button>
                     ))}
-                  </select>
-                </div>
+                    <label className="relative h-8 w-8 cursor-pointer overflow-hidden rounded-full border-2 border-border-strong" title={t("otherColor")}>
+                      <span className="sr-only">{t("otherColor")}</span>
+                      <input id={ids.color} type="color" value={currentColor} onChange={(e) => setItemColor(e.target.value)} className="absolute -inset-2 h-12 w-12 cursor-pointer" />
+                    </label>
+                  </div>
+                </fieldset>
+              )}
+              {showsStroke && (
                 <div className="flex flex-col gap-1">
-                  <label htmlFor={ids.size} className="text-sm font-medium">
-                    {t("fontSize")}
+                  <label htmlFor={ids.width} className="text-sm font-medium">
+                    {t("width", { value: selectedItem && "width" in selectedItem && selectedItem.kind !== "image" && selectedItem.kind !== "highlight" && selectedItem.kind !== "whiteout" ? selectedItem.width : strokeWidth })}
                   </label>
                   <input
-                    id={ids.size}
-                    type="number"
-                    min={4}
-                    max={144}
-                    value={selectedItem?.kind === "text" ? selectedItem.size : fontSize}
+                    id={ids.width}
+                    type="range"
+                    min={1}
+                    max={20}
+                    value={selectedItem && (selectedItem.kind === "ink" || selectedItem.kind === "rect" || selectedItem.kind === "line" || selectedItem.kind === "arrow") ? selectedItem.width : strokeWidth}
                     onChange={(e) => {
-                      const value = Math.min(144, Math.max(4, Number(e.target.value) || 4));
-                      setFontSize(value);
-                      if (selectedItem?.kind === "text") update(selectedItem.id, (i) => ({ ...i, size: value }) as Item, false);
+                      const value = Number(e.target.value);
+                      setStrokeWidth(value);
+                      if (selectedItem && (selectedItem.kind === "ink" || selectedItem.kind === "rect" || selectedItem.kind === "line" || selectedItem.kind === "arrow")) update(selectedItem.id, (i) => ({ ...i, width: value }) as Item, false);
                     }}
-                    className={`h-10 w-24 ${field}`}
+                    className="w-40 accent-[var(--brand-solid)]"
                   />
                 </div>
-              </>
-            )}
-            {selectedItem?.kind === "text" && (
-              <div className="flex min-w-0 flex-1 flex-col gap-1 sm:min-w-64">
-                <label htmlFor={ids.text} className="text-sm font-medium">
-                  {t("text")}
-                </label>
-                <textarea
-                  ref={textBox}
-                  id={ids.text}
-                  rows={2}
-                  maxLength={MAX_TEXT_LENGTH}
-                  value={selectedItem.text}
-                  placeholder={t("textPlaceholder")}
-                  onChange={(e) => update(selectedItem.id, (i) => ({ ...i, text: e.target.value }) as Item, false)}
-                  className={`py-2 ${field}`}
-                />
-              </div>
-            )}
-            {selectedItem?.kind === "whiteout" && (
-              <div className="flex max-w-xl flex-col gap-1">
-                <Checkbox checked={!!selectedItem.redact} onChange={(value) => update(selectedItem.id, (i) => ({ ...i, redact: value }) as Item)} label={t("redact")} />
-                <p className="text-xs text-muted">{t("redactNote")}</p>
-              </div>
-            )}
-            {selectedItem && (
-              <button type="button" onClick={() => remove(selectedItem.id)} className={`${buttonSecondary} sm:ml-auto`}>
-                <Trash2 aria-hidden="true" className="h-4 w-4" />
-                {t("delete")}
-              </button>
-            )}
-            {!selectedItem && tool === "select" && <p className="text-sm text-muted">{t("hintSelect")}</p>}
-          </div>
-
-          {hasWhiteout && (
-            <p role="note" className="rounded-xl bg-warning-soft px-3 py-2 text-sm">
-              {t("whiteoutNote")}
-            </p>
-          )}
-
-          <div className="flex flex-col gap-3 md:flex-row">
-            <nav aria-label={t("pages")} className="order-2 md:order-1 md:w-28 md:shrink-0">
-              <ol className="flex gap-2 overflow-x-auto pb-1 md:max-h-[70vh] md:flex-col md:overflow-y-auto md:overflow-x-visible">
-                {sizes.map((s, i) => (
-                  <li key={i} className="shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        select(null);
-                        setPageIndex(i);
-                      }}
-                      aria-current={i === pageIndex ? "page" : undefined}
-                      className={`relative block w-20 overflow-hidden rounded-md border-2 bg-white md:w-24 ${i === pageIndex ? "border-brand" : "border-border hover:border-brand/60"}`}
-                      style={{ aspectRatio: `${s.width} / ${s.height}` }}
-                    >
-                      {thumbs[i] ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- local blob URL
-                        <img src={thumbs[i]!} alt="" className="h-full w-full object-contain" />
-                      ) : null}
-                      <span className="absolute bottom-0.5 left-0.5 rounded bg-foreground/75 px-1 text-xs text-background">
-                        <span className="sr-only">{tu("pageLabel", { n: i + 1 })}</span>
-                        <span aria-hidden="true">{i + 1}</span>
-                        {editedPages.has(i) && <span className="sr-only"> · {t("pageEdited")}</span>}
-                      </span>
-                      {editedPages.has(i) && <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-brand-solid" />}
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-            <div ref={container} className="order-1 min-w-0 flex-1 overflow-auto rounded-lg bg-surface-2 p-2 md:order-2" style={{ maxHeight: "75vh" }}>
-              {size ? (
-                <div className="relative mx-auto select-none bg-white shadow" onDragStart={(e) => e.preventDefault()} style={{ width: `${zoom * 100}%`, aspectRatio: `${size.width} / ${size.height}` }}>
-                  {pageImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- local blob URL
-                    <img src={pageImage} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" />
-                  ) : (
-                    <span className="absolute inset-0 grid place-items-center text-sm text-muted">{tu("loadingPages")}</span>
-                  )}
-                  <svg
-                    ref={surface}
-                    data-testid="edit-surface"
-                    role="img"
-                    aria-label={t("surface", { n: pageIndex + 1, count: pageItems.length })}
-                    aria-describedby={ids.hint}
-                    viewBox={`0 0 ${size.width} ${size.height}`}
-                    preserveAspectRatio="none"
-                    className={`absolute inset-0 h-full w-full ${tool === "select" ? (selectedItem ? "touch-none" : "") : "cursor-crosshair touch-none"}`}
-                    onPointerDown={onPointerDown}
-                    onPointerMove={onPointerMove}
-                    onPointerUp={onPointerUp}
-                    onPointerCancel={onPointerUp}
-                  >
-                    {[...pageItems, ...(draft ? [draft] : [])].map((item) => (
-                      <g key={item.id} data-item={item.id} className={tool === "select" ? "cursor-move" : undefined}>
-                        <ItemShape item={item} labels={{ white: t("whiteBox"), redacted: t("redactedBox") }} />
-                        {/* A wider invisible target makes thin lines easy to grab. */}
-                        {(item.kind === "ink" || item.kind === "line" || item.kind === "arrow" || item.kind === "rect") && (
-                          <path d={strokePath(item)} fill="none" stroke="transparent" strokeWidth={Math.max(item.width, 14)} />
-                        )}
-                        {item.kind === "text" && <rect {...bounds(item)} fill="transparent" />}
-                      </g>
-                    ))}
-                    {selectedItem && selectedItem.page === pageIndex && (
-                      <g pointerEvents="none">
-                        <rect {...bounds(selectedItem)} fill="none" stroke="#0f766e" strokeWidth={1.5} strokeDasharray="5 3" vectorEffect="non-scaling-stroke" />
-                      </g>
-                    )}
-                    {selectedItem && selectedItem.page === pageIndex && (selectedItem.kind === "image" || selectedItem.kind === "highlight" || selectedItem.kind === "whiteout") && (
-                      <rect
-                        data-resize={selectedItem.id}
-                        x={selectedItem.x + selectedItem.width - 6}
-                        y={selectedItem.y + selectedItem.height - 6}
-                        width={12}
-                        height={12}
-                        fill="#0f766e"
-                        className="cursor-nwse-resize"
-                      />
-                    )}
-                  </svg>
-                </div>
-              ) : (
-                <p className="p-6 text-center text-sm text-muted">{tu("loadingPages")}</p>
               )}
+              {showsText && (
+                <>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor={ids.font} className="text-sm font-medium">
+                      {t("font")}
+                    </label>
+                    <select
+                      id={ids.font}
+                      value={selectedItem?.kind === "text" ? selectedItem.font : font}
+                      onChange={(e) => {
+                        const value = e.target.value as EditFont;
+                        setFont(value);
+                        if (selectedItem?.kind === "text") update(selectedItem.id, (i) => ({ ...i, font: value }) as Item);
+                      }}
+                      className={`h-10 ${field}`}
+                    >
+                      {FONTS.map((f) => (
+                        <option key={f} value={f}>
+                          {t(`fonts.${f}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor={ids.size} className="text-sm font-medium">
+                      {t("fontSize")}
+                    </label>
+                    <input
+                      id={ids.size}
+                      type="number"
+                      min={4}
+                      max={144}
+                      value={selectedItem?.kind === "text" ? selectedItem.size : fontSize}
+                      onChange={(e) => {
+                        const value = Math.min(144, Math.max(4, Number(e.target.value) || 4));
+                        setFontSize(value);
+                        if (selectedItem?.kind === "text") update(selectedItem.id, (i) => ({ ...i, size: value }) as Item, false);
+                      }}
+                      className={`h-10 w-24 ${field}`}
+                    />
+                  </div>
+                </>
+              )}
+              {selectedItem?.kind === "text" && (
+                <div className="flex min-w-0 flex-1 flex-col gap-1 sm:min-w-64">
+                  <label htmlFor={ids.text} className="text-sm font-medium">
+                    {t("text")}
+                  </label>
+                  <textarea
+                    ref={textBox}
+                    id={ids.text}
+                    rows={2}
+                    maxLength={MAX_TEXT_LENGTH}
+                    value={selectedItem.text}
+                    placeholder={t("textPlaceholder")}
+                    onChange={(e) => update(selectedItem.id, (i) => ({ ...i, text: e.target.value }) as Item, false)}
+                    className={`py-2 ${field}`}
+                  />
+                </div>
+              )}
+              {selectedItem?.kind === "whiteout" && (
+                <div className="flex max-w-xl flex-col gap-1">
+                  <Checkbox checked={!!selectedItem.redact} onChange={(value) => update(selectedItem.id, (i) => ({ ...i, redact: value }) as Item)} label={t("redact")} />
+                  <p className="text-xs text-muted">{t("redactNote")}</p>
+                </div>
+              )}
+              {selectedItem && (
+                <button type="button" onClick={() => remove(selectedItem.id)} className={`${buttonSecondary} sm:ml-auto`}>
+                  <Trash2 aria-hidden="true" className="h-4 w-4" />
+                  {t("delete")}
+                </button>
+              )}
+              {!selectedItem && tool === "select" && <p className="text-sm text-muted">{t("hintSelect")}</p>}
             </div>
-          </div>
-          <p id={ids.hint} className="text-sm text-muted">
-            {t(`hints.${tool}`)}
-          </p>
+
+            {hasWhiteout && (
+              <p role="note" className="rounded-xl bg-warning-soft px-3 py-2 text-sm">
+                {t("whiteoutNote")}
+              </p>
+            )}
+
+            <div className="flex flex-col gap-3 md:flex-row">
+              <nav aria-label={t("pages")} className="order-2 md:order-1 md:w-28 md:shrink-0">
+                {/* In the order of the "Pages" view, numbered as they will be saved. */}
+                <ol className="flex gap-2 overflow-x-auto pb-1 md:max-h-[70vh] md:flex-col md:overflow-y-auto md:overflow-x-visible">
+                  {sizes.length > 0 &&
+                    layout.map((spec, at) => {
+                      const i = spec.index;
+                      const thumb = turnedBox(sizes[i]!, spec.rotation);
+                      return (
+                        <li key={i} className="shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              select(null);
+                              setPageIndex(i);
+                            }}
+                            aria-current={i === pageIndex ? "page" : undefined}
+                            className={`relative block w-20 overflow-hidden rounded-md border-2 bg-white md:w-24 ${i === pageIndex ? "border-brand" : "border-border hover:border-brand/60"}`}
+                            style={thumb.outer}
+                          >
+                            {thumbs[i] ? (
+                              <span style={thumb.inner}>
+                                {/* eslint-disable-next-line @next/next/no-img-element -- local blob URL */}
+                                <img src={thumbs[i]!} alt="" className="h-full w-full object-contain" />
+                              </span>
+                            ) : null}
+                            <span className="absolute bottom-0.5 left-0.5 rounded bg-foreground/75 px-1 text-xs text-background">
+                              <span className="sr-only">{tu("pageLabel", { n: at + 1 })}</span>
+                              <span aria-hidden="true">{at + 1}</span>
+                              {editedPages.has(i) && <span className="sr-only"> · {t("pageEdited")}</span>}
+                            </span>
+                            {editedPages.has(i) && <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-brand-solid" />}
+                          </button>
+                        </li>
+                      );
+                    })}
+                </ol>
+              </nav>
+              <div ref={container} className="order-1 min-w-0 flex-1 overflow-auto rounded-lg bg-surface-2 p-2 md:order-2" style={{ maxHeight: "75vh" }}>
+                {size && box ? (
+                  <div className="relative mx-auto select-none" onDragStart={(e) => e.preventDefault()} style={{ width: `${zoom * 100}%`, ...box.outer }}>
+                    <div className="bg-white shadow" style={box.inner}>
+                      {pageImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- local blob URL
+                        <img src={pageImage} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none" />
+                      ) : (
+                        <span className="absolute inset-0 grid place-items-center text-sm text-muted">{tu("loadingPages")}</span>
+                      )}
+                      <svg
+                        ref={surface}
+                        data-testid="edit-surface"
+                        role="img"
+                        aria-label={t("surface", { n: position + 1, count: pageItems.length })}
+                        aria-describedby={ids.hint}
+                        viewBox={`0 0 ${size.width} ${size.height}`}
+                        preserveAspectRatio="none"
+                        className={`absolute inset-0 h-full w-full ${tool === "select" ? (selectedItem ? "touch-none" : "") : "cursor-crosshair touch-none"}`}
+                        onPointerDown={onPointerDown}
+                        onPointerMove={onPointerMove}
+                        onPointerUp={onPointerUp}
+                        onPointerCancel={onPointerUp}
+                      >
+                        {[...pageItems, ...(draft ? [draft] : [])].map((item) => (
+                          <g key={item.id} data-item={item.id} className={tool === "select" ? "cursor-move" : undefined}>
+                            <ItemShape item={item} labels={{ white: t("whiteBox"), redacted: t("redactedBox") }} />
+                            {/* A wider invisible target makes thin lines easy to grab. */}
+                            {(item.kind === "ink" || item.kind === "line" || item.kind === "arrow" || item.kind === "rect") && (
+                              <path d={strokePath(item)} fill="none" stroke="transparent" strokeWidth={Math.max(item.width, 14)} />
+                            )}
+                            {item.kind === "text" && <rect {...bounds(item)} fill="transparent" />}
+                          </g>
+                        ))}
+                        {selectedItem && selectedItem.page === pageIndex && (
+                          <g pointerEvents="none">
+                            <rect {...bounds(selectedItem)} fill="none" stroke="#0f766e" strokeWidth={1.5} strokeDasharray="5 3" vectorEffect="non-scaling-stroke" />
+                          </g>
+                        )}
+                        {selectedItem && selectedItem.page === pageIndex && (selectedItem.kind === "image" || selectedItem.kind === "highlight" || selectedItem.kind === "whiteout") && (
+                          <rect
+                            data-resize={selectedItem.id}
+                            x={selectedItem.x + selectedItem.width - 6}
+                            y={selectedItem.y + selectedItem.height - 6}
+                            width={12}
+                            height={12}
+                            fill="#0f766e"
+                            className="cursor-nwse-resize"
+                          />
+                        )}
+                      </svg>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="p-6 text-center text-sm text-muted">{tu("loadingPages")}</p>
+                )}
+              </div>
+            </div>
+            <p id={ids.hint} className="text-sm text-muted">
+              {t(`hints.${tool}`)}
+            </p>
+          </>
+          )}
           {error && <ToolAlert>{te(error)}</ToolAlert>}
-          <PrimaryButton onClick={save} disabled={working || items.length === 0}>
+          <PrimaryButton onClick={save} disabled={working || (kept.length === 0 && !arranged)}>
             {working ? tu("working") : t("save")}
           </PrimaryButton>
         </div>

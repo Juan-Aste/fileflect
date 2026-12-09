@@ -3832,7 +3832,14 @@
     "pages": "Pages",
     "pageEdited": "modifiée",
     "surface": "Page {n}, {count, plural, =0 {aucun élément ajouté} one {# élément ajouté} other {# éléments ajoutés}}",
-    "save": "Enregistrer le PDF"
+    "save": "Enregistrer le PDF",
+    "view": "Affichage",
+    "views": {
+      "edit": "Modifier le contenu",
+      "pages": "Organiser les pages"
+    },
+    "pagesHint": "Faites pivoter, supprimez ou réordonnez les pages : ce que vous avez ajouté reste sur sa page. Faites glisser les miniatures ou utilisez les boutons.",
+    "deletedEdits": "{count, plural, one {Vous avez supprimé # page modifiée : ces modifications ne seront pas enregistrées.} other {Vous avez supprimé # pages modifiées : ces modifications ne seront pas enregistrées.}} « Tout restaurer » les récupère."
   },
   "FillPdfForm": {
     "reading": "Recherche des champs du formulaire…",
