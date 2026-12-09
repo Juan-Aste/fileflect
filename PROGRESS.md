@@ -4292,3 +4292,21 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - Tests: e2e nuevos (Firmar: girar+eliminar y firmar donde se ve; Rellenar: reordenar+girar, eliminar página, valor no dibujable bloquea); `@xb` en Android pasan; `families`, `layout-shift`, `a11y` en Chromium (salvo login por email del entorno). `clickable` no se corrió completo (muy largo); lo cubre el CI. CI verde sobre 5367799.
 - Revisión de Opus: marcó (1) valores no dibujables + reorganizar → ahora se bloquea con aviso, (2) `Checkbox` sin `disabled` → agregado, (3) aviso de páginas eliminadas demasiado afirmativo → texto neutro. Corregidos.
 - Siguiente: 20.2d (Opus).
+
+## 2026-12-09 — Fase 20, tarea 20.2d (revisión de combinaciones), hecha por Opus
+Sin cambios de código: solo PLAN.md y esta nota. Acciones de una hermana que hoy obligan a cambiar de página (comprobado en el código):
+- **PDF (todas las familias)**: un PDF con contraseña de apertura corta con `pdfPasswordRequired` («quítala primero con Quitar contraseña»), aunque el worker ya tiene `unlock` (qpdf). → 20.4c [opus] (herramientas con `useSinglePdf`) y 20.4d [sonnet] (el resto).
+- **image-edit**: `CropImageTool` no tiene girar ni voltear (solo proporción, recuadro y formato); el worker `crop` no acepta rotación. → 20.4e [opus].
+- **image-edit / image-optimize**: `ResizeImageTool` no tiene calidad ni peso máximo; cumplir «600 px y < 200 KB» exige pasar por Comprimir imagen (que tiene peso objetivo en `compress.ts` pero no tamaño en px). → 20.4f [sonnet] (más girar de 20.4e).
+- **audio-edit**: Convertir, Recortar, Ajustar y Normalizar son pantallas separadas, pero `convertAudio` ya acepta `trim`, fundidos, canales, frecuencia y `normalize` juntos. → 20.4g [opus].
+- **video**: Comprimir, Convertir y Velocidad no recortan, aunque `VideoEdit` admite `trim` con `quality`/`maxShortSide`/`speed`; `VideoRangePicker` solo lo usan Recortar y Video → GIF. Extraer audio tampoco recorta. → 20.4h [sonnet].
+- **pdf-create**: Imágenes → PDF no muestra miniaturas (no pasa `thumbs` a `FileList`) ni deja girar cada imagen. → 20.4i [sonnet].
+- **subtitle**: Convertir no tiene desfase ni fps; Sincronizar no deja elegir el formato de salida. → 20.4j [sonnet].
+Descartadas:
+- Quitar fondo + recortar: `BgEditor` ya es complejo y el resultado se recorta bien después; poca evidencia de demanda.
+- Mejorar foto, Foto carnet, Redondear, Marca de agua/texto en imagen + redimensionar: Mejorar ya escala, Foto carnet ya recorta; el resto es raro de necesitar junto.
+- Comprimir + proteger PDF, PDF/A + comprimir: poco frecuente; se resuelve con 20.4c/d para entradas cifradas.
+- pdf-convert, document-markup, data-convert, developer, utility, ebook, archive, font, 3d, cad: sus salidas son otro tipo de archivo o ya las cubren 20.3d/20.4a/20.4b; no hay acción hermana que se use en medio.
+- OCR de imagen + girar: no comprobé que Tesseract falle con fotos de costado; queda para revisar con datos.
+- Unir audio/videos con recorte por archivo: demasiado grande para una ejecución y de poca demanda.
+- CI: sin código, no aplica build ni e2e. Revisión: la hizo el diff de Sonnet (solo docs; sin cambios en src/). Para el dueño: revisar el orden de 20.4c–20.4j; siguiente: 20.3a (Opus).
