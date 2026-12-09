@@ -4268,3 +4268,10 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - Sitemap: 354 URLs con `lastmod` real (herramientas: último commit de su componente; legales: `LEGAL_UPDATED`; guías: `updated`). Portada, categorías, conversiones y long tail no llevan. `src/config/lastmod.json` no se regenera solo: `node scripts/seo/lastmod.mjs` (documentado en `docs/seo/indexacion.md`).
 - Tests: `seo.test.ts`, `about.test.ts`, `guides.spec.ts`, `legal.spec.ts`, `seo-urls.spec.ts` en Chromium (el de aceptación del login falla por el email del entorno). Sin capturas: solo cambió texto.
 - Revisión de Opus: marcó «equipo» en la nota (quitado), `lastmod` legal y de «Quiénes somos» (corregidos) y la ciudad (se mantiene). Para el dueño: decidir si el byline de las guías pasa a Juan Pablo Aste como `Person`.
+
+## 2026-12-09 — Fase 20, tarea 20.0d (firma de las guías con persona), hecha por Sonnet
+- El byline de las guías pasa a «Juan Pablo Aste» en los 5 idiomas (`Guides.author`); en el JSON-LD de cada guía `author` es `Person` con `url` a `/{locale}/about` y `publisher` sigue siendo la organización Fileflect. El `founder` (Person) de «Quiénes somos» suma el mismo `url`. La nota «cómo se hizo esta guía» queda igual; sin foto, cargo ni redes.
+- Tests: `guides.test.ts` (author Person + url + publisher), `about.test.ts` (nombre en los 5 idiomas y url del founder), `guides.spec.ts` (JSON-LD real de cada guía, 105 pasan en Chromium). Lint, typecheck y build ok.
+- Revisión de Opus: OK; sugirió comparar el nombre fijo con el de los mensajes (agregado a `about.test.ts`).
+- CI: primer run con un timeout de WebKit en `split-excel` (ajeno, flaky); reintento del job en verde sobre 20a7e7e.
+- Siguiente: 20.2c (Opus).
