@@ -4240,3 +4240,10 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - Verificado: lint, typecheck, tests de guías/SEO/indexación (175), build y `guides.spec.ts` en Chromium (100 pasaron).
 - CI de dev: último run con código verde (d666599). Seguridad: `npm audit --omit=dev` sigue con next/postcss (salto mayor), nodemailer/next-auth (sin arreglo menor): no se tocó; decide el dueño.
 - Opus marcó 6 detalles (coma en el plan, etiqueta «Format de page» en fr, «manchas grises» en modo bw que en realidad son negras, dos giros en zh, comillas en pt): corregidos.
+
+## 2026-12-09 — Ejecución semanal automática
+- Guía nueva: «Cómo sacar el texto de una foto o de una captura (OCR)» → `/es/guias/como-sacar-el-texto-de-una-foto` (+ en, pt, fr, zh, 1 captura por idioma). Pasos verificados contra `ImageToTextTool` y `OcrPdfTool` (límites 50 MB / 100 MB y 100 páginas, aviso de confianza < 60 %, `-ocr.pdf`).
+- Verificado: lint, typecheck, tests de contenido/SEO (398), build y `guides.spec.ts` en Chromium (105 pasaron).
+- CI de dev: el run 05dc0b0 falló solo en `e2e-browsers` (timeout WebKit en `model-tools` STL→GLB, ajeno a código tocado); check y ai-voice verdes.
+- Seguridad: `npm audit --omit=dev` sin arreglos dentro de la versión mayor (dompurify, next, postcss, nodemailer piden `--force`; mongodb sin arreglo): decide el dueño.
+- Opus marcó: zh con 3 viñetas de más, «dos cosas» vs. 4 pasos, coma en el plan, aviso «ya es buscable» solo con la casilla marcada, claim de texto claro sobre fondo oscuro: corregidos.
