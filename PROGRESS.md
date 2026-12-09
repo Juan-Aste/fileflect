@@ -4261,3 +4261,10 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - Tests: `indexing.test.ts`, `seo.test.ts`, `seo-urls.spec.ts` (exhaustivo, ahora con long tail), `conversion-content.spec.ts` adaptado. Lint, typecheck, build y e2e en Chromium pasan. CI verde sobre 49ae355.
 - Revisión de Opus: OK; 4 nits (docs desactualizadas, hreflang del long tail sin filtro) corregidos.
 - Para el dueño: decidir si 20.5b se amplía a las 7 conversiones con demanda extra; reenviar el sitemap en Search Console tras mergear.
+
+## 2026-12-09 — Fase 20, tarea 20.0c (quién hace Fileflect, nota en las guías, lastmod), hecha por Sonnet
+- «Quiénes somos»: «Quién está detrás» y «Cómo se financia» con el texto aprobado en `docs/seo/quien-hace-fileflect.md` (proyecto personal, ayuda de IA, probado con archivos reales, gratis por la publicidad, anuncios lejos del botón de descarga), en 5 idiomas. Se dejó «Vicente López» porque ya estaba publicado en el sitio y lo exigen `about.test.ts` y `legal.spec.ts`.
+- Cada guía lleva «Cómo se hizo esta guía: redactada con ayuda de IA, pasos comprobados contra la herramienta» con enlace a «Quiénes somos» (`Guides.howMade`). El byline sigue siendo «Equipo de Fileflect» y el autor del schema, la `Organization`.
+- Sitemap: 354 URLs con `lastmod` real (herramientas: último commit de su componente; legales: `LEGAL_UPDATED`; guías: `updated`). Portada, categorías, conversiones y long tail no llevan. `src/config/lastmod.json` no se regenera solo: `node scripts/seo/lastmod.mjs` (documentado en `docs/seo/indexacion.md`).
+- Tests: `seo.test.ts`, `about.test.ts`, `guides.spec.ts`, `legal.spec.ts`, `seo-urls.spec.ts` en Chromium (el de aceptación del login falla por el email del entorno). Sin capturas: solo cambió texto.
+- Revisión de Opus: marcó «equipo» en la nota (quitado), `lastmod` legal y de «Quiénes somos» (corregidos) y la ciudad (se mantiene). Para el dueño: decidir si el byline de las guías pasa a Juan Pablo Aste como `Person`.
