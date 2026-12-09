@@ -4254,3 +4254,10 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - Quedan solos con demanda sin tocar: portada, guías, legales y 92 herramientas.
 - Para el dueño: con el criterio (1) también deberían indexarse `ods-a-excel` y `archivos-comprimidos` (ya tienen texto) y 7 conversiones con demanda más que las 3 de 20.5b (WEBP→PDF, ODS→PDF, JPG→BMP, JPG→TIFF, TIFF→PNG, HEIC→WEBP, ICO→PDF); decidir si se amplía 20.5b. Las conversiones que salen incluyen pares clásicos como JPG → PNG y DOC → PDF: salen por falta de clics en una sola exportación.
 - Sin revisión de Opus (no hay cambios de código del sitio ni de contenido, solo script y documento). Lint y tests sin cambios; `typecheck` solo falla en `src/lib/sheet` por el entorno (`dense`). CI verde sobre 953bc63.
+
+## 2026-12-09 — Fase 20, tarea 20.0b (aplicar el inventario de indexación), hecha por Sonnet
+- `indexing.ts`: de 38 a 19 conversiones indexadas; 7 herramientas secundarias de las unificadas pasan a `noindex, follow` (Extraer/Eliminar páginas PDF, JSON↔XML/YAML, CSV→JSON, YAML→JSON); long tail sin demanda (HEIC iPhone es/pt, SAT, gov.br, WhatsApp) fuera; categorías desde 5 entradas. Vuelven al índice `ods-to-excel` y la categoría de archivos comprimidos (tenían demanda). Sitemap: 544 → 464 URLs (el inventario preveía 458; las 6 de diferencia son esas dos). Ninguna URL cambia ni deja de responder 200; sin 301.
+- El texto propio de las 19 conversiones que salen se conserva; ya no tienen control de calidad en `conversions.test.ts` (solo lo tienen las indexadas).
+- Tests: `indexing.test.ts`, `seo.test.ts`, `seo-urls.spec.ts` (exhaustivo, ahora con long tail), `conversion-content.spec.ts` adaptado. Lint, typecheck, build y e2e en Chromium pasan. CI verde sobre 49ae355.
+- Revisión de Opus: OK; 4 nits (docs desactualizadas, hreflang del long tail sin filtro) corregidos.
+- Para el dueño: decidir si 20.5b se amplía a las 7 conversiones con demanda extra; reenviar el sitemap en Search Console tras mergear.
