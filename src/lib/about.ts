@@ -33,6 +33,7 @@ export function aboutJsonLd({
     founder: {
       "@type": "Person",
       name: "Juan Pablo Aste",
+      url: `${base}/${locale}/about`,
       address: {
         "@type": "PostalAddress",
         addressLocality: "Vicente López",

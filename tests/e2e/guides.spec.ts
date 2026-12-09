@@ -47,8 +47,14 @@ for (const l of guideLocales) {
         await expect(page.locator(`h2${href}`)).toHaveCount(1);
       }
 
-      const types = await page.locator('script[type="application/ld+json"]').evaluateAll((s) => s.map((el) => JSON.parse(el.textContent!)["@type"]));
+      const lds = await page.locator('script[type="application/ld+json"]').evaluateAll((s) => s.map((el) => JSON.parse(el.textContent!)));
+      const types = lds.map((d) => d["@type"]);
       expect(types).toEqual(expect.arrayContaining(["Article", "BreadcrumbList", ...(guide.howTo ? ["HowTo"] : [])]));
+      // The author is a Person linked to the About page; the publisher stays the organization (phase 20.0d).
+      const article = lds.find((d) => d["@type"] === "Article");
+      expect(article.author).toMatchObject({ "@type": "Person", name: "Juan Pablo Aste" });
+      expect(new URL(article.author.url).pathname).toBe(`/${l}/about`);
+      expect(article.publisher["@type"]).toBe("Organization");
 
       // Screenshots load, with their size reserved, taken in this language.
       const images = page.locator(".guide-body img");

@@ -26,6 +26,7 @@ describe("About page", () => {
     for (const l of locales) {
       const m = await load(l);
       expect(m.About.sections.who.body.length, l).toBeGreaterThanOrEqual(2);
+      expect(m.Guides.author, l).toBe("Juan Pablo Aste");
       expect(m.Guides.howMade, l).toBeTruthy();
       expect(m.Guides.howMadeLink, l).toBeTruthy();
     }
@@ -36,6 +37,7 @@ describe("About page", () => {
     expect(ld["@type"]).toBe("AboutPage");
     expect(ld.mainEntity["@type"]).toBe("Organization");
     expect(ld.mainEntity.founder.name).toBe("Juan Pablo Aste");
+    expect(ld.mainEntity.founder.url).toBe("https://fileflect.com/en/about");
     expect(JSON.stringify(ld)).not.toMatch(/streetAddress|postalCode|telephone/);
     expect("sameAs" in ld.mainEntity).toBe(false);
     const withSource = aboutJsonLd({ base: "https://fileflect.com", locale: "es", name: "x", description: "d", email: "e", source: "https://github.com/x/y" });
