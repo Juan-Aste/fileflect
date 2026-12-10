@@ -4350,3 +4350,9 @@ Descartadas:
 - Quitar EXIF: ya listaba lo encontrado y quitado (GPS, cámara, fecha, programa, autor) antes de descargar; sin cambios. Opciones de todas las herramientas conservadas, salida idéntica.
 - Tests: e2e nuevos/ajustados en `image-tools.spec.ts` (slider, sin slider en HEIC y en giro de 90°); families, clickable, a11y en Chromium (salvo login por email del entorno). CI verde sobre f4a9e4d. Duración ~1 h 15 min.
 - Para el dueño: nada. Siguiente: 20.3c (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.3c (reproductores de audio y video), hecha por Sonnet
+- Nuevo `MediaPlayers` y prop `players` en `ToolShell`: el resultado (audio/video) tiene su reproductor y, con un solo archivo, también el original; con varios resultados, un reproductor por archivo (máx. 4, con aviso). Video → GIF muestra el video original junto al GIF. Si el navegador no puede reproducir el formato (MKV, AIFF...), un aviso neutro; la descarga no cambia. Solo se crean tras el resultado: nada carga antes de elegir archivo.
+- Activado en Convertir/Recortar/Ajustar/Normalizar/Unir audio y Convertir/Comprimir/Recortar/Velocidad/Unir video, Extraer audio y Video → GIF. Opciones y salidas sin cambios. Extraer archivo no lo recibe (lo pidió la revisión).
+- Tests: e2e nuevos (`@xb` en audio y GIF), Comprimir video; selectores viejos de Unir audio/video arreglados (la lista de familias va antes que la de archivos). Chromium: audio, video, CLS, families, clickable, a11y (salvo login por email del entorno). Revisión Opus: 4 puntos (alcance, aviso de más de 4, texto del aviso, condición) corregidos. CI verde sobre 064aa7a, 1 corrida. Duración ~35 min.
+- Para el dueño: nada. Siguiente: 20.3d (Sonnet).
