@@ -1629,8 +1629,8 @@
         "q3": "Y a-t-il une perte de qualité ?",
         "a3": "En WAV, FLAC ou AIFF, non : l’extrait est enregistré sans perte (en 16 bits). En MP3, M4A ou OGG il est recompressé à la qualité choisie ; 192 kbps est pratiquement indiscernable de l’original.",
         "q4": "Y a-t-il une limite ?",
-        "a4": "Un fichier à la fois, jusqu’à 200 Mo avec l’offre gratuite (500 Mo avec Pro) et 3 heures de durée. Il lit les mêmes formats que « Convertir un audio » ; le M4A/AAC dépend de la présence de ce décodeur dans votre navigateur.",
-        "a4NoPro": "Un fichier à la fois, jusqu’à 200 Mo et 3 heures de durée. Il lit les mêmes formats que « Convertir un audio » ; le M4A/AAC dépend de la présence de ce décodeur dans votre navigateur."
+        "a4": "Un fichier à la fois pour couper, jusqu’à 200 Mo avec l’offre gratuite (500 Mo avec Pro) et 3 heures de durée. Il lit les mêmes formats que « Convertir de l’audio » ; le M4A/AAC dépend de la présence de ce décodeur dans votre navigateur. Pour convertir plusieurs fichiers d’un coup, utilisez « Convertir de l’audio ».",
+        "a4NoPro": "Un fichier à la fois pour couper, jusqu’à 200 Mo et 3 heures de durée. Il lit les mêmes formats que « Convertir de l’audio » ; le M4A/AAC dépend de la présence de ce décodeur dans votre navigateur. Pour convertir plusieurs fichiers d’un coup, utilisez « Convertir de l’audio »."
       }
     },
     "adjust-audio": {
@@ -1929,10 +1929,16 @@
     "allPages": "Toutes",
     "somePages": "Seulement certaines",
     "brokenPdf": "Impossible de lire ce PDF. Est-il endommagé ou protégé par un mot de passe ?",
+    "lockedPdf": "Ce PDF demande un mot de passe à l’ouverture. Saisissez-le pour l’ouvrir ici même : il n’est utilisé que sur votre appareil et n’est pas enregistré. Vous pouvez aussi le retirer avec « Déverrouiller un PDF ».",
+    "openLocked": "Ouvrir le PDF",
+    "openingLocked": "Ouverture…",
     "loadingPages": "Génération des miniatures…",
     "dragHint": "Faites glisser les miniatures pour changer l’ordre, ou utilisez les boutons.",
     "dragFilesHint": "Faites glisser les fichiers pour changer l’ordre, ou utilisez les boutons.",
     "firstPageOf": "Première page de {name}",
+    "imagePreviewOf": "Aperçu de {name}",
+    "rotateImage": "Pivoter {name} de 90°",
+    "noPreviewOf": "Pas d’aperçu de {name}",
     "splitPreview": "Le découpage prévu",
     "splitPart": "PDF {n} · {count, plural, one {# page} other {# pages}}",
     "splitLeftOut": "Non incluses · {count, plural, one {# page} other {# pages}}",
@@ -1958,6 +1964,7 @@
     "levelRecommended": "Recommandé",
     "levelStrong": "Fort (fichier le plus léger)",
     "reduced": "{before} → {after} ({percent} plus léger)",
+    "reducedBy": "{percent} plus léger",
     "alreadyOptimized": "Ce PDF est déjà optimisé : impossible de le réduire davantage.",
     "cancel": "Annuler",
     "limitsMultiple": "Jusqu’à {count} fichiers, {size} maximum chacun.",
@@ -1965,7 +1972,16 @@
     "preview": "Aperçu",
     "copy": "Copier",
     "copied": "Copié",
+    "galleryMore": "Les {shown} premières sur {total} sont affichées ; le téléchargement les contient toutes.",
+    "mediaOriginal": "Original",
+    "mediaResult": "Résultat",
+    "mediaNoPlay": "Votre navigateur ne peut pas lire ce format ici.",
     "previewTruncated": "L’aperçu ne montre que le début ; le fichier téléchargé contient tout.",
+    "tablePreview": "Aperçu des premières lignes",
+    "tableEmpty": "Le résultat ne contient aucune donnée à afficher.",
+    "tableMore": "{rows} lignes sur {totalRows} et {columns} colonnes sur {totalColumns} sont affichées ; le téléchargement contient tout.",
+    "entriesTitle": "Contenu du fichier ({count})",
+    "entriesMore": "Les {shown} premiers sur {total} sont affichés ; le téléchargement les contient tous.",
     "errorAt": "(ligne {line}, colonne {column})",
     "pickDeleteHint": "Touchez les pages à supprimer ou tapez leurs numéros.",
     "pickExtractHint": "Touchez les pages à extraire ou tapez leurs numéros.",
@@ -2031,7 +2047,14 @@
     "unitSeconds": "Secondes",
     "unitMilliseconds": "Millisecondes",
     "timeZone": "Fuseau horaire",
-    "timeZoneHint": "Sert à afficher l’heure locale et à lire les dates sans fuseau."
+    "timeZoneHint": "Sert à afficher l’heure locale et à lire les dates sans fuseau.",
+    "pair": "Formats",
+    "pairFrom": "De",
+    "pairTo": "Vers",
+    "swap": "Inverser",
+    "swapPair": "Inverser : de {to} vers {from}",
+    "viaJson": "{from} → {to} passe par JSON avec les mêmes convertisseurs.",
+    "convertTo": "Convertir en {format}"
   },
   "Email": {
     "subject": "Votre lien de connexion Fileflect",
@@ -2694,6 +2717,7 @@
     "aboutTitle": "Ce que fait {tool}",
     "limitsTitle": "Limites",
     "limitSingle": "Un fichier à la fois, jusqu’à {size}.",
+    "limitSingleTrimAudio": "Un fichier à la fois pour couper, jusqu’à {size} ; pour en convertir plusieurs d’un coup, utilisez Convertir de l’audio.",
     "limitMultiple": "Jusqu’à {count} fichiers à la fois, jusqu’à {size} chacun.",
     "limitPro": "Avec Pro : fichiers jusqu’à {size} et jusqu’à {count} par lot.",
     "limitProBatch": "Avec Pro : jusqu’à {count} fichiers par lot.",
@@ -2951,6 +2975,12 @@
     "fitCrop": "Rogner les bords",
     "fitPad": "Ajouter des bordures",
     "resizedTo": "{name} : {before} → {after} px",
+    "resizeMaxKb": "Poids maximal en Ko (facultatif)",
+    "resizeMaxHint": "Uniquement pour JPG, WEBP et AVIF : la qualité baisse jusqu’à ce que le fichier entre dans la limite, sans changer les pixels. Laissez vide pour ne pas limiter.",
+    "resizeMaxInvalid": "Saisissez un poids d’au moins 10 Ko, ou laissez vide.",
+    "resizedMax": "{name} : {before} → {after} px, {size} Ko",
+    "resizedMaxMissed": "{name} : {before} → {after} px, mais même à la qualité minimale il pèse {size} Ko (limite : {limit} Ko). Essayez avec moins de pixels ou une limite plus haute.",
+    "resizedMaxIgnored": "{name} : {before} → {after} px. La limite de poids n’a pas été appliquée : {format} n’a pas de qualité réglable. Choisissez JPG, WEBP ou AVIF.",
     "presets": {
       "instagramSquare": "Instagram carré",
       "instagramPortrait": "Instagram portrait",
@@ -2983,6 +3013,10 @@
     "cropLoading": "Préparation de l’aperçu…",
     "cropArea": "Zone de recadrage : {width} × {height} px à partir de ({x}, {y})",
     "cropKeyboardHint": "Faites glisser le cadre ou ses coins. Au clavier : flèches pour déplacer, Maj + flèches pour redimensionner.",
+    "cropOrientation": "Faire pivoter et retourner",
+    "cropRotateLeft": "Pivoter de 90° vers la gauche",
+    "cropRotateRight": "Pivoter de 90° vers la droite",
+    "cropOrientationState": "{turn, select, none {Non pivotée} right {Pivotée de 90° vers la droite} half {Pivotée de 180°} left {Pivotée de 90° vers la gauche} other {}}{mirrored, select, yes {, en miroir} other {}}",
     "crop": {
       "x": "X (px)",
       "y": "Y (px)",
@@ -3074,6 +3108,10 @@
   "SubtitleTools": {
     "paste": "Ou collez vos sous-titres",
     "target": "Convertir en",
+    "mode": "Outil",
+    "output": "Format de sortie",
+    "sameFormat": "Le même que l’original",
+    "timing": "Ajuster les temps (facultatif)",
     "format": {
       "srt": "SRT",
       "vtt": "WebVTT (.vtt)",
@@ -3125,6 +3163,7 @@
     "allPages": "Toutes",
     "somePages": "Seulement certaines",
     "rangesSyntax": "Tapez des pages ou des plages séparées par des virgules, par exemple 1-3, 5.",
+    "stampPreview": "Aperçu : {name}, page {page}",
     "pageHeadings": "Indiquer le début de chaque page",
     "pageHeading": "--- Page {n} ---",
     "cropMode": "Mode de rognage",
@@ -3185,7 +3224,13 @@
     "positionValue": "{x} % depuis la gauche, {y} % depuis le haut",
     "size": "Taille de la signature : {value} % de la largeur",
     "prevPage": "Page précédente",
-    "nextPage": "Page suivante"
+    "nextPage": "Page suivante",
+    "view": "Affichage",
+    "views": {
+      "sign": "Placer la signature",
+      "pages": "Organiser les pages"
+    },
+    "pagesHint": "Faites pivoter, supprimez ou réordonnez les pages avant de signer. Faites glisser les miniatures ou utilisez les boutons ; la signature se place sur la page telle qu’elle sera."
   },
   "FontTools": {
     "target": "Convertir en",
@@ -3217,7 +3262,8 @@
     "targets": {
       "xlsx": "Excel (XLSX)",
       "ods": "OpenDocument (ODS)",
-      "csv": "CSV"
+      "csv": "CSV",
+      "json": "JSON"
     },
     "delimiter": "Séparateur du CSV",
     "delimiterComma": "Virgule ( , ) et point décimal",
@@ -3248,7 +3294,22 @@
     "mergedFile": "fusion",
     "splitTarget": "Enregistrer chaque feuille en",
     "noteSplit": "Un fichier par feuille, portant son nom ; toutes ensemble dans un ZIP.",
-    "sheetLoading": "Lecture des feuilles…"
+    "sheetLoading": "Lecture des feuilles…",
+    "mode": "Que faire",
+    "modes": {
+      "convert": "Convertir",
+      "merge": "Fusionner des feuilles",
+      "split": "Séparer les feuilles"
+    },
+    "froms": {
+      "any": "N'importe quel tableur",
+      "sheets": "Excel, XLS ou ODS",
+      "excel": "Excel (XLSX, XLS)",
+      "xls": "Excel 97 (XLS)",
+      "ods": "OpenDocument (ODS)",
+      "csv": "CSV ou TSV",
+      "json": "JSON"
+    }
   },
   "ArchiveTool": {
     "format": "Format",
@@ -3367,6 +3428,12 @@
     },
     "targetSame": "Même format",
     "gainApplied": "Gain appliqué : {gain} dB.",
+    "sections": {
+      "trim": "Couper",
+      "adjust": "Canaux et fréquence",
+      "normalize": "Normaliser"
+    },
+    "trimOneFile": "Pour couper, gardez un seul fichier dans la liste (retirez les autres) ou fermez cette section pour tous les convertir.",
     "joinNeedsTwo": "Choisissez au moins 2 fichiers ; ils sont assemblés dans l’ordre de la liste (utilisez les flèches pour le changer).",
     "gap": "Silence entre les pistes",
     "gaps": {
@@ -3381,6 +3448,7 @@
   },
   "VideoTool": {
     "target": "Convertir en",
+    "trimOneFile": "Pour couper, gardez une seule vidéo dans la liste (retirez les autres) ou fermez cette section pour les traiter toutes.",
     "targets": {
       "mp4": "MP4",
       "webm": "WebM",
@@ -3395,6 +3463,7 @@
   },
   "ExtractAudioTool": {
     "original": "Original (sans réencodage)",
+    "trimNote": "Une piste coupée est encodée de nouveau, donc elle n’est pas copiée telle quelle : « Original » devient du MP3.",
     "originalNote": "Copie la piste audio telle qu’elle est dans la vidéo : rapide et sans perte. Traitement sur votre appareil.",
     "copied": "Audio copié sans réencodage ({codec}).",
     "converted": "Audio converti en {format}."
@@ -3859,7 +3928,16 @@
     "flatten": "Aplatir le formulaire (les valeurs sont figées sur la page et ne peuvent plus être modifiées)",
     "flattenHint": "Sans aplatissement, le PDF reste un formulaire et peut être rempli ou corrigé à nouveau.",
     "notFlattened": "Impossible d’aplatir : ces champs contiennent des caractères que la police du formulaire ne sait pas dessiner (par exemple du chinois ou des emoji) : {fields}. Le PDF a été enregistré avec les valeurs, sans aplatissement ; Chrome, Firefox, Acrobat et Aperçu les affichent quand même.",
-    "redrawnByReader": "Ces champs contiennent des caractères que la police du formulaire ne sait pas dessiner (par exemple du chinois ou des emoji) : {fields}. Les valeurs ont été enregistrées et le lecteur PDF les dessine à l’ouverture (Chrome, Firefox, Acrobat et Aperçu le font)."
+    "redrawnByReader": "Ces champs contiennent des caractères que la police du formulaire ne sait pas dessiner (par exemple du chinois ou des emoji) : {fields}. Les valeurs ont été enregistrées et le lecteur PDF les dessine à l’ouverture (Chrome, Firefox, Acrobat et Aperçu le font).",
+    "view": "Affichage",
+    "views": {
+      "form": "Remplir les champs",
+      "pages": "Organiser les pages"
+    },
+    "pagesHint": "Faites pivoter, supprimez ou réordonnez les pages : ce que vous avez saisi dans les champs reste sur sa page. Faites glisser les miniatures ou utilisez les boutons.",
+    "deletedFields": "{count, plural, one {Vous avez supprimé # page avec des champs : ces champs ne sont pas enregistrés.} other {Vous avez supprimé # pages avec des champs : ces champs ne sont pas enregistrés.}}",
+    "arrangedFlatten": "Quand des pages sont réordonnées, pivotées ou supprimées, ce que vous avez saisi est écrit dans les pages et le formulaire n’est plus modifiable.",
+    "arrangedUnsupported": "Une valeur contient des caractères qui ne peuvent pas être écrits dans la page : l’enregistrement avec des pages réorganisées est impossible. Retournez à « Organiser les pages » et tout restaurer, ou modifiez ces valeurs."
   },
   "PdfPptTool": {
     "imagesNote": "Chaque diapositive est une image de la page : elle est identique au PDF, mais le texte n’est pas modifiable.",

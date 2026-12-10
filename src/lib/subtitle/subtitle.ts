@@ -300,9 +300,11 @@ export interface SubtitleResult {
   dropped: number;
 }
 
-export function convertSubtitles(input: string, to: SubtitleFormat): SubtitleResult {
+/** Converts to another format, optionally retiming the cues first (cues that end before zero are dropped). */
+export function convertSubtitles(input: string, to: SubtitleFormat, sync?: SyncOptions): SubtitleResult {
   const parsed = parseSubtitles(input);
-  return { text: writeSubtitles(parsed.cues, to), cues: parsed.cues.length, lostStyling: parsed.lostStyling && to !== parsed.format, dropped: 0 };
+  const { cues, dropped } = sync ? syncCues(parsed.cues, sync) : { cues: parsed.cues, dropped: 0 };
+  return { text: writeSubtitles(cues, to), cues: cues.length, lostStyling: parsed.lostStyling && to !== parsed.format, dropped };
 }
 
 /**

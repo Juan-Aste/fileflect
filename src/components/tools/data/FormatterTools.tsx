@@ -39,6 +39,7 @@ function FormatterTool({ kind }: { kind: Kind }) {
 
   return (
     <ToolShell
+      textPreviews
       input={{
         kind: "files",
         extensions: [...formats[kind].extensions, "txt"],

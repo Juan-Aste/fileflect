@@ -10,6 +10,8 @@ import { buildPptx, type SlideImage } from "@/lib/pdf/pptx";
 import { canvasToBlob, openPdf, renderPage } from "@/lib/pdf/render";
 import { trackTool } from "@/lib/stats-client";
 import ChoiceGroup from "./ChoiceGroup";
+import PdfFilePreview from "./PdfFilePreview";
+import { GALLERY_LIMIT } from "./shell/OutputGallery";
 import ToolShell from "./shell/ToolShell";
 import type { ShellOutput } from "./shell/state";
 
@@ -22,6 +24,18 @@ const PPTX_MIME =
 const deckName = (name: string) =>
   `${name.replace(/\.pdf$/i, "") || "presentation"}.pptx`;
 
+/** A small picture of a rendered slide for the preview, so the full-size canvas can be freed. */
+async function slideThumb(source: HTMLCanvasElement): Promise<Blob> {
+  const scale = Math.min(1, 240 / source.width);
+  const small = document.createElement("canvas");
+  small.width = Math.max(1, Math.round(source.width * scale));
+  small.height = Math.max(1, Math.round(source.height * scale));
+  small.getContext("2d")!.drawImage(source, 0, 0, small.width, small.height);
+  const blob = await canvasToBlob(small, "image/jpeg", 0.8);
+  small.width = small.height = 0;
+  return blob;
+}
+
 /** PDF → PPTX in the browser: every page rendered by pdf.js as a picture on its own slide. */
 export default function PdfToPowerPointTool() {
   const t = useTranslations("PdfPptTool");
@@ -32,9 +46,11 @@ export default function PdfToPowerPointTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true }}
       actionLabel={tt("action")}
       zipName="fileflect-pptx.zip"
+      filePreview={(file) => <PdfFilePreview file={file} name={file.name} />}
       options={
         <div className="flex flex-col gap-3">
           <p className="rounded-xl bg-surface-2 px-3 py-2 text-sm">
@@ -60,6 +76,8 @@ export default function PdfToPowerPointTool() {
       process={async ({ files }, { signal, onProgress }) => {
         const outputs: ShellOutput[] = [];
         for (const [f, file] of files.entries()) {
+          let gallery: { blob: Blob; alt: string }[] = [];
+          let pageCount = 0;
           try {
             const deck = await trackTool(
               "pdf-to-powerpoint",
@@ -68,6 +86,8 @@ export default function PdfToPowerPointTool() {
                 const doc = await openPdf(file);
                 try {
                   const slides: SlideImage[] = [];
+                  gallery = [];
+                  pageCount = doc.numPages;
                   for (let i = 0; i < doc.numPages; i++) {
                     if (signal.aborted)
                       throw new ConversionError("jobCancelled");
@@ -84,6 +104,7 @@ export default function PdfToPowerPointTool() {
                       ).arrayBuffer(),
                     );
                     // Free the bitmap right away: long PDFs would otherwise pile up.
+                    if (gallery.length < GALLERY_LIMIT) gallery.push({ blob: await slideThumb(canvas), alt: files.length > 1 ? `${deckName(file.name)} · ${tu("pageLabel", { n: i + 1 })}` : tu("pageLabel", { n: i + 1 }) });
                     canvas.width = canvas.height = 0;
                     slides.push({ jpeg, width, height });
                     onProgress((f + (i + 1) / doc.numPages) / files.length);
@@ -102,6 +123,8 @@ export default function PdfToPowerPointTool() {
               kind: "file",
               name: deckName(file.name),
               blob: new Blob([deck.slice().buffer], { type: PPTX_MIME }),
+              gallery,
+              galleryTotal: pageCount,
             });
           } catch (error) {
             if (signal.aborted) throw error;

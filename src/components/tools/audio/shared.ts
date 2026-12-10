@@ -1,5 +1,3 @@
-import type { FormatId } from "@/config/formats";
-import { audioTargets, type AudioTarget } from "@/lib/audio/options";
 import { ConversionError } from "@/lib/convert-error";
 import { LEGACY_AUDIO_EXTENSIONS } from "@/lib/legacy-media/options";
 
@@ -26,5 +24,4 @@ export async function withTimeLimit<T>(timeoutMs: number, signal: AbortSignal | 
   }
 }
 
-/** Keeps the output in the input's format when the audio tools can write it, else MP3. */
-export const sameTarget = (from: FormatId | null): AudioTarget => ((audioTargets as readonly string[]).includes(from ?? "") ? (from as AudioTarget) : "mp3");
+export { sameTarget } from "@/lib/audio/edit-plan";

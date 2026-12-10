@@ -1608,4 +1608,229 @@ export const en: ConversionContentMap = {
       },
     ],
   },
+
+  // Phase 20.5b. Facts: CSV, ODS and ODP → PDF use LibreOffice on our server
+  // (free plan: 15 MB and 5 files at a time); GIF and WEBP → PDF run in the
+  // browser: one page the size of the image per file, first frame only if
+  // animated; GIF goes in as PNG, WEBP is encoded as JPG (quality 92,
+  // transparency over white).
+  "csv>pdf": {
+    when: [
+      "Turning a CSV into a PDF is useful when you have an export (from an accounting system, an online store, a form or a database) and need to send it, print it or archive it without depending on which program opens it. A CSV opened in Notepad is unreadable; as a PDF it becomes a tidy table.",
+      "If you want to work with the data, open it in a spreadsheet instead; to read, print or attach it, the PDF is enough.",
+    ],
+    differences: [
+      "A CSV is plain text: one row per line, with values separated by commas. It stores no column widths, colors, fonts or formulas, and every program reads it its own way.",
+      "A PDF fixes the table on pages: each row and cell stays in its place, in a standard typeface, the same on any screen or printer.",
+    ],
+    kept: [
+      "Every value, row by row and column by column.",
+      "Accents and characters from other alphabets if the file is saved as UTF-8.",
+      "The order of the rows in the original file.",
+    ],
+    lost: [
+      "A CSV carries no formatting, so the PDF uses the default look of a spreadsheet: no colors and no custom column widths.",
+      "If there are many columns, the ones that do not fit the page width go on separate pages.",
+      "Long numbers such as codes or phone numbers may show in scientific notation or lose leading zeros, as happens when you open the CSV in a spreadsheet.",
+    ],
+    limits: [
+      "The conversion runs on our server with LibreOffice. On the free plan: up to 15 MB per file and 5 files at a time.",
+      "A comma-separated CSV saved as UTF-8 is expected. If everything lands in a single column or you see odd characters, save it that way from your program and convert again.",
+    ],
+    steps: [
+      "Choose the .csv file (or several).",
+      "Leave PDF as the output format and click Convert.",
+      "Download the PDF and check that the columns and accents look right.",
+    ],
+    faq: [
+      {
+        q: "Why does everything end up in one column?",
+        a: "Because the file uses a different separator, such as a semicolon or a tab. Save it again with commas from your program and convert it again.",
+      },
+      {
+        q: "Can I format the table before making the PDF?",
+        a: "A CSV stores no formatting. If you want colors or column widths, convert it to Excel first with CSV to Excel, format it, and turn the result into a PDF.",
+      },
+      {
+        q: "Are my files stored?",
+        a: "They are converted on our server over an encrypted connection and deleted in under 1 hour.",
+      },
+    ],
+  },
+
+  "gif>pdf": {
+    when: [
+      "Turning a GIF into a PDF is useful to hand in or print an image you only have in that format: an old logo, a diagram, an old screenshot or an image from a site that only offers GIF. A PDF opens on any device and fits forms and procedures that do not accept GIF.",
+      "If the GIF is an animation, a PDF cannot move: a single frame is used.",
+    ],
+    differences: [
+      "GIF is a 1989 format limited to 256 colors per frame, with support for animation and all-or-nothing transparency. It is great for simple graphics and mediocre for photos.",
+      "A PDF is a document of pages. The image is placed on a page without changing its pixels, and you can print it, sign it or attach it like any other PDF.",
+    ],
+    kept: [
+      "The exact colors of the GIF and the resolution of the image.",
+      "The sharp edges of logos, text and diagrams: the GIF goes into the PDF with no loss of quality.",
+      "Transparency, which on a new page shows over a white background.",
+    ],
+    lost: [
+      "The animation: if the GIF is animated, the PDF shows only the first frame.",
+      "Text inside the image cannot be selected or searched. If you need that, run the PDF through “OCR scanned PDF”.",
+      "The GIF does not get better by being in a PDF: if it was small or had few colors, it will look the same.",
+    ],
+    limits: [
+      "The conversion runs in your browser, without uploading the files. Each GIF produces its own one-page PDF, the size of the image.",
+      "To combine several images into one PDF or choose A4 with margins, use Images to PDF.",
+    ],
+    steps: [
+      "Choose the GIF (or several).",
+      "Leave PDF as the output format and click Convert.",
+      "Download the PDF.",
+    ],
+    faq: [
+      {
+        q: "What happens to the GIF animation?",
+        a: "A PDF cannot play animations. The first frame is saved.",
+      },
+      {
+        q: "Can I put several GIFs in one PDF?",
+        a: "Yes, with Images to PDF, which also lets you choose the page size and margins.",
+      },
+      {
+        q: "Are my images uploaded?",
+        a: "No, everything is processed in your browser.",
+      },
+    ],
+  },
+
+  "odp>pdf": {
+    when: [
+      "ODP is the presentation format of LibreOffice Impress and OpenOffice. Turning it into a PDF is useful to send it to someone who does not have those programs, upload it to a virtual classroom or a site that only accepts PDF, or present it from any computer without the slides getting scrambled.",
+      "If you still need to edit the presentation, keep the ODP; the PDF is the version for viewing, printing and sharing.",
+    ],
+    differences: [
+      "An ODP is an editable presentation: it stores objects, animations, transitions, speaker notes and fonts that depend on the program. Opened on another computer without the same fonts, the text may lay out differently.",
+      "A PDF freezes each slide as it looks and turns it into a page, with no animations and no way to edit the design.",
+    ],
+    kept: [
+      "One page per slide, in the same order and with the same layout.",
+      "Text, images, shapes, tables and charts.",
+      "The links in the slides, which keep working in the PDF.",
+    ],
+    lost: [
+      "Animations and transitions are not kept: each slide ends up in its final state.",
+      "Embedded video and audio do not play in the PDF.",
+      "Speaker notes are not included. If an uncommon font is not on the server, it is replaced with one of similar size.",
+    ],
+    limits: [
+      "The conversion runs on our server with LibreOffice. On the free plan: up to 15 MB per file and 5 files at a time.",
+      "Presentations with an opening password cannot be converted. If the presentation is very heavy because of its images, shrink them first.",
+    ],
+    steps: [
+      "Choose the .odp file (or several).",
+      "Leave PDF as the output format and click Convert.",
+      "Download the PDF and page through it to check that text and images are in place.",
+    ],
+    faq: [
+      {
+        q: "Are animations kept?",
+        a: "No. A PDF is a document of fixed pages: each slide comes out in its final state, without animations or transitions.",
+      },
+      {
+        q: "Do the speaker notes come out?",
+        a: "No, the PDF contains only the slides. If you need the notes, export them from your program with the notes pages option.",
+      },
+      {
+        q: "Are my files stored?",
+        a: "They are converted on our server over an encrypted connection and deleted in under 1 hour.",
+      },
+    ],
+  },
+
+  "webp>pdf": {
+    when: [
+      "Turning a WEBP into a PDF is very common because many sites and browsers save images as WEBP, while forms, procedures and office programs often ask for PDF. It is also useful to print a downloaded image or attach it to an email as a document.",
+      "If the site you are uploading to accepts JPG or PNG images, it is sometimes simpler to convert to one of those formats.",
+    ],
+    differences: [
+      "WEBP is a modern image format from Google that compresses better than JPG and PNG and supports transparency and animation. Not every office or printing program can open it.",
+      "A PDF is a document of pages that any device can open and print. The image is placed on a page the size of the image itself.",
+    ],
+    kept: [
+      "The resolution, framing and colors of the image.",
+      "Quality very close to the original: the image is stored in the PDF with high-quality compression.",
+      "The size of the image in pixels.",
+    ],
+    lost: [
+      "Transparency shows over a white background, because the image becomes a format without transparency inside the PDF.",
+      "If the WEBP is animated, only the first frame is used.",
+      "Text in the image cannot be selected; for that, use “OCR scanned PDF”. Photo metadata such as date and location does not carry over to the PDF.",
+    ],
+    limits: [
+      "The conversion runs in your browser, without uploading the images. Each WEBP produces its own one-page PDF, the size of the image.",
+      "To combine several images into one PDF or choose A4 or Letter with margins, use Images to PDF.",
+    ],
+    steps: [
+      "Choose the WEBP (or several).",
+      "Leave PDF as the output format and click Convert.",
+      "Download the PDF.",
+    ],
+    faq: [
+      {
+        q: "Is quality lost going from WEBP to PDF?",
+        a: "Very little: the image is saved again with high-quality compression inside the PDF. The resolution does not change.",
+      },
+      {
+        q: "What if my WEBP has a transparent background?",
+        a: "It comes out over a white background, because the page of a new PDF is white.",
+      },
+      {
+        q: "Are my images uploaded?",
+        a: "No, everything is processed in your browser.",
+      },
+    ],
+  },
+
+  "ods>pdf": {
+    when: [
+      "ODS is the spreadsheet format of LibreOffice Calc and OpenOffice. Turning it into a PDF is useful to send a budget, a list, a balance sheet or a report to someone who does not have those programs, or to archive it and attach it to a procedure with the fixed look of a printed sheet.",
+      "If the recipient needs to keep editing the data, it is better to send the spreadsheet as Excel with ODS to Excel.",
+    ],
+    differences: [
+      "An ODS is a live spreadsheet: it stores formulas, sheets, charts and validations that recalculate when opened. A PDF has no formulas or cells; it is the spreadsheet printed on pages.",
+      "The PDF follows the print setup saved in the file (orientation, fit to page and print areas), just as if you printed from LibreOffice.",
+    ],
+    kept: [
+      "The visible cell values, with their number, date and currency formats.",
+      "Borders, colors, fonts and images.",
+      "The charts and every sheet with content.",
+    ],
+    lost: [
+      "Formulas are not kept: the last calculated value remains.",
+      "Columns that do not fit the page width go on separate pages if the spreadsheet is not set to fit.",
+      "Hidden sheets and comments are not included.",
+    ],
+    limits: [
+      "The conversion runs on our server with LibreOffice. On the free plan: up to 15 MB per file and 5 files at a time.",
+      "Spreadsheets with an opening password cannot be converted.",
+    ],
+    steps: [
+      "If you can, open the spreadsheet and check the orientation and fit to page, so columns are not cut.",
+      "Choose the .ods file (or several) and leave PDF as the output format.",
+      "Click Convert and download the PDF.",
+    ],
+    faq: [
+      {
+        q: "Why are the columns split across several pages?",
+        a: "Because they do not fit the width of one page. Open the spreadsheet, choose landscape or “fit to one page wide” in the page format, and convert again.",
+      },
+      {
+        q: "Are formulas kept in the PDF?",
+        a: "No. The PDF shows the result of each formula, not the formula. If you need editable data, convert the ODS to Excel.",
+      },
+      {
+        q: "Are my files stored?",
+        a: "They are converted on our server over an encrypted connection and deleted in under 1 hour.",
+      },
+    ],
+  },
 };

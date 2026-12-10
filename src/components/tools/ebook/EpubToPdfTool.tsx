@@ -28,6 +28,7 @@ export default function EpubToPdfTool() {
 
   return (
     <ToolShell
+      pdfPreviews
       engine="server"
       input={{ kind: "files", extensions: ["epub"], multiple: true, maxFileBytes: tools["epub-to-pdf"].limits.maxFileBytes }}
       actionLabel={tt("action")}

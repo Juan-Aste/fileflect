@@ -2,6 +2,9 @@
 // read the downloads back with readers that are not the app's code: the
 // browser's own WebVTT parser (a <track> element) and small regex readers.
 import type { Page } from "@playwright/test";
+import { locales } from "../../src/i18n/routing";
+import { tools } from "../../src/config/tools";
+import { axeViolations } from "./axe";
 import { expect, fileOf, fixturePath, readText, runTool, test, toolAlert, waitForResult } from "./support";
 
 const open = async (page: Page, path: string, files: string[] = []) => {
@@ -142,5 +145,71 @@ test.describe("tool: subtitle-sync", () => {
     expect(vtt.name).toBe("subtitles.vtt");
     expect(readText(vtt.buf)).toBe("WEBVTT\n\n00:00:02.500 --> 00:00:03.500 line:0\nHi");
     expect(await browserVttCues(page, readText(vtt.buf))).toEqual([{ start: 2.5, end: 3.5, text: "Hi" }]);
+  });
+});
+
+test.describe("subtitle tool: modes", () => {
+  test("convert with a timing shift: SRT shifted earlier → WebVTT with the expected times", async ({ page }) => {
+    await open(page, "/en/subtitle-converter", ["subtitles.srt"]);
+    // The timings are optional and folded away until asked for.
+    await page.getByRole("button", { name: "Adjust the timings (optional)" }).click();
+    await page.getByRole("textbox", { name: "Shift timings (seconds)" }).fill("-4");
+    const out = fileOf(await runTool(page, "Convert subtitles"));
+    expect(out.name).toBe("subtitles.vtt");
+    await expect(page.getByText(/Removed 1 line that ended before the start/)).toBeVisible();
+    expect(await browserVttCues(page, readText(out.buf))).toEqual([
+      { start: 0, end: 2.25, text: "Texto en rojo\nSecond line" },
+      { start: 58.003, end: 61, text: "中文字幕 &amp; <b>negrita</b>" },
+    ]);
+  });
+
+  test("sync into another format: ASS shifted later → SRT; the same format still edits only the times", async ({ page }) => {
+    await open(page, "/en/subtitle-sync", ["subtitles.ass"]);
+    await page.getByRole("textbox", { name: "Shift timings (seconds)" }).fill("2");
+    await choose(page, "SRT");
+    const out = fileOf(await runTool(page, "Sync subtitles"));
+    expect(out.name).toBe("subtitles.srt");
+    expect(readSrt(readText(out.buf)).map((c) => [c.start, c.end])).toEqual([
+      [3000, 5500],
+      [6000, 8250],
+    ]);
+  });
+
+  test("switching mode keeps the loaded file and runs the other mode", async ({ page }) => {
+    await open(page, "/en/subtitle-sync", ["subtitles.srt"]);
+    await page.getByRole("textbox", { name: "Shift timings (seconds)" }).fill("2");
+    await choose(page, "Convert subtitles");
+    await expect(page.getByText("subtitles.srt").first()).toBeVisible();
+    // The shift carries over, so its section opens instead of applying out of sight.
+    await expect(page.getByRole("textbox", { name: "Shift timings (seconds)" })).toHaveValue("2");
+    await choose(page, "ASS (Advanced SubStation)");
+    const out = fileOf(await runTool(page, "Convert subtitles"));
+    expect(out.name).toBe("subtitles.ass");
+    expect(dialogues(readText(out.buf))).toHaveLength(3);
+  });
+
+  test("both pages show the mode picker and both modes' actions, in every language, with no axe violations", async ({ page }) => {
+    test.setTimeout(180_000);
+    for (const locale of locales) {
+      for (const id of ["subtitle-converter", "subtitle-sync"] as const) {
+        await open(page, `/${locale}/${tools[id].slugs[locale]}`, ["subtitles.srt"]);
+        await expect(page.locator("main fieldset").first().locator('input[type="radio"]'), `${locale} ${id}`).toHaveCount(2);
+        await expect(page.locator("main fieldset").first().locator('input[type="radio"]').nth(id === "subtitle-converter" ? 0 : 1), `${locale} ${id}`).toBeChecked();
+      }
+    }
+    await open(page, "/en/subtitle-converter", ["subtitles.srt"]);
+    await page.getByRole("button", { name: "Adjust the timings (optional)" }).click();
+    expect(await axeViolations(page)).toEqual([]);
+    await open(page, "/en/subtitle-sync", ["subtitles.srt"]);
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test("the unified tool works in another engine too", { tag: "@xb" }, async ({ page }) => {
+    await open(page, "/en/subtitle-sync", ["subtitles.srt"]);
+    await page.getByRole("textbox", { name: "Shift timings (seconds)" }).fill("1");
+    await choose(page, "WebVTT");
+    const out = fileOf(await runTool(page, "Sync subtitles"));
+    expect(out.name).toBe("subtitles.vtt");
+    expect(await browserVttCues(page, readText(out.buf))).toHaveLength(3);
   });
 });

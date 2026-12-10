@@ -2,6 +2,7 @@
 // without a DOM: input checks, the run lifecycle and the result summary.
 
 import type { ApiErrorCode } from "@/lib/api-errors";
+import type { TablePreview } from "@/lib/sheet/sheet";
 
 export interface ShellInputLimits {
   /** Lower-case extensions without the dot, e.g. ["json", "csv"]. Empty = any. */
@@ -65,10 +66,18 @@ export type ShellOutput =
       blob: Blob;
       /** Text outputs shown in the page (with a copy button) besides the download. */
       preview?: string;
+      /** The first rows of a spreadsheet result, shown as a table before the download. */
+      table?: TablePreview;
+      /** What an archive holds (names and sizes), shown as a list before the download. */
+      entries?: { name: string; size: number }[];
       /** A verdict shown with the result, e.g. whether a checksum matches. */
       message?: { ok: boolean; text: string };
       /** An image result shown as a before/after comparison with this picture of the input. */
       compare?: { before: Blob; pixelated?: boolean };
+      /** Pictures of what the file contains (e.g. the slides of a deck), shown before the download. */
+      gallery?: { blob: Blob; alt: string }[];
+      /** How many pictures the file has in all, when `gallery` holds only the first ones. */
+      galleryTotal?: number;
     }
   | { kind: "error"; name: string; code: ApiErrorCode; position?: ErrorPosition };
 
@@ -122,4 +131,9 @@ export function outputFiles(state: ShellState): { name: string; blob: Blob }[] {
 export function renameExtension(name: string, extension: string): string {
   const dot = name.lastIndexOf(".");
   return `${dot > 0 ? name.slice(0, dot) : name || "file"}.${extension}`;
+}
+
+/** Image formats every browser can draw: the others (HEIC, TIFF…) are not offered as a "before" picture. */
+export function isBrowserImage(name: string): boolean {
+  return /\.(jpe?g|jfif|png|webp|gif|avif|bmp)$/i.test(name);
 }

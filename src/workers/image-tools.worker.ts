@@ -26,6 +26,7 @@ import {
 import { encodeIco } from "@/lib/image/ico";
 import { drawOverlay, type OverlaySpec } from "@/lib/image/overlay";
 import { isDamagedImage } from "@/lib/image/integrity";
+import { orientImage, orientedSize, UPRIGHT, type Orientation } from "@/lib/image/orient";
 import { DEFAULT_QUALITY } from "@/lib/image/options";
 import type { RawImage } from "@/lib/image/pixels";
 import { quantizedPng } from "@/lib/image/png-indexed";
@@ -159,6 +160,10 @@ export interface ResizeArgs {
   /** An output format the image worker can encode. */
   to: FormatId;
   request: ResizeRequest;
+  /** Turn and flip applied before resizing (the sizes are those of the turned image). */
+  orientation?: Orientation;
+  /** Optional size limit in bytes; only formats with a quality setting (JPG, WEBP, AVIF) can meet it. */
+  maxBytes?: number;
 }
 
 export interface ResizeResult {
@@ -166,10 +171,17 @@ export interface ResizeResult {
   before: { width: number; height: number };
   width: number;
   height: number;
+  /** Set when `maxBytes` was given: met, not reachable without ugly quality, or ignored (lossless output). */
+  limit?: "met" | "missed" | "ignored";
+  /** Quality of the final file when the limit forced a search. */
+  quality?: number;
 }
 
-async function resize({ input, from, to, request }: ResizeArgs, onProgress: (progress: number) => void) {
-  const image = await decode(await input.arrayBuffer(), from);
+/** Formats whose size follows a quality setting. */
+const LOSSY: readonly FormatId[] = ["jpg", "webp", "avif"];
+
+async function resize({ input, from, to, request, orientation = UPRIGHT, maxBytes }: ResizeArgs, onProgress: (progress: number) => void) {
+  const image = orientImage(await decode(await input.arrayBuffer(), from), orientation);
   onProgress(0.3);
   const plan = planResize(image, request);
   if (!plan) throw new ConversionError("invalidRequest");
@@ -191,13 +203,42 @@ async function resize({ input, from, to, request }: ResizeArgs, onProgress: (pro
     source.close();
   }
   onProgress(0.6);
-  const buffer = await encode(resized, to, DEFAULT_QUALITY);
+  let buffer = await encode(resized, to, DEFAULT_QUALITY);
+  let limit: ResizeResult["limit"];
+  let quality: number | undefined;
+  if (maxBytes !== undefined) {
+    if (!LOSSY.includes(to)) limit = "ignored";
+    else if (buffer.byteLength <= maxBytes) limit = "met";
+    else {
+      // The pixel size is what the user asked for: only the quality changes (minScale 1 forbids shrinking).
+      let lowest: ArrayBuffer | undefined; // the quality-5 encode the search already made
+      const fit = await fitToTarget(async (q) => {
+        const bytes = await encode(resized, to, q);
+        if (q === 5) lowest = bytes;
+        return bytes;
+      }, maxBytes, {
+        minScale: 1,
+        onStep: (step) => onProgress(Math.min(0.95, 0.6 + step * 0.05)),
+      });
+      if (fit) {
+        buffer = fit.bytes;
+        quality = fit.quality;
+        limit = "met";
+      } else {
+        buffer = lowest ?? (await encode(resized, to, 5));
+        quality = 5;
+        limit = "missed";
+      }
+    }
+  }
   onProgress(1);
   const result: ResizeResult = {
     buffer,
     before: { width: image.width, height: image.height },
     width: resized.width,
     height: resized.height,
+    ...(limit ? { limit } : {}),
+    ...(quality !== undefined ? { quality } : {}),
   };
   return { result, transfer: [buffer] };
 }
@@ -222,26 +263,11 @@ export interface TransformArgs {
 async function transform({ input, from, to, rotate, flipH, flipV }: TransformArgs, onProgress: (progress: number) => void) {
   const image = await decode(await input.arrayBuffer(), from);
   onProgress(0.3);
-  const turned = rotate === 90 || rotate === 270;
-  const width = turned ? image.height : image.width;
-  const height = turned ? image.width : image.height;
-  const source = await createImageBitmap(new ImageData(new Uint8ClampedArray(image.data), image.width, image.height));
-  let out: RawImage;
-  try {
-    const ctx = new OffscreenCanvas(width, height).getContext("2d");
-    if (!ctx) throw new Error("No 2D context");
-    ctx.translate(width / 2, height / 2);
-    ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
-    ctx.rotate((rotate * Math.PI) / 180);
-    ctx.drawImage(source, -image.width / 2, -image.height / 2);
-    out = ctx.getImageData(0, 0, width, height);
-  } finally {
-    source.close();
-  }
+  const out = orientImage(image, { rotate, flipH, flipV });
   onProgress(0.6);
   const buffer = await encode(out, to, KEEP_QUALITY);
   onProgress(1);
-  return { result: { buffer, width, height }, transfer: [buffer] };
+  return { result: { buffer, width: out.width, height: out.height }, transfer: [buffer] };
 }
 
 export interface RoundArgs {
@@ -322,12 +348,14 @@ export interface PreviewArgs {
   from: FormatId;
   /** Longest side of the preview, in pixels. */
   maxSide: number;
+  /** Turned and/or flipped as the final result will be (upright by default). */
+  orientation?: Orientation;
 }
 
 export interface PreviewResult {
   /** A JPEG small enough to show while editing. */
   blob: Blob;
-  /** Size of the full image, as decoded (EXIF orientation applied). */
+  /** Size of the full image, as decoded (EXIF orientation applied) and oriented. */
   width: number;
   height: number;
 }
@@ -337,11 +365,14 @@ export interface PreviewResult {
  * decoder as the final result, so coordinates match even for HEIC or TIFF,
  * which the browser cannot show in an <img>.
  */
-async function preview({ input, from, maxSide }: PreviewArgs) {
-  const image = await decode(await input.arrayBuffer(), from);
-  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
-  const size = { width: Math.max(1, Math.round(image.width * scale)), height: Math.max(1, Math.round(image.height * scale)) };
-  const small = scale < 1 ? await resizeRaw(image, size) : image;
+async function preview({ input, from, maxSide, orientation = UPRIGHT }: PreviewArgs) {
+  const decoded = await decode(await input.arrayBuffer(), from);
+  const scale = Math.min(1, maxSide / Math.max(decoded.width, decoded.height));
+  const reduced = { width: Math.max(1, Math.round(decoded.width * scale)), height: Math.max(1, Math.round(decoded.height * scale)) };
+  // Reduced first, turned after: cheaper, and the turn itself is exact.
+  const small = orientImage(scale < 1 ? await resizeRaw(decoded, reduced) : decoded, orientation);
+  const image = orientedSize(decoded, orientation);
+  const size = { width: small.width, height: small.height };
   const canvas = new OffscreenCanvas(size.width, size.height);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No 2D context");
@@ -360,12 +391,14 @@ export interface CropArgs {
   input: Blob;
   from: FormatId;
   to: FormatId;
-  /** In pixels of the decoded image. */
+  /** In pixels of the decoded image, after the orientation. */
   rect: Rect;
+  /** Turn and/or flip before cutting, as "Rotate image" does (upright by default). */
+  orientation?: Orientation;
 }
 
-async function crop({ input, from, to, rect }: CropArgs, onProgress: (progress: number) => void) {
-  const image = await decode(await input.arrayBuffer(), from);
+async function crop({ input, from, to, rect, orientation = UPRIGHT }: CropArgs, onProgress: (progress: number) => void) {
+  const image = orientImage(await decode(await input.arrayBuffer(), from), orientation);
   if (!isValidCrop(rect, image)) throw new ConversionError("invalidRequest");
   onProgress(0.4);
   // Copy the rows of the rectangle: no resampling, the pixels stay exact.

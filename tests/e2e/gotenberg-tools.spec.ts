@@ -107,6 +107,11 @@ test.describe("tool: html-to-pdf", () => {
 });
 
 test.describe("tool: pdf-to-pdfa", () => {
+  test("the picked PDF shows its first page @xb", async ({ page }) => {
+    await openWithFiles(page, "/es/pdf-a-pdfa", ["document.pdf"]);
+    await expect(page.getByAltText("Primera página de document.pdf")).toBeVisible();
+  });
+
   test("a PDF becomes a PDF/A-1b copy with the same pages", async ({ page }) => {
     test.skip(!process.env.GOTENBERG_URL, "needs Gotenberg (GOTENBERG_URL)");
     await page.route("**/api/convert/pdfa", (route) => route.continue());

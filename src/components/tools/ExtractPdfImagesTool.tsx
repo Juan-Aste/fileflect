@@ -9,6 +9,7 @@ import { extractPdfImages, toRgba, type ExtractedImage, type PdfjsImage } from "
 import { canvasToBlob, openPdf } from "@/lib/pdf/render";
 import { trackTool } from "@/lib/stats-client";
 import Checkbox from "./Checkbox";
+import PdfFilePreview from "./PdfFilePreview";
 import ToolShell from "./shell/ToolShell";
 import type { ShellOutput } from "./shell/state";
 
@@ -36,9 +37,12 @@ export default function ExtractPdfImagesTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true }}
       actionLabel={tt("action")}
       zipName="fileflect-images.zip"
+      imageGrid
+      filePreview={(file) => <PdfFilePreview file={file} name={file.name} />}
       options={
         <div className="flex flex-col gap-3">
           <Checkbox checked={skipSmall} onChange={setSkipSmall} label={t("skipSmallImages", { size: SMALL_SIDE })} />

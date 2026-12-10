@@ -14,10 +14,12 @@ interface Props {
   onReset: () => void;
   /** Extra line under the file name (e.g. size savings). */
   note?: React.ReactNode;
+  /** Shown above the file name (e.g. a thumbnail of the result). */
+  preview?: React.ReactNode;
 }
 
 /** Download card shown when a tool finishes. */
-export default function ToolResult({ blob, filename, onReset, note }: Props) {
+export default function ToolResult({ blob, filename, onReset, note, preview }: Props) {
   const t = useTranslations("ToolUi");
   const tc = useTranslations("Common");
   const locale = useLocale() as Locale;
@@ -33,6 +35,7 @@ export default function ToolResult({ blob, filename, onReset, note }: Props) {
         <p role="status" className="font-display text-xl font-bold">
           {t("result")}
         </p>
+        {preview}
         <p className="flex max-w-full items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm">
           <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
           <span className="truncate font-medium">{filename}</span>

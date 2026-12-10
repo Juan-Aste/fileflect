@@ -85,6 +85,7 @@ export default function PdfToExcelTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: false, maxFileBytes: tools["pdf-to-excel"].limits.maxFileBytes, ready: reading.status === "ready" }}
       actionLabel={tt("action")}
       zipName="fileflect-tables.zip"

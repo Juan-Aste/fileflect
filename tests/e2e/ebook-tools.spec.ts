@@ -78,6 +78,10 @@ test.describe("tool: create-epub", () => {
     await page.getByLabel("Idioma del libro").selectOption("pt");
     const out = fileOf(await runTool(page, "Crear EPUB"));
     expect(out.name).toBe("Libro de prueba.epub");
+    // What went into the book, in reading order, before the download.
+    const inside = page.getByRole("list", { name: "Dentro del archivo (2)" });
+    await expect(inside).toContainText("document.md");
+    await expect(inside).toContainText("page.html");
     // OCF: the first local header is "mimetype", stored (method 0), with the exact media type.
     expect(out.buf.readUInt32LE(0)).toBe(0x04034b50);
     expect(out.buf.readUInt16LE(8)).toBe(0);

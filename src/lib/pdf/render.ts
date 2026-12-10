@@ -81,6 +81,20 @@ export async function openPdf(file: Blob): Promise<PDFDocumentProxy> {
 }
 
 /**
+ * Whether the PDF needs an open password. pdf.js tries the empty password
+ * itself, so a file with only permissions (bank statements, forms) opens.
+ */
+export async function pdfNeedsPassword(file: Blob): Promise<boolean> {
+  try {
+    const doc = await openPdf(file);
+    await doc.loadingTask.destroy();
+    return false;
+  } catch (error) {
+    return error instanceof ConversionError && error.code === "pdfPasswordRequired";
+  }
+}
+
+/**
  * Renders a page (0-based) to a canvas. `scale` 1 = 72 DPI; the result is
  * capped at `maxSide` pixels to stay within the device's canvas limits.
  */

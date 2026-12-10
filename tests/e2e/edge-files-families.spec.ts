@@ -150,10 +150,9 @@ test.describe("size limit and protected files", () => {
     await expect(toolAlert(page)).toHaveText("server-limit-minus-1kb.md: El archivo es demasiado grande.");
   });
 
-  test("password PDF in OCR → says to remove the password first", async ({ page }) => {
+  test("password PDF in OCR → asks for the password in the tool before running (20.4d)", async ({ page }) => {
     await open(page, "/es/ocr-pdf", [edge("password-abre123.pdf")]);
-    expect((await runTool(page, "Reconocer texto")).error).toBe(
-      "Este PDF tiene contraseña de apertura. Quítala primero con «Quitar contraseña de PDF» y vuelve a intentarlo.",
-    );
+    await expect(page.getByText(/Este PDF tiene contraseña de apertura\. Escríbela/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("button", { name: "Reconocer texto", exact: true })).toBeDisabled();
   });
 });

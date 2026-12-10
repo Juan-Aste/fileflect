@@ -33,6 +33,18 @@ export async function countPdfPages(file: Blob): Promise<number> {
   return call<number>("count", bytes, { transfer: [bytes.buffer] });
 }
 
+export interface PdfFacts {
+  /** null when pdf-lib can't read the file. */
+  pages: number | null;
+  encrypted: boolean;
+}
+
+/** Page count and whether the PDF is encrypted (pdf-lib reads the structure only, without qpdf). */
+export async function inspectPdfFile(file: Blob): Promise<PdfFacts> {
+  const bytes = await bytesOf(file);
+  return call<PdfFacts>("inspect", bytes, { transfer: [bytes.buffer] });
+}
+
 export async function mergePdfFiles(files: readonly Blob[], onProgress?: (p: number) => void) {
   const buffers = await Promise.all(files.map(bytesOf));
   const result = await call<Uint8Array>("merge", buffers, {
@@ -79,14 +91,14 @@ async function toPdfImage(file: Blob, format: FormatId): Promise<PdfImage> {
 }
 
 export async function imagesToPdfFile(
-  files: readonly { file: Blob; format: FormatId }[],
+  files: readonly { file: Blob; format: FormatId; rotation?: PdfImage["rotation"] }[],
   { pageSize = "fit", margin = 0 }: { pageSize?: PageSize; margin?: number } = {},
   onProgress?: (p: number) => void,
 ) {
   const images: PdfImage[] = [];
-  for (const [i, { file, format }] of files.entries()) {
+  for (const [i, { file, format, rotation }] of files.entries()) {
     try {
-      images.push(await toPdfImage(file, format));
+      images.push({ ...(await toPdfImage(file, format)), rotation });
     } catch (error) {
       throw new InputFileError(errorCode(error), i);
     }

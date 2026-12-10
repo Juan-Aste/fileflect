@@ -1629,8 +1629,8 @@
         "q3": "会损失音质吗？",
         "a3": "选择 WAV、FLAC 或 AIFF 不会：片段以无损方式保存（16 位）。MP3、M4A 或 OGG 会按你选择的音质重新压缩；192 kbps 与原始音频几乎听不出区别。",
         "q4": "有限制吗？",
-        "a4": "一次一个文件，免费版最大 200 MB（Pro 为 500 MB），时长最长 3 小时。可读取的格式与“音频转换”相同；M4A/AAC 取决于你的浏览器是否有相应解码器。",
-        "a4NoPro": "一次一个文件，最大 200 MB，时长最长 3 小时。可读取的格式与“音频转换”相同；M4A/AAC 取决于你的浏览器是否有相应解码器。"
+        "a4": "裁剪时一次一个文件，免费版最大 200 MB（Pro 为 500 MB），时长最长 3 小时。可读取的格式与“音频转换器”相同；M4A/AAC 取决于你的浏览器是否有相应解码器。要一次转换多个文件，请使用“音频转换器”。",
+        "a4NoPro": "裁剪时一次一个文件，最大 200 MB，时长最长 3 小时。可读取的格式与“音频转换器”相同；M4A/AAC 取决于你的浏览器是否有相应解码器。要一次转换多个文件，请使用“音频转换器”。"
       }
     },
     "adjust-audio": {
@@ -1929,10 +1929,16 @@
     "allPages": "全部",
     "somePages": "部分页面",
     "brokenPdf": "无法读取此 PDF。它是否已损坏或受密码保护？",
+    "lockedPdf": "此 PDF 需要密码才能打开。在此输入密码即可直接打开：密码只在你的设备上使用，不会被保存。你也可以用“PDF 解密”移除密码。",
+    "openLocked": "打开 PDF",
+    "openingLocked": "正在打开…",
     "loadingPages": "正在生成缩略图…",
     "dragHint": "拖动缩略图调整顺序，或使用按钮。",
     "dragFilesHint": "拖动文件调整顺序，或使用按钮。",
     "firstPageOf": "{name} 的第一页",
+    "imagePreviewOf": "{name} 的预览",
+    "rotateImage": "将 {name} 旋转 90°",
+    "noPreviewOf": "{name} 无法预览",
     "splitPreview": "拆分结果预览",
     "splitPart": "PDF {n} · {count, plural, other {# 页}}",
     "splitLeftOut": "不包含的页面 · {count, plural, other {# 页}}",
@@ -1958,6 +1964,7 @@
     "levelRecommended": "推荐",
     "levelStrong": "强（文件最小）",
     "reduced": "{before} → {after}（减小 {percent}）",
+    "reducedBy": "减小 {percent}",
     "alreadyOptimized": "此 PDF 已经过优化，无法再缩小。",
     "cancel": "取消",
     "limitsMultiple": "最多 {count} 个文件，每个不超过 {size}。",
@@ -1965,7 +1972,16 @@
     "preview": "预览",
     "copy": "复制",
     "copied": "已复制",
+    "galleryMore": "显示前 {shown} 项，共 {total} 项；下载内容包含全部。",
+    "mediaOriginal": "原文件",
+    "mediaResult": "结果",
+    "mediaNoPlay": "您的浏览器无法在此播放该格式。",
     "previewTruncated": "预览只显示开头部分，下载的文件包含全部内容。",
+    "tablePreview": "前几行预览",
+    "tableEmpty": "结果中没有可显示的数据。",
+    "tableMore": "显示 {totalRows} 行中的 {rows} 行、{totalColumns} 列中的 {columns} 列；下载内容包含全部。",
+    "entriesTitle": "文件内容（{count}）",
+    "entriesMore": "显示前 {shown} 项，共 {total} 项；下载内容包含全部。",
     "errorAt": "（第 {line} 行，第 {column} 列）",
     "pickDeleteHint": "点击要删除的页面，或输入页码。",
     "pickExtractHint": "点击要提取的页面，或输入页码。",
@@ -2031,7 +2047,14 @@
     "unitSeconds": "秒",
     "unitMilliseconds": "毫秒",
     "timeZone": "时区",
-    "timeZoneHint": "用于显示本地时间以及解析没有时区的日期。"
+    "timeZoneHint": "用于显示本地时间以及解析没有时区的日期。",
+    "pair": "格式",
+    "pairFrom": "从",
+    "pairTo": "到",
+    "swap": "互换",
+    "swapPair": "互换：从 {to} 到 {from}",
+    "viaJson": "{from} → {to} 会先转为 JSON，使用相同的转换器。",
+    "convertTo": "转换为 {format}"
   },
   "Email": {
     "subject": "你的 Fileflect 登录链接",
@@ -2694,6 +2717,7 @@
     "aboutTitle": "“{tool}”的功能",
     "limitsTitle": "限制",
     "limitSingle": "每次一个文件，最大 {size}。",
+    "limitSingleTrimAudio": "裁剪时每次一个文件，最大 {size}；要一次转换多个文件，请使用“音频转换器”。",
     "limitMultiple": "每次最多 {count} 个文件，每个最大 {size}。",
     "limitPro": "Pro 版：文件最大 {size}，每批最多 {count} 个。",
     "limitProBatch": "Pro 版：每批最多 {count} 个文件。",
@@ -2951,6 +2975,12 @@
     "fitCrop": "裁掉边缘",
     "fitPad": "添加边框",
     "resizedTo": "{name}：{before} → {after} 像素",
+    "resizeMaxKb": "最大文件大小（KB，可选）",
+    "resizeMaxHint": "仅适用于 JPG、WEBP 和 AVIF：会降低画质直到文件符合限制，像素尺寸不变。留空则不限制。",
+    "resizeMaxInvalid": "请输入不小于 10 KB 的大小，或留空。",
+    "resizedMax": "{name}：{before} → {after} 像素，{size} KB",
+    "resizedMaxMissed": "{name}：{before} → {after} 像素，但即使用最低画质仍有 {size} KB（限制：{limit} KB）。请减少像素或提高限制。",
+    "resizedMaxIgnored": "{name}：{before} → {after} 像素。未应用大小限制：{format} 的画质不可调。请选择 JPG、WEBP 或 AVIF。",
     "presets": {
       "instagramSquare": "Instagram 方形",
       "instagramPortrait": "Instagram 竖版",
@@ -2983,6 +3013,10 @@
     "cropLoading": "正在准备预览…",
     "cropArea": "裁剪区域：{width} × {height} 像素，起点 ({x}, {y})",
     "cropKeyboardHint": "拖动裁剪框或其四角。键盘：方向键移动，Shift + 方向键调整大小。",
+    "cropOrientation": "旋转和翻转",
+    "cropRotateLeft": "逆时针旋转 90°",
+    "cropRotateRight": "顺时针旋转 90°",
+    "cropOrientationState": "{turn, select, none {未旋转} right {已顺时针旋转 90°} half {已旋转 180°} left {已逆时针旋转 90°} other {}}{mirrored, select, yes {，已镜像} other {}}",
     "crop": {
       "x": "X（像素）",
       "y": "Y（像素）",
@@ -3074,6 +3108,10 @@
   "SubtitleTools": {
     "paste": "或粘贴字幕内容",
     "target": "转换为",
+    "mode": "工具",
+    "output": "输出格式",
+    "sameFormat": "与原文件相同",
+    "timing": "调整时间（可选）",
     "format": {
       "srt": "SRT",
       "vtt": "WebVTT (.vtt)",
@@ -3125,6 +3163,7 @@
     "allPages": "全部",
     "somePages": "部分页面",
     "rangesSyntax": "请输入以逗号分隔的页码或范围，例如 1-3, 5。",
+    "stampPreview": "预览：{name}，第 {page} 页",
     "pageHeadings": "标出每页的开头",
     "pageHeading": "--- 第 {n} 页 ---",
     "cropMode": "裁剪方式",
@@ -3185,7 +3224,13 @@
     "positionValue": "距左边 {x}%，距顶部 {y}%",
     "size": "签名大小：宽度的 {value}%",
     "prevPage": "上一页",
-    "nextPage": "下一页"
+    "nextPage": "下一页",
+    "view": "视图",
+    "views": {
+      "sign": "放置签名",
+      "pages": "整理页面"
+    },
+    "pagesHint": "签名前可以旋转、删除或调整页面顺序。拖动缩略图或使用按钮；签名会放在页面最终的样子上。"
   },
   "FontTools": {
     "target": "转换为",
@@ -3217,7 +3262,8 @@
     "targets": {
       "xlsx": "Excel（XLSX）",
       "ods": "OpenDocument（ODS）",
-      "csv": "CSV"
+      "csv": "CSV",
+      "json": "JSON"
     },
     "delimiter": "CSV 分隔符",
     "delimiterComma": "逗号（,）和小数点",
@@ -3248,7 +3294,22 @@
     "mergedFile": "merged",
     "splitTarget": "每个工作表保存为",
     "noteSplit": "每个工作表一个文件，以其名称命名；全部打包为 ZIP。",
-    "sheetLoading": "正在读取工作表…"
+    "sheetLoading": "正在读取工作表…",
+    "mode": "要做什么",
+    "modes": {
+      "convert": "转换",
+      "merge": "合并工作表",
+      "split": "拆分工作表"
+    },
+    "froms": {
+      "any": "任意电子表格",
+      "sheets": "Excel、XLS 或 ODS",
+      "excel": "Excel（XLSX、XLS）",
+      "xls": "Excel 97（XLS）",
+      "ods": "OpenDocument（ODS）",
+      "csv": "CSV 或 TSV",
+      "json": "JSON"
+    }
   },
   "ArchiveTool": {
     "format": "格式",
@@ -3367,6 +3428,12 @@
     },
     "targetSame": "保持原格式",
     "gainApplied": "已应用增益：{gain} dB。",
+    "sections": {
+      "trim": "剪切",
+      "adjust": "声道和采样率",
+      "normalize": "标准化"
+    },
+    "trimOneFile": "剪切时列表中只能保留一个文件（移除其他文件），或关闭此部分以转换所有文件。",
     "joinNeedsTwo": "请至少选择 2 个文件；按列表顺序合并（可用箭头调整）。",
     "gap": "音轨之间的静音",
     "gaps": {
@@ -3381,6 +3448,7 @@
   },
   "VideoTool": {
     "target": "转换为",
+    "trimOneFile": "剪切时列表中只能保留一个视频（移除其他视频），或关闭此部分以处理所有视频。",
     "targets": {
       "mp4": "MP4",
       "webm": "WebM",
@@ -3395,6 +3463,7 @@
   },
   "ExtractAudioTool": {
     "original": "原始（不重新编码）",
+    "trimNote": "剪切后的音轨会重新编码，因此不会原样复制：“原始”将输出为 MP3。",
     "originalNote": "按视频中的原样复制音轨：快速且无损。在你的设备上处理。",
     "copied": "音频已直接复制，未重新编码（{codec}）。",
     "converted": "音频已转换为 {format}。"
@@ -3859,7 +3928,16 @@
     "flatten": "扁平化表单（填写的值固定在页面上，之后无法再编辑）",
     "flattenHint": "不扁平化的话，PDF 仍然是表单，可以再次填写或修改。",
     "notFlattened": "无法扁平化：以下字段包含表单字体无法绘制的字符（例如中文或表情符号）：{fields}。PDF 已保存填写的值，但未扁平化；Chrome、Firefox、Acrobat 和预览仍会正常显示。",
-    "redrawnByReader": "以下字段包含表单字体无法绘制的字符（例如中文或表情符号）：{fields}。值已保存，PDF 阅读器打开时会自动绘制（Chrome、Firefox、Acrobat 和预览都会这样做）。"
+    "redrawnByReader": "以下字段包含表单字体无法绘制的字符（例如中文或表情符号）：{fields}。值已保存，PDF 阅读器打开时会自动绘制（Chrome、Firefox、Acrobat 和预览都会这样做）。",
+    "view": "视图",
+    "views": {
+      "form": "填写字段",
+      "pages": "整理页面"
+    },
+    "pagesHint": "可以旋转、删除或调整页面顺序：你在字段中填写的内容仍留在原来的页面上。拖动缩略图或使用按钮。",
+    "deletedFields": "{count, plural, other {你删除了 # 个带字段的页面：这些字段不会保存。}}",
+    "arrangedFlatten": "页面被调整顺序、旋转或删除后，你填写的内容会写入页面，表单将无法再编辑。",
+    "arrangedUnsupported": "某些值含有无法写入页面的字符，因此无法在调整页面后保存。请回到“整理页面”并全部恢复，或修改这些值。"
   },
   "PdfPptTool": {
     "imagesNote": "每张幻灯片都是页面的图片：看起来与 PDF 相同，但文字无法编辑。",

@@ -49,6 +49,7 @@ export default function OcrPdfTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true, maxFileBytes }}
       actionLabel={tt("action")}
       zipName="fileflect-ocr.zip"

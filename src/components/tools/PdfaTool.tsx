@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import ChoiceGroup from "./ChoiceGroup";
+import PdfFilePreview from "./PdfFilePreview";
 import ToolShell from "./shell/ToolShell";
 import { runServerBatch } from "./shell/serverBatch";
 
@@ -18,10 +19,12 @@ export default function PdfaTool() {
   const [standard, setStandard] = useState<(typeof standards)[number]>("PDF/A-2b");
   return (
     <ToolShell
+      unlockPdf
       engine="server"
       input={{ kind: "files", extensions: ["pdf"], multiple: true }}
       actionLabel={tt("action")}
       zipName="fileflect-pdfa.zip"
+      filePreview={(file) => <PdfFilePreview file={file} name={file.name} />}
       options={
         <div className="flex flex-col gap-3">
           <ChoiceGroup legend={t("standard")} value={standard} onChange={setStandard} options={standards.map((s) => ({ value: s, label: s }))} />

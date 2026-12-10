@@ -56,6 +56,7 @@ export default function VideoToGifTool() {
 
   return (
     <ToolShell
+      players
       input={{ kind: "files", extensions: VIDEO_EXTENSIONS, multiple: false, maxFileBytes: tool.limits.maxFileBytes, ready }}
       actionLabel={tt("action")}
       onFilesChange={(files) => setFile(files[0] ?? null)}

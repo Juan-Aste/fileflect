@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, CheckCircle2, ChevronDown, ChevronUp, Copy, Download, FileText, RotateCcw, X, XCircle } from "lucide-react";
 import AdSlot from "@/components/ads/AdSlot";
@@ -16,10 +16,16 @@ import { saveBlob } from "@/lib/download";
 import { formatBytes } from "@/lib/format";
 import { createUrlRegistry } from "@/lib/jobs";
 import { zipBlobs } from "@/lib/zip";
+import PdfFilePreview from "../PdfFilePreview";
+import PdfUnlockForm from "../PdfUnlockForm";
+import { openLockedPdf, usePdfLocks } from "../usePdfLocks";
 import PrimaryButton from "../PrimaryButton";
 import ProgressBar from "../ProgressBar";
 import ToolAlert from "../ToolAlert";
+import MediaPlayers, { type MediaItem } from "./MediaPlayers";
 import BeforeAfter from "./BeforeAfter";
+import ResultTable, { EntryList } from "./ResultTable";
+import OutputGallery, { type GalleryItem } from "./OutputGallery";
 import {
   checkInputs,
   initialShellState,
@@ -67,8 +73,22 @@ interface Props {
   zipName?: string;
   /** Called with the picked files whenever they change (tools that edit a file before running). */
   onFilesChange?: (files: File[]) => void;
+  /** Drawn in each picked file's row instead of the file icon (e.g. a thumbnail of its first page). */
+  filePreview?: (file: File) => ReactNode;
+  /** Show the text preview of every output (named), not only when there is a single one. */
+  textPreviews?: boolean;
+  /** Image results are shown as a grid of pictures before the download (one picture per output file). */
+  imageGrid?: boolean;
+  /** PDF results get a thumbnail of their first page before the download (the first few of them). */
+  pdfPreviews?: boolean;
+  /** Audio and video results (and the original, with one file) get a player before the download. */
+  players?: boolean;
   /** Tools that upload to our server get the plan's server limits. */
   engine?: Engine;
+  /** When it changes (e.g. the user picks another pair of formats), a shown result or error goes away; the picked files stay. */
+  resultKey?: string;
+  /** PDFs with an open password ask for it under their row and are decrypted in the browser before the tool sees them. */
+  unlockPdf?: boolean;
 }
 
 interface Picked {
@@ -77,6 +97,17 @@ interface Picked {
 }
 
 let nextId = 0;
+
+const AUDIO_EXT = new Set(["mp3", "wav", "flac", "ogg", "oga", "opus", "m4a", "aac", "aiff", "aif", "weba"]);
+const VIDEO_EXT = new Set(["mp4", "m4v", "webm", "mov", "mkv", "avi", "ogv"]);
+
+/** Whether a file is audio or video, from its type or, when the browser doesn't give one, its extension. */
+function mediaKindOf(type: string, name: string): "audio" | "video" | null {
+  if (type.startsWith("audio/")) return "audio";
+  if (type.startsWith("video/")) return "video";
+  const ext = name.split(".").pop()?.toLowerCase() ?? "";
+  return AUDIO_EXT.has(ext) ? "audio" : VIDEO_EXT.has(ext) ? "video" : null;
+}
 
 function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
   const next = [...list];
@@ -89,13 +120,17 @@ function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
 const MAX_PASTE_CHARS = 5_000_000;
 /** The in-page preview of a text output stops here (the download has everything). */
 const PREVIEW_CHARS = 100_000;
+/** With several text outputs, only this many are previewed (the downloads have all). */
+const MAX_TEXT_PREVIEWS = 5;
+/** With several audio or video results, only this many get a player (the downloads have all). */
+const MAX_PLAYERS = 4;
 
 /**
  * Generic tool UI: file or text input, options, run with progress and
  * cancel, then the outputs with individual downloads or one ZIP. Limits shown
  * to the user are the ones enforced (plan limits, or the tool's own).
  */
-export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, engine = "browser" }: Props) {
+export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, textPreviews = false, imageGrid = false, players = false, pdfPreviews = false, engine = "browser", resultKey, unlockPdf = false }: Props) {
   const t = useTranslations("ToolUi");
   const tc = useTranslations("Common");
   const tconv = useTranslations("Converter");
@@ -106,6 +141,8 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
   const [files, setFiles] = useState<Picked[]>([]);
   const [rejected, setRejected] = useState<{ name: string; reason: RejectReason }[]>([]);
   const [text, setText] = useState("");
+  // The files of the last run, to offer the original next to the result in a player.
+  const [ranFiles, setRanFiles] = useState<File[]>([]);
   const controller = useRef<AbortController | null>(null);
   const [urls] = useState(() => createUrlRegistry());
 
@@ -123,7 +160,21 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
   useEffect(() => {
     filesListener.current = onFilesChange;
   });
-  useEffect(() => filesListener.current?.(files.map((f) => f.file)), [files]);
+  const locks = usePdfLocks(files, unlockPdf);
+  const blocked = files.some((f) => locks.get(f.id) !== "ok");
+  // Tools that edit the picked files (previews, readers) only see the ones they can open.
+  useEffect(() => filesListener.current?.(files.filter((f) => locks.get(f.id) === "ok").map((f) => f.file)), [files, locks]);
+
+  // Other settings than the ones the result was made with: back to the form, keeping the files.
+  const shownKey = useRef(resultKey);
+  useEffect(() => {
+    if (shownKey.current === resultKey) return;
+    shownKey.current = resultKey;
+    controller.current?.abort();
+    controller.current = null;
+    urls.revokeAll();
+    dispatch({ type: "reset" });
+  }, [resultKey, urls]);
 
   // Leaving the page stops the work and frees the result URLs.
   useEffect(() => () => {
@@ -136,11 +187,45 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
     () => (state.status === "done" ? state.outputs.map((o) => (o.kind === "file" ? urls.create(o.blob) : "")) : []),
     [state, urls],
   );
+  // Pictures of what the results contain (a deck's slides, the images found in a PDF) and how many there are in all.
+  const playerTotal = state.status === "done" ? state.outputs.filter((o) => o.kind === "file" && (o.blob.type.startsWith("audio/") || o.blob.type.startsWith("video/"))).length : 0;
+  const gallery = useMemo(() => {
+    if (state.status !== "done") return { items: [] as GalleryItem[], total: 0 };
+    const items = state.outputs.flatMap((output): GalleryItem[] =>
+            output.kind !== "file" ? [] : (output.gallery ?? (imageGrid && output.blob.type.startsWith("image/") ? [{ blob: output.blob, alt: output.name }] : [])),
+          );
+    const total = state.outputs.reduce((sum, o) => sum + (o.kind === "file" ? (o.galleryTotal ?? o.gallery?.length ?? 0) : 0), 0);
+    return { items, total: Math.max(total, items.length) };
+  }, [state, imageGrid]);
   // The "before" picture of a single image result that offers a comparison.
   const beforeLink = useMemo(() => {
     const only = state.status === "done" && state.outputs.length === 1 ? state.outputs[0]! : null;
     return only?.kind === "file" && only.compare ? urls.create(only.compare.before) : null;
   }, [state, urls]);
+
+  // Players for audio and video results (and for the original when a single file went in), created with the result.
+  const mediaItems = useMemo((): MediaItem[] => {
+    if (!players || state.status !== "done") return [];
+    const results = state.outputs.flatMap((o) => {
+      if (o.kind !== "file") return [];
+      // A result is a player only when its own type says so (a GIF or a text file is not).
+      const kind: "audio" | "video" | null = o.blob.type.startsWith("audio/") ? "audio" : o.blob.type.startsWith("video/") ? "video" : null;
+      return kind ? [{ o, kind }] : [];
+    });
+    const original = ranFiles.length === 1 ? ranFiles[0]! : null;
+    const originalKind = original ? mediaKindOf(original.type, original.name) : null;
+    // The original is shown whenever the result is a player or a GIF made from it (Video to GIF).
+    const gifFromVideo = state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.blob.type === "image/gif";
+    const items: MediaItem[] = [];
+    if (original && originalKind && (results.length > 0 || gifFromVideo) && state.outputs.length === 1) {
+      items.push({ url: urls.create(original), kind: originalKind, label: t("mediaOriginal") });
+    }
+    for (const { o, kind } of results.slice(0, MAX_PLAYERS)) {
+      if (o.kind === "file") items.push({ url: urls.create(o.blob), kind, label: state.outputs.length === 1 ? t("mediaResult") : o.name });
+    }
+    return items;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `ranFiles` only changes with a new run, which also changes `state`
+  }, [state, urls, t, players]);
 
   function pick(picked: File[]) {
     if (input.kind !== "files") return;
@@ -155,6 +240,7 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
     const abort = new AbortController();
     controller.current = abort;
     dispatch({ type: "start" });
+    setRanFiles(files.map((f) => f.file));
     try {
       const outputs = await process(
         // A picked file wins over pasted text (the paste box hides once a file is chosen).
@@ -247,7 +333,10 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
           {beforeLink && state.outputs[0]!.kind === "file" && (
             <BeforeAfter before={beforeLink} after={links[0]!} alt={state.outputs[0]!.name} pixelated={state.outputs[0]!.compare?.pixelated} />
           )}
-          {!beforeLink && state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.blob.type.startsWith("image/") && (
+          <MediaPlayers items={mediaItems} />
+          {players && playerTotal > MAX_PLAYERS && <p className="text-sm text-muted">{t("galleryMore", { shown: MAX_PLAYERS, total: playerTotal })}</p>}
+          {gallery.items.length > 0 && <OutputGallery items={gallery.items} total={gallery.total} />}
+          {!imageGrid && !beforeLink && state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.blob.type.startsWith("image/") && (
             // eslint-disable-next-line @next/next/no-img-element -- a local object URL, not an optimizable asset
             <img
               src={links[0]}
@@ -258,6 +347,31 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
           {state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.preview !== undefined && (
             <TextPreview text={state.outputs[0]!.preview} />
           )}
+          {pdfPreviews && state.outputs.some((o) => o.kind === "file" && o.blob.type === "application/pdf") && (
+            <ul className="flex flex-wrap gap-4">
+              {state.outputs
+                .flatMap((o) => (o.kind === "file" && o.blob.type === "application/pdf" ? [o] : []))
+                .slice(0, MAX_PLAYERS)
+                .map((o, i) => (
+                  <li key={`${i}-${o.name}`} className="flex min-w-0 max-w-full items-center gap-3">
+                    <PdfFilePreview file={o.blob} name={o.name} size="lg" />
+                    <span className="min-w-0 break-all text-sm text-muted">{o.name}</span>
+                  </li>
+                ))}
+            </ul>
+          )}
+          {state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.table && <ResultTable table={state.outputs[0]!.table} />}
+          {state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.entries && <EntryList entries={state.outputs[0]!.entries} />}
+          {textPreviews &&
+            state.outputs.length > 1 &&
+            state.outputs.flatMap((o) => (o.kind === "file" && o.table ? [o] : [])).slice(0, MAX_TEXT_PREVIEWS).map((o, i) => (
+              <ResultTable key={`t${i}-${o.name}`} table={o.table!} name={o.name} />
+            ))}
+          {textPreviews &&
+            state.outputs.length > 1 &&
+            state.outputs.flatMap((o) => (o.kind === "file" && o.preview !== undefined ? [o] : [])).slice(0, MAX_TEXT_PREVIEWS).map((o, i) => (
+              <TextPreview key={`${i}-${o.name}`} text={o.preview!} name={o.name} />
+            ))}
           <div className="flex flex-col gap-3 sm:flex-row">
             {downloads.length > 1 && (
               <button
@@ -284,7 +398,7 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
   const hasText = text.trim().length > 0;
   const hasInput =
     input.kind === "files"
-      ? input.ready !== false && (files.length > 0 || (!!input.paste && hasText))
+      ? input.ready !== false && !blocked && (files.length > 0 || (!!input.paste && hasText))
       : input.kind === "text" ? hasText : input.ready !== false;
 
   return (
@@ -325,9 +439,12 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
           {files.length > 0 && (
             <ul className="flex flex-col gap-2">
               {files.map((f, i) => (
-                <li key={f.id} className="flex items-center gap-2 rounded-xl border border-border p-2.5 text-sm">
+                <Fragment key={f.id}>
+                <li className="flex items-center gap-2 rounded-xl border border-border p-2.5 text-sm">
                   {reorderable ? (
                     <span className="w-5 shrink-0 text-right text-muted tabular-nums">{i + 1}</span>
+                  ) : filePreview ? (
+                    filePreview(f.file)
                   ) : (
                     <FileText aria-hidden="true" className="h-4 w-4 shrink-0 text-muted" />
                   )}
@@ -359,6 +476,18 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
                     <X aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </li>
+                {locks.get(f.id) === "locked" && (
+                  <li>
+                    <PdfUnlockForm
+                      name={files.length > 1 ? f.file.name : undefined}
+                      onUnlock={async (password) => {
+                        const opened = await openLockedPdf(f.file, password);
+                        setFiles((prev) => prev.map((p) => (p.id === f.id ? { ...p, file: opened } : p)));
+                      }}
+                    />
+                  </li>
+                )}
+                </Fragment>
               ))}
             </ul>
           )}
@@ -413,8 +542,9 @@ function TextInput({
 }
 
 /** Read-only view of a text result with a copy button. */
-function TextPreview({ text }: { text: string }) {
+function TextPreview({ text, name }: { text: string; name?: string }) {
   const t = useTranslations("ToolUi");
+  const labelId = useId();
   const [copied, setCopied] = useState(false);
   const shown = text.length > PREVIEW_CHARS ? text.slice(0, PREVIEW_CHARS) : text;
 
@@ -431,8 +561,9 @@ function TextPreview({ text }: { text: string }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span id="tool-preview" className="text-sm font-semibold">
+        <span id={labelId} className="text-sm font-semibold">
           {t("preview")}
+          {name ? ` · ${name}` : ""}
         </span>
         <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-brand hover:bg-brand-soft">
           {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}
@@ -441,7 +572,7 @@ function TextPreview({ text }: { text: string }) {
       </div>
       <textarea
         readOnly
-        aria-labelledby="tool-preview"
+        aria-labelledby={labelId}
         value={shown}
         rows={10}
         spellCheck={false}

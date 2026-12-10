@@ -20,6 +20,12 @@ export async function pageCount(bytes: Uint8Array): Promise<number> {
   return (await load(bytes)).getPageCount();
 }
 
+/** Page count and whether the file is encrypted (open password or only permissions). */
+export async function inspectPdf(bytes: Uint8Array): Promise<{ pages: number; encrypted: boolean }> {
+  const doc = await load(bytes);
+  return { pages: doc.getPageCount(), encrypted: doc.isEncrypted };
+}
+
 /** Merges documents in the given order. */
 export async function mergePdfs(files: readonly Uint8Array[], onProgress?: Progress): Promise<Uint8Array> {
   const out = await PDFDocument.create({ updateMetadata: false });
@@ -102,6 +108,8 @@ const PAGE_SIZES: Record<Exclude<PageSize, "fit">, [number, number]> = {
 export interface PdfImage {
   bytes: Uint8Array;
   type: "jpg" | "png";
+  /** Clockwise turn applied on the page (the image itself is not re-encoded). */
+  rotation?: 0 | 90 | 180 | 270;
 }
 
 /**
@@ -117,20 +125,31 @@ export async function imagesToPdf(
   const doc = await PDFDocument.create({ updateMetadata: false });
   for (const [i, image] of images.entries()) {
     const embedded = image.type === "jpg" ? await doc.embedJpg(image.bytes) : await doc.embedPng(image.bytes);
-    const { width, height } = embedded;
-    let pageW = width + margin * 2;
-    let pageH = height + margin * 2;
+    const rotation = image.rotation ?? 0;
+    const turned = rotation === 90 || rotation === 270;
+    // The size as seen on the page, after the turn.
+    const seenW = turned ? embedded.height : embedded.width;
+    const seenH = turned ? embedded.width : embedded.height;
+    let pageW = seenW + margin * 2;
+    let pageH = seenH + margin * 2;
     if (pageSize !== "fit") {
       const [short, long] = PAGE_SIZES[pageSize];
-      [pageW, pageH] = width > height ? [long, short] : [short, long];
+      [pageW, pageH] = seenW > seenH ? [long, short] : [short, long];
     }
-    const scale = Math.min(1, (pageW - margin * 2) / width, (pageH - margin * 2) / height);
+    const scale = Math.min(1, (pageW - margin * 2) / seenW, (pageH - margin * 2) / seenH);
+    const w = embedded.width * scale;
+    const h = embedded.height * scale;
+    // Where the seen box starts; drawImage rotates counter-clockwise around the image's bottom-left corner.
+    const left = (pageW - (turned ? h : w)) / 2;
+    const bottom = (pageH - (turned ? w : h)) / 2;
+    const anchor = { 0: [left, bottom], 90: [left, bottom + w], 180: [left + w, bottom + h], 270: [left + h, bottom] }[rotation];
     const page = doc.addPage([pageW, pageH]);
     page.drawImage(embedded, {
-      x: (pageW - width * scale) / 2,
-      y: (pageH - height * scale) / 2,
-      width: width * scale,
-      height: height * scale,
+      x: anchor[0]!,
+      y: anchor[1]!,
+      width: w,
+      height: h,
+      rotate: degrees((360 - rotation) % 360),
     });
     onProgress?.((i + 1) / images.length);
   }

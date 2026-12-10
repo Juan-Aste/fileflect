@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { mergePdfs } from "./ops";
+import { inspectPdf, mergePdfs } from "./ops";
 import { mentionsEncrypt, protectPdf, unlockPdf, withoutEncryption, type Qpdf, type QpdfFactory } from "./password";
 
 const fixture = (name: string) => new Uint8Array(readFileSync(join(__dirname, "../../../tests/fixtures", name)));
@@ -27,6 +27,14 @@ async function text(bytes: Uint8Array, password?: string) {
   const content = await page.getTextContent();
   return content.items.map((item) => ("str" in item ? item.str : "")).join("");
 }
+
+describe("inspectPdf", () => {
+  it("counts the pages of a locked PDF and says it is encrypted, without qpdf", async () => {
+    expect(await inspectPdf(fixture("document.pdf"))).toEqual({ pages: 3, encrypted: false });
+    const locked = await protectPdf(fixture("document.pdf"), "clave", all, load);
+    expect(await inspectPdf(locked)).toEqual({ pages: 3, encrypted: true });
+  });
+});
 
 describe("protectPdf", () => {
   it("encrypts with AES-256: pdf.js needs the password, then reads the same pages", async () => {
@@ -96,6 +104,19 @@ async function encrypted(user: string) {
   qpdf.callMain(["--encrypt", `--user-password=${user}`, "--owner-password=owner", "--bits=256", "--print=none", "--", "/in.pdf", "/out.pdf"]);
   return qpdf.FS.readFile("/out.pdf");
 }
+
+describe("unlockPdf on a file pdf-lib cannot parse (phase 20.4d)", () => {
+  it("opens an encrypted scan with its password and refuses a wrong one", async () => {
+    const qpdf = await load();
+    qpdf.FS.writeFile("/in.pdf", fixture("scan-text.pdf"));
+    expect(qpdf.callMain(["--encrypt", "--user-password=clave", "--owner-password=dueño", "--bits=256", "--", "/in.pdf", "/out.pdf"])).toBe(0);
+    const locked = qpdf.FS.readFile("/out.pdf");
+    await expect(unlockPdf(locked, "otra", load)).rejects.toMatchObject({ code: "pdfWrongPassword" });
+    const opened = await unlockPdf(locked, "clave", load);
+    expect(mentionsEncrypt(opened)).toBe(false);
+    expect((await PDFDocument.load(opened)).getPageCount()).toBe(3);
+  });
+});
 
 describe("withoutEncryption (B-18)", () => {
   it("returns an unencrypted PDF as it is, without loading qpdf", async () => {

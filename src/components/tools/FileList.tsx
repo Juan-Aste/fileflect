@@ -8,11 +8,13 @@ import {
   ChevronUp,
   FileImage,
   FileText,
+  RotateCw,
   X,
 } from "lucide-react";
 import { formats } from "@/config/formats";
 import type { Locale } from "@/i18n/routing";
 import { formatBytes } from "@/lib/format";
+import { FileThumb } from "./PdfFilePreview";
 import type { ToolFile } from "./useToolFiles";
 
 interface Props {
@@ -24,6 +26,11 @@ interface Props {
   onReorder?: (from: number, to: number) => void;
   /** A thumbnail per file id (undefined while rendering, null if none), shown instead of the icon. */
   thumbs?: Record<string, string | null | undefined>;
+  /** The thumbnails show picture files, not PDF pages. */
+  imageThumbs?: boolean;
+  /** Shows a turn-90° button per row, with the clockwise turn already applied per file id. */
+  onRotate?: (id: string) => void;
+  rotations?: Record<string, 0 | 90 | 180 | 270 | undefined>;
   rejectLabel: string;
 }
 
@@ -36,6 +43,9 @@ export default function FileList({
   onMove,
   onReorder,
   thumbs,
+  imageThumbs,
+  onRotate,
+  rotations,
   rejectLabel,
 }: Props) {
   const t = useTranslations("ToolUi");
@@ -83,19 +93,7 @@ export default function FileList({
               </span>
             )}
             {thumbs && item.format ? (
-              <span className="grid h-14 w-11 shrink-0 place-items-center overflow-hidden rounded-md bg-surface-2 text-muted">
-                {thumbs[item.id] ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- local blob URL
-                  <img
-                    src={thumbs[item.id]!}
-                    alt={t("firstPageOf", { name: item.file.name })}
-                    draggable={false}
-                    className="max-h-full max-w-full shadow"
-                  />
-                ) : (
-                  <Icon aria-hidden="true" className="h-5 w-5" />
-                )}
-              </span>
+              <FileThumb url={thumbs[item.id]} name={item.file.name} image={imageThumbs} rotation={rotations?.[item.id]} />
             ) : (
               <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted sm:grid">
                 <Icon aria-hidden="true" className="h-5 w-5" />
@@ -125,6 +123,16 @@ export default function FileList({
                 )}
               </span>
             </span>
+            {onRotate && item.format && (
+              <button
+                type="button"
+                className={iconButton}
+                onClick={() => onRotate(item.id)}
+                aria-label={t("rotateImage", { name: item.file.name })}
+              >
+                <RotateCw aria-hidden="true" className="h-4 w-4" />
+              </button>
+            )}
             {onMove && (
               <>
                 <button

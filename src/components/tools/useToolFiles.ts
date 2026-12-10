@@ -62,8 +62,13 @@ export function useToolFiles(accepted: readonly FormatId[]) {
 
   const clear = useCallback(() => setFiles([]), []);
 
+  /** Swaps a file's contents (e.g. the decrypted copy), keeping its place and detected format. */
+  const replace = useCallback((id: string, file: File) => {
+    setFiles((prev) => prev.map((p) => (p.id === id ? { ...p, id: `t${nextId++}`, file } : p)));
+  }, []);
+
   const ready = files.filter((f) => f.format);
   const detecting = files.some((f) => f.format === undefined);
 
-  return { files, ready, detecting, add, remove, move, reorder, clear };
+  return { files, ready, detecting, add, remove, move, reorder, clear, replace };
 }

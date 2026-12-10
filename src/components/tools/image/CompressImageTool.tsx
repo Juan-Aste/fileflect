@@ -22,7 +22,7 @@ import { runBatch } from "@/lib/jobs";
 import { trackTool } from "@/lib/stats-client";
 import ChoiceGroup from "../ChoiceGroup";
 import ToolShell from "../shell/ToolShell";
-import { renameExtension, type ShellOutput } from "../shell/state";
+import { isBrowserImage, renameExtension, type ShellOutput } from "../shell/state";
 
 const info = tools["compress-image"];
 const extensions = compressInputs.flatMap((f) => formats[f].extensions);
@@ -89,7 +89,13 @@ export default function CompressImageTool() {
         : out.scale < 1
           ? `${reduced} ${t("resized", { width: out.width, height: out.height })}`
           : reduced;
-      return { kind: "file", name, blob, message: { ok: true, text: `${name}: ${text}` } };
+      return {
+        kind: "file",
+        name,
+        blob,
+        message: { ok: true, text: `${name}: ${text}` },
+        ...(!out.kept && isBrowserImage(file.name) ? { compare: { before: file } } : {}),
+      };
     });
   }
 

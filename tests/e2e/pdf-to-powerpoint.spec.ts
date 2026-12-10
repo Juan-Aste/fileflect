@@ -17,8 +17,11 @@ test.describe("tool: pdf-to-powerpoint", () => {
   test("one picture slide per page, the size of the page @xb", async ({ page }) => {
     await openWithFiles(page, "/es/pdf-a-powerpoint", ["document.pdf"]);
     await expect(page.getByText("el texto no se puede editar")).toBeVisible();
+    await expect(page.getByAltText("Primera página de document.pdf")).toBeVisible();
     const out = fileOf(await runTool(page, "Convertir a PowerPoint"));
     expect(out.name).toBe("document.pptx");
+    // The slides that were generated are shown before the download.
+    for (const n of [1, 2, 3]) await expect(page.getByRole("img", { name: `Página ${n}`, exact: true })).toBeVisible();
     const files = unzipSync(new Uint8Array(out.buf));
     const slides = Object.keys(files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f));
     expect(slides).toHaveLength(3);

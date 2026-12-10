@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { strFromU8, unzipSync, zipSync } from "fflate";
 import { afterAll, describe, expect, it } from "vitest";
-import { convertSpreadsheet, listSheets, mergeSpreadsheets, splitSpreadsheet, type MergeOptions, type SheetOptions } from "./sheet";
+import { convertSpreadsheet, listSheets, mergeSpreadsheets, previewTable, splitSpreadsheet, type MergeOptions, type SheetOptions } from "./sheet";
 
 const fixture = (name: string) => new Uint8Array(readFileSync(join(__dirname, "../../../tests/fixtures", name)));
 const opts = (to: SheetOptions["to"], extra: Partial<SheetOptions> = {}): SheetOptions => ({ to, sheets: "all", delimiter: ",", bom: false, ...extra });
@@ -293,5 +293,27 @@ describe.runIf(soffice)("LibreOffice reads the outputs back", () => {
   it("CSV (Excel in Spanish) → XLSX keeps accents and decimal numbers", { timeout: 120_000 }, () => {
     const [xlsx] = convertSpreadsheet(fixture("table-excel.csv"), "table-excel.csv", opts("xlsx"));
     expect(libreOfficeCsv(xlsx!.bytes, "xlsx").trim().split("\n")).toEqual(["nombre,cantidad,precio", "Cañón,2,3.25", "Açaí,1,9.5"]);
+  });
+});
+
+describe("previewTable", () => {
+  const enc = (csv: string) => new TextEncoder().encode(csv);
+
+  it("shows the first rows and columns of a CSV, with the totals of the whole sheet", () => {
+    const header = Array.from({ length: 15 }, (_, i) => `c${i}`).join(",");
+    const rows = Array.from({ length: 30 }, (_, r) => Array.from({ length: 15 }, (_, c) => `${r}-${c}`).join(","));
+    const preview = previewTable(enc([header, ...rows].join("\n")), "big.csv");
+    expect(preview.rows).toHaveLength(20);
+    expect(preview.rows[0]).toHaveLength(12);
+    expect(preview.rows[1]![0]).toBe("0-0");
+    expect(preview.totalRows).toBe(31);
+    expect(preview.totalColumns).toBe(15);
+  });
+
+  it("reads back what a conversion wrote (XLSX), the first sheet with data", () => {
+    const [xlsx] = convertSpreadsheet(enc("name,age\nAna,31\nLuis,27\n"), "people.csv", opts("xlsx"));
+    const preview = previewTable(xlsx!.bytes, "people.xlsx");
+    expect(preview.rows).toEqual([["name", "age"], ["Ana", "31"], ["Luis", "27"]]);
+    expect(preview).toMatchObject({ totalRows: 3, totalColumns: 2 });
   });
 });

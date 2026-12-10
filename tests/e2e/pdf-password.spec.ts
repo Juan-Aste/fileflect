@@ -1,30 +1,10 @@
 // Protect and unlock PDF: the outputs are opened with pdf.js (with and without
 // the password) and pdf-lib; encrypted inputs are made here with qpdf in Node.
-import { readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
 import type { Page } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
+import { axeViolations } from "./axe";
+import { encrypted } from "./encrypted";
 import { expect, fileOf, fixturePath, inspectPdf, runTool, test, toolAlert, waitForResult } from "./support";
-
-interface Qpdf {
-  callMain(args: string[]): number;
-  FS: { writeFile(path: string, data: Uint8Array): void; readFile(path: string): Uint8Array };
-}
-const nodeRequire = createRequire(__filename);
-const qpdfJs = nodeRequire.resolve("@neslinesli93/qpdf-wasm");
-
-/** Encrypts a fixture with qpdf (AES-256) into the test's output folder. */
-async function encrypted(fixture: string, user: string, owner: string, extra: string[] = []) {
-  const create = nodeRequire(qpdfJs) as (options: object) => Promise<Qpdf>;
-  const qpdf = await create({ locateFile: () => join(dirname(qpdfJs), "qpdf.wasm"), print: () => {}, printErr: () => {} });
-  qpdf.FS.writeFile("/in.pdf", readFileSync(fixturePath(fixture)));
-  const code = qpdf.callMain(["--encrypt", `--user-password=${user}`, `--owner-password=${owner}`, "--bits=256", ...extra, "--", "/in.pdf", "/out.pdf"]);
-  expect(code).toBe(0);
-  const path = test.info().outputPath(`locked-${fixture}`);
-  writeFileSync(path, qpdf.FS.readFile("/out.pdf"));
-  return path;
-}
 
 async function pick(page: Page, path: string, files: string[]) {
   await page.goto(path, { waitUntil: "networkidle" });
@@ -79,6 +59,29 @@ test.describe("tool: protect-pdf", () => {
     await expect(page.getByText(/already protected or restricted/)).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/damaged/i).first()).toBeVisible();
     await expect(page.locator("main a[download]")).toHaveCount(0);
+  });
+});
+
+test.describe("first-page thumbnails", () => {
+  test("protect: a thumbnail for a plain PDF, a placeholder without error for an encrypted one", { tag: "@xb" }, async ({ page }) => {
+    const locked = await encrypted("document-1page.pdf", "x", "y");
+    await pick(page, "/es/proteger-pdf", [fixturePath("document.pdf"), locked]);
+    await expect(page.getByRole("img", { name: "Primera página de document.pdf" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("img", { name: "Sin vista previa de locked-document-1page.pdf" })).toBeVisible({ timeout: 20_000 });
+    await expect(toolAlert(page)).toHaveCount(0);
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+  });
+
+  test("unlock: the locked PDF shows a placeholder and still unlocks", async ({ page }) => {
+    const locked = await encrypted("document-1page.pdf", "abc", "owner");
+    await pick(page, "/en/unlock-pdf", [locked]);
+    await expect(page.getByRole("img", { name: "No preview of locked-document-1page.pdf" })).toBeVisible({ timeout: 20_000 });
+    await expect(toolAlert(page)).toHaveCount(0);
+    await page.getByRole("textbox", { name: "PDF password" }).fill("abc");
+    const out = fileOf(await runTool(page, "Remove password"));
+    expect((await PDFDocument.load(out.buf)).isEncrypted).toBe(false);
   });
 });
 

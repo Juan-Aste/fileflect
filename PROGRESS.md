@@ -4285,3 +4285,192 @@ FASE 19 TERMINADA (es la «FASE 17» de la tarea programada: calidad para Google
 - Opciones de Editar PDF y de Páginas PDF: todas conservadas (lista previa arriba). Textos nuevos en 5 idiomas.
 - Tests: `page-layout.test.ts` (incluye recorrido con pdf-lib), e2e nuevo en `edit-pdf.spec.ts` (axe claro/oscuro, `@xb`, salida: 2 páginas, rotaciones, textos en su página); `pdf-tools`, `families`, `clickable`, `layout-shift`, `a11y` en Chromium pasan (salvo el login por email del entorno). Capturas 1280×900 y Pixel 7 revisadas. CI verde sobre e6cf538.
 - Revisión: como lo escribió Opus, la revisé yo (diff sin problemas; `-w` muestra 116 líneas reales en `EditPdfTool`). Siguiente: 20.2c2 (Sonnet, repite el patrón en Firmar PDF y Rellenar formulario).
+
+## 2026-12-09 — Fase 20, tarea 20.2c2 (Organizar páginas en Firmar PDF y Rellenar formulario), hecha por Sonnet
+- **Firmar PDF**: vista «Organizar páginas» (girar, eliminar, reordenar) una vez creada la firma. Se organiza primero y se firma la página resultante; la vista previa gira el canvas para mostrarla como quedará. **Rellenar formulario**: misma vista; se rellena sobre el original y después `organizePdf`. Como `copyPages` pierde el AcroForm, al reorganizar el resultado sale aplanado (casilla «Aplanar» marcada y deshabilitada, con aviso); los campos de páginas eliminadas se descartan con aviso y «Restaurar todas».
+- Opciones conservadas: todas las de ambas herramientas (firma dibujada/foto, tinta, tamaño, posición con teclado; todos los tipos de campo, aplanar, vista previa por campo). Miniaturas solo al abrir la vista de páginas.
+- Tests: e2e nuevos (Firmar: girar+eliminar y firmar donde se ve; Rellenar: reordenar+girar, eliminar página, valor no dibujable bloquea); `@xb` en Android pasan; `families`, `layout-shift`, `a11y` en Chromium (salvo login por email del entorno). `clickable` no se corrió completo (muy largo); lo cubre el CI. CI verde sobre 5367799.
+- Revisión de Opus: marcó (1) valores no dibujables + reorganizar → ahora se bloquea con aviso, (2) `Checkbox` sin `disabled` → agregado, (3) aviso de páginas eliminadas demasiado afirmativo → texto neutro. Corregidos.
+- Siguiente: 20.2d (Opus).
+
+## 2026-12-09 — Fase 20, tarea 20.2d (revisión de combinaciones), hecha por Opus
+Sin cambios de código: solo PLAN.md y esta nota. Acciones de una hermana que hoy obligan a cambiar de página (comprobado en el código):
+- **PDF (todas las familias)**: un PDF con contraseña de apertura corta con `pdfPasswordRequired` («quítala primero con Quitar contraseña»), aunque el worker ya tiene `unlock` (qpdf). → 20.4c [opus] (herramientas con `useSinglePdf`) y 20.4d [sonnet] (el resto).
+- **image-edit**: `CropImageTool` no tiene girar ni voltear (solo proporción, recuadro y formato); el worker `crop` no acepta rotación. → 20.4e [opus].
+- **image-edit / image-optimize**: `ResizeImageTool` no tiene calidad ni peso máximo; cumplir «600 px y < 200 KB» exige pasar por Comprimir imagen (que tiene peso objetivo en `compress.ts` pero no tamaño en px). → 20.4f [sonnet] (más girar de 20.4e).
+- **audio-edit**: Convertir, Recortar, Ajustar y Normalizar son pantallas separadas, pero `convertAudio` ya acepta `trim`, fundidos, canales, frecuencia y `normalize` juntos. → 20.4g [opus].
+- **video**: Comprimir, Convertir y Velocidad no recortan, aunque `VideoEdit` admite `trim` con `quality`/`maxShortSide`/`speed`; `VideoRangePicker` solo lo usan Recortar y Video → GIF. Extraer audio tampoco recorta. → 20.4h [sonnet].
+- **pdf-create**: Imágenes → PDF no muestra miniaturas (no pasa `thumbs` a `FileList`) ni deja girar cada imagen. → 20.4i [sonnet].
+- **subtitle**: Convertir no tiene desfase ni fps; Sincronizar no deja elegir el formato de salida. → 20.4j [sonnet].
+Descartadas:
+- Quitar fondo + recortar: `BgEditor` ya es complejo y el resultado se recorta bien después; poca evidencia de demanda.
+- Mejorar foto, Foto carnet, Redondear, Marca de agua/texto en imagen + redimensionar: Mejorar ya escala, Foto carnet ya recorta; el resto es raro de necesitar junto.
+- Comprimir + proteger PDF, PDF/A + comprimir: poco frecuente; se resuelve con 20.4c/d para entradas cifradas.
+- pdf-convert, document-markup, data-convert, developer, utility, ebook, archive, font, 3d, cad: sus salidas son otro tipo de archivo o ya las cubren 20.3d/20.4a/20.4b; no hay acción hermana que se use en medio.
+- OCR de imagen + girar: no comprobé que Tesseract falle con fotos de costado; queda para revisar con datos.
+- Unir audio/videos con recorte por archivo: demasiado grande para una ejecución y de poca demanda.
+- CI: sin código, no aplica build ni e2e. Revisión: la hizo el diff de Sonnet (solo docs; sin cambios en src/). Para el dueño: revisar el orden de 20.4c–20.4j; siguiente: 20.3a (Opus).
+
+## 2026-12-09 — Fase 20, tarea 20.3a1: opciones de las herramientas tocadas (lista previa)
+- **Comprimir PDF** (`CompressPdfTool`): un PDF por vez (una nueva elección lo reemplaza; quitar archivo); recuento de páginas y aviso de PDF dañado al cargar; nivel de compresión Baja / Recomendada (por defecto) / Fuerte; progreso; error con código; resultado con descarga `<nombre>-compressed.pdf`, nota «antes → después (x % menos)» o «ya está optimizado», y «Empezar de nuevo».
+- **Proteger PDF** (`ProtectPdfTool`): varios PDF por lote (límite de peso de la herramienta); contraseña y repetir contraseña (aviso si no coinciden, botón deshabilitado hasta que coincidan); mostrar/ocultar contraseña; permisos imprimir, copiar y modificar (marcados por defecto); nota sobre la protección; salida `<nombre>-protected.pdf` o ZIP `fileflect-protected.zip`; error por archivo (ya cifrado, dañado); cancelar.
+- **Quitar contraseña** (`UnlockPdfTool`): varios PDF por lote; contraseña actual (sirve la de apertura o la de propietario para quitar restricciones); mostrar/ocultar; nota; salida `<nombre>-unlocked.pdf` o ZIP `fileflect-unlocked.zip`; error por archivo (contraseña incorrecta, sin contraseña, dañado); cancelar.
+
+## 2026-12-10 — Fase 20, tarea 20.3a1 (vista previa PDF: Comprimir y Proteger/Quitar contraseña), hecha por Opus; cierre por Sonnet
+- Código en 87248c0 y 55ba256: componente compartido `PdfFilePreview` (pdf.js solo tras elegir el archivo), aplicado en Comprimir PDF (miniatura + peso antes/después) y en Proteger/Quitar contraseña (marcador si el PDF pide contraseña de apertura, sin error).
+- Opciones conservadas: las listadas arriba (niveles, lotes, permisos, ZIP, errores por archivo); sin cambios de salida.
+- CI de 55ba256: verde (el run duplicado quedó cancelado). Un run previo de 87248c0 falló por una clave i18n (`ToolUi.reduced`) y se corrigió en 55ba256.
+- Para el dueño: nada pendiente. Siguiente: 20.3a2 (Opus).
+
+## 2026-12-10 — Fase 20, tarea 20.3a2: opciones de las herramientas tocadas (lista previa)
+- Numerar páginas (`PdfPageNumbersTool`): posición (abajo centro/derecha/izquierda, arriba centro/derecha/izquierda), formato (`1, 2, 3` / `1 / 10` / «Página 1 de 10» localizado), tamaño (pequeño/mediano/grande), empezar a contar desde (número, validado 1-5 dígitos), sin número en la portada, lote de varios PDF con ZIP `fileflect-numbered.zip`, sufijo `-numbered.pdf`, error por archivo, texto no codificable en Helvetica (chino) dibujado como imagen.
+- Marca de agua (`PdfWatermarkTool`): texto (máx. 200, por defecto localizado), disposición (diagonal/horizontal/mosaico), tamaño (pequeño/mediano/grande), color, opacidad (10-100 % de a 5), páginas (todas / solo algunas con rangos, validación de sintaxis y error «páginas no existen»), lote con ZIP `fileflect-watermarked.zip`, sufijo `-watermark.pdf`, texto no codificable como imagen.
+- Comprobado al final: todas siguen; la salida de los PDF es idéntica byte a byte a la anterior (comparada con el `stamp.ts` previo en ambos fixtures, varias opciones).
+
+## 2026-12-10 — Fase 20, tarea 20.3a2 (vista previa en vivo de Marca de agua y Numerar páginas), hecha por Opus; cierre por Sonnet
+- Geometría pura compartida en `src/lib/pdf/stamp-geometry.ts` (la usan `stamp.ts` y la vista previa); `PdfStampPreview.tsx` dibuja la marca/número en SVG sobre la miniatura (pdf.js solo tras elegir archivo; hook `usePdfPage`). Salida de los PDF idéntica byte a byte a la anterior.
+- Opciones conservadas: todas las de ambas herramientas (lista previa arriba). Texto nuevo: `PdfTools.stampPreview` en 5 idiomas. «Imagen» y «ángulo» de la tarea no aplican: la herramienta solo tiene marca de texto y el ángulo lo da la disposición.
+- Tests: `stamp-geometry.test.ts` (14), e2e nuevos `@xb` (Chromium y Pixel 7 pasan; Firefox/WebKit los cubre el CI completo), `families`, `clickable`, `layout-shift`, `a11y` (salvo login por email del entorno). `tables.test.ts` falla localmente por el entorno (xlsx), no relacionado. CI verde sobre c51c3c8.
+- Revisión: lo escribió Opus; revisé yo el diff de `stamp.ts`/worker (sin problemas). Duración ~45 min. Para el dueño: nada. Siguiente: 20.3a3 (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.3a3 (vista previa: PDF/A, PDF → PowerPoint, Extraer imágenes), hecha por Sonnet
+- Opciones conservadas (comprobadas en el código, sin tocar su lógica): PDF/A: PDF/A-1b/2b/3b con sus notas, lote con ZIP, sufijo `-pdfa.pdf`; PDF → PowerPoint: calidad 150/220 DPI, enlace a Word, lote, un PPTX por PDF; Extraer imágenes: «ignorar pequeñas», JPEG original, PNG con transparencia, ZIP.
+- Nuevo: miniatura de la primera página al elegir el PDF (`filePreview`) en las tres; `OutputGallery` (grilla, máx. 48, con aviso «primeras N de M» y carga diferida) para las diapositivas generadas (miniaturas chicas, hasta 48 por PDF) y las imágenes extraídas (`imageGrid`). Texto nuevo `ToolUi.galleryMore` en 5 idiomas.
+- Tests: e2e ajustados (miniatura, diapositivas, imágenes), 22 e2e Chromium + CLS/families/clickable/a11y (salvo login por email del entorno). Revisión Opus: 5 puntos (aviso que no salía con >48, alt con nombre en varios PDF, carga diferida, aria-label, comentario) corregidos. CI verde sobre fde10f3. Duración ~1 h 10 min.
+- Para el dueño: nada. Siguiente: 20.3a4 (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.3a4 (PDF → texto: vista previa), hecha por Sonnet
+- Opciones conservadas: varios PDF por lote, «Marcar el comienzo de cada página», salida `<nombre>.txt` o ZIP `fileflect-text.zip`, error por archivo (escaneo/dañado); sin cambios de salida.
+- Nuevo: miniatura de la primera página al elegir el PDF; el texto ya se veía y copiaba con un solo PDF (límite 100.000 caracteres con aviso); ahora con varios PDF cada uno tiene su vista previa (máx. 5, `textPreviews` en `ToolShell`); `useId` en lugar del id fijo `tool-preview`.
+- Tests: e2e nuevo (2 PDF) + pdf-to-text y crop-pdf en Chromium, layout-shift/a11y de unir y firmar, `src/config`. Revisión Opus: key duplicada (corregida) y aviso de más de 5 (anotado, sin texto nuevo). CI verde sobre 3ada607. Duración ~40 min.
+- Para el dueño: nada. Siguiente: 20.3b (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.3b (antes/después en imagen), hecha por Sonnet
+- Antes/después (`BeforeAfter`) en Comprimir (con el peso antes → después que ya mostraba), Redimensionar y Girar imagen. Solo con un archivo, entrada que el navegador dibuja (JPG/PNG/WEBP/GIF/AVIF/BMP; HEIC y TIFF sin comparación) y, por la revisión de Opus, solo si las proporciones no cambian (Redimensionar con otra proporción y giros de 90°/270° no la ofrecen, porque se superponen). Comprimir no la ofrece si el archivo vuelve igual.
+- Quitar EXIF: ya listaba lo encontrado y quitado (GPS, cámara, fecha, programa, autor) antes de descargar; sin cambios. Opciones de todas las herramientas conservadas, salida idéntica.
+- Tests: e2e nuevos/ajustados en `image-tools.spec.ts` (slider, sin slider en HEIC y en giro de 90°); families, clickable, a11y en Chromium (salvo login por email del entorno). CI verde sobre f4a9e4d. Duración ~1 h 15 min.
+- Para el dueño: nada. Siguiente: 20.3c (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.3c (reproductores de audio y video), hecha por Sonnet
+- Nuevo `MediaPlayers` y prop `players` en `ToolShell`: el resultado (audio/video) tiene su reproductor y, con un solo archivo, también el original; con varios resultados, un reproductor por archivo (máx. 4, con aviso). Video → GIF muestra el video original junto al GIF. Si el navegador no puede reproducir el formato (MKV, AIFF...), un aviso neutro; la descarga no cambia. Solo se crean tras el resultado: nada carga antes de elegir archivo.
+- Activado en Convertir/Recortar/Ajustar/Normalizar/Unir audio y Convertir/Comprimir/Recortar/Velocidad/Unir video, Extraer audio y Video → GIF. Opciones y salidas sin cambios. Extraer archivo no lo recibe (lo pidió la revisión).
+- Tests: e2e nuevos (`@xb` en audio y GIF), Comprimir video; selectores viejos de Unir audio/video arreglados (la lista de familias va antes que la de archivos). Chromium: audio, video, CLS, families, clickable, a11y (salvo login por email del entorno). Revisión Opus: 4 puntos (alcance, aviso de más de 4, texto del aviso, condición) corregidos. CI verde sobre 064aa7a, 1 corrida. Duración ~35 min.
+- Para el dueño: nada. Siguiente: 20.3d (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.3d (vista previa del resultado: datos, hojas, texto, ZIP, EPUB), hecha por Sonnet
+- Ya tenían vista previa de texto (sin cambios): conversores de datos, formateadores, Markdown/HTML, subtítulos, codificación. Nuevo: con varios archivos cada resultado tiene su vista previa (`textPreviews`); hojas de cálculo: tabla de las primeras 20 filas × 12 columnas del resultado (XLSX/ODS releídos en el worker, tras convertir) y texto crudo para CSV/JSON (Convertir, Unir y Separar hojas); Crear ZIP/TAR y Crear EPUB: lista de lo que entra (nombres como quedan en el archivo); EPUB → texto/HTML con texto; Markdown/HTML → PDF y EPUB → PDF con miniatura de la primera página (`pdfPreviews`). Extraer archivo ya listaba sus archivos. Textos `ToolUi.table*`, `entries*` en 5 idiomas.
+- Opciones y salidas sin cambios (solo se agregan vistas previas).
+- Tests: `previewTable` (sheet.test.ts); e2e nuevos en sheet/archive/ebook/data-tools; families, clickable, layout-shift, a11y en Chromium (salvo login por email del entorno). Las hojas de cálculo no funcionan en este entorno (xlsx 0.18.5 sin `dense`): validé con un parche temporal de `rowsOf` (revertido) y 67 e2e pasan salvo Separar hojas (escritura xlsx del entorno). Sin e2e para `pdfPreviews` (necesita Gotenberg).
+- Revisión Opus: 8 puntos (lista de ZIP con nombres reales, copiar texto cortado, corte UTF-8, CSV mostrado crudo, cancelación, concordancia, truncado de celdas, lista vacía) corregidos. CI verde sobre a820b7e, 1 corrida. Duración ~40 min.
+- Para el dueño: al marcar el PR listo, mirar en el CI completo los e2e de hojas (nuevos). Siguiente: 20.4a (Opus).
+
+## 2026-12-10 — Fase 20, tarea 20.4a: opciones de las herramientas tocadas (lista previa)
+Leídas del código antes de tocar nada (`JsonToCsvTool.tsx`, `CsvToJsonTool.tsx`, `data/TextConvertTools.tsx`, `data/textTool.ts`, `src/lib/data/*`). Todas: varios archivos por lote (un resultado por archivo, error por archivo con línea/columna si el motor la da), pegar texto en lugar de archivo, vista previa del texto de cada resultado (`textPreviews`, máx. 5), ZIP con varios resultados, todo en el worker de datos, sin servidor.
+- JSON → CSV (`/json-a-csv`): entrada `.json` (sin `.txt`); pegar «O pega tu JSON» (placeholder de lista de registros); separador coma / punto y coma / tabulación (tabulación → archivo `.tsv`); «Convertir objetos anidados en columnas» (activado); «Compatible con Excel (BOM)» (activado); acepta lista de registros, un objeto, `{"items": [...]}` o lista de listas; salida `<nombre>.csv`/`.tsv`, pegado → `data.csv`; ZIP `fileflect-csv.zip`.
+- CSV → JSON (`/csv-a-json`): entrada `.csv`, `.tsv`, `.tab`, `.txt`; pegar «O pega tu CSV»; separador Detectar (por defecto) / coma / punto y coma / tabulación (un `.tsv`/`.tab` con «Detectar» se lee con tabulación); codificación detectada (UTF-8 o Windows-1252) en el motor; «Convertir números, true/false y celdas vacías» (activado); «Reconstruir objetos desde columnas con punto» (activado); salida `<nombre>.json`, pegado → `data.json` (estadística con origen `tsv` si el archivo es `.tsv`/`.tab`); ZIP `fileflect-json.zip`.
+- JSON → YAML, YAML → JSON, JSON → TOML, TOML → JSON, JSON → XML, XML → JSON: sin opciones; entrada: extensiones del formato de origen + `.txt` (YAML: `.yaml`, `.yml`); pegar «O pega tu {formato}» con un ejemplo propio de cada par; salida `<nombre>.<ext>` (YAML `.yaml`), pegado → `data.<ext>`; ZIP `fileflect-<ext>.zip`. Los mensajes de error del motor (TOML no puede representar una lista, XML con entidades declaradas, bomba de alias YAML) se muestran tal cual.
+- Comprobación final (Opus, 2026-12-10): un solo `DataConvertTool` (`src/components/tools/data/DataConvertTool.tsx`) con selectores «De»/«A» (select nativo con `<label>`) y botón «Invertir»; lógica de pares en `src/lib/data/convert-pair.ts` (los 8 pares con página llaman a su mismo motor; el resto pasa por JSON con los mismos motores). Conservado todo lo de la lista previa: separador coma/punto y coma/tab (tab → `.tsv`), aplanar y BOM cuando CSV es destino; Detectar/coma/punto y coma/tab (`.tsv`/`.tab` con Detectar → tab), tipos y reconstruir objetos cuando CSV es origen; varios archivos, pegar con la misma etiqueta y ejemplo de cada página, vista previa, nombres de salida y ZIP iguales, errores del motor tal cual (TOML con listas, XXE, bomba de alias). Cambios: el selector de archivos acepta los 5 formatos (+ `.tsv`, `.tab`, `.yml`, `.txt`) y el primer archivo elegido fija el formato «De» por su extensión; cambiar de par vuelve al formulario sin perder el archivo (prop `resultKey` de `ToolShell`). Borrados `JsonToCsvTool`, `CsvToJsonTool`, `TextConvertTools` y las funciones de `client.ts` que solo usaban ellos.
+
+## 2026-12-10 — Fase 20, tarea 20.4a (conversor de datos con «De» y «A»), hecha por Opus; cierre por Sonnet
+- Un solo componente (`DataConvertTool`) con selectores De/A para JSON, CSV, YAML, TOML y XML, botón invertir; las 8 URLs abren su par. Los 8 pares actuales usan el mismo método del worker: salida idéntica. Pares nuevos (YAML → CSV, CSV → XML…) pasan por JSON, con aviso. Cambiar de par conserva el archivo (`resultKey` en `ToolShell`). Opciones conservadas: comprobadas en la entrada previa de arriba.
+- Tests: `convert-pair.test.ts`, `tool-modes.test.ts`, e2e nuevos (5 idiomas, invertir con teclado, pares nuevos, `@xb`) + los viejos intactos; lint, typecheck, build. Chromium local: pasan salvo axe de login (entorno). CI verde sobre ed3c33d, 1 corrida.
+- Revisión: la hizo el diff de Opus (autor) y lo repasé yo; sin cambios. Duración ~40 min. Para el dueño: Firefox/WebKit/Pixel de los `@xb` nuevos los cubre el CI completo. Siguiente: 20.4b (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4b (hojas de cálculo: modos y «De/A»), hecha por Sonnet
+- Opciones previas (leídas del código): convertir (hoja por nombre o todas —todas por defecto solo en el convertidor general—, separador coma/;/tab, BOM, forma JSON objetos/listas, varios archivos, vista previa, ZIP), unir (hojas o apilar, saltar encabezado repetido, columna de origen, xlsx/ods, reordenar, listo con 2 archivos o 1 al apilar), separar (xlsx/ods/csv, separador, BOM, ZIP). Todas conservadas en `SheetsTool`; cada URL abre su modo/par y acepta las mismas extensiones que antes.
+- Un solo componente con modos (un solo `ToolShell`, el archivo se conserva al cambiar). Novedad: JSON como destino desde cualquier formato; «De» es un grupo de formatos para respetar las extensiones de cada página.
+- Tests: `tool-modes.test.ts`, e2e nuevos (pares en 5 idiomas, cambio de modo con el mismo archivo, invertir) + los viejos con selectores ajustados (el destino ahora es un desplegable). Local: lint, typecheck, build; los e2e que leen XLSX/ODS fallan en este entorno (SheetJS local 0.18.5; `sheet.test.ts` también, 20 fallos previos al cambio) y el CI los cubre: verde sobre 96be9ad, 1 corrida.
+- Revisión (Opus): arreglé el `aria-label` de invertir y el listado de hojas fuera de modo convertir a JSON/CSV. Queda anotado: al cambiar de modo, los archivos ya cargados no se filtran por las extensiones del modo nuevo (el motor lee por contenido).
+- Duración ~35 min. Para el dueño: Firefox/WebKit de los `@xb` nuevos los cubre el CI completo. Siguiente: 20.4c (Opus).
+
+## 2026-12-10 — Fase 20, tarea 20.4c: opciones de las herramientas tocadas (lista previa)
+Leídas del código antes de tocar nada (las 6 usan `useSinglePdf` + `SinglePdfInput`: un PDF, uno nuevo reemplaza al anterior, quitar, conteo de páginas, aviso `brokenPdf`).
+- Editar PDF: vistas «Editar»/«Páginas» (ordenar, girar, borrar páginas, restaurar); herramientas seleccionar, texto, resaltar, dibujo, rectángulo, línea, flecha, tapar (blanco/tachado `redact`), imagen; color (y otro color), grosor, fuente (Helvetica, Helvetica negrita, Times, Courier), tamaño; deshacer/rehacer, zoom ±, borrar elemento; guardar → `-edited.pdf`.
+- Firmar PDF: origen dibujar/subir imagen (quitar fondo blanco), tinta azul/negra, usar firma, cambiar firma, página anterior/siguiente, posición (arrastrar/teclado) y tamaño, vistas «Firmar»/«Páginas», aviso «no certificada»; salida `-signed.pdf`.
+- Rellenar formulario: lectura de campos (texto, casillas, opciones, radio; solo lectura, largo máximo, limpiar elección), vista previa de página, vistas «Formulario»/«Páginas», aplanar (con aviso al reordenar), avisos XFA/híbrido/sin campos/campo de firma (enlace a Firmar) y enlace a Editar; salida `-filled.pdf`/`-flattened.pdf`.
+- Páginas PDF (`PdfPagesTool`): modos organizar (arrastrar), girar (90/−90, todas o algunas), borrar (no todas), extraer (un PDF o uno por página); seleccionar todo/nada, restaurar.
+- Dividir PDF: cada página / por rangos / extraer páginas, vista previa de partes y páginas que quedan fuera, ZIP o PDF.
+- Comprimir PDF: nivel baja/recomendada/fuerte, miniatura de la primera página, antes → después y «ya optimizado».
+- Comprobación final (Opus, 2026-12-10): las 6 herramientas no cambiaron su código; solo `useSinglePdf`/`SinglePdfInput` (compartidos). Todas las opciones de arriba siguen; con un PDF sin contraseña todo funciona igual (e2e de Editar, Firmar, Rellenar, Páginas, Dividir, Comprimir en verde). Con contraseña de apertura, la herramienta no muestra nada hasta abrirlo y después trabaja con la copia descifrada (mismo nombre de archivo).
+
+## 2026-12-10 — Fase 20, tarea 20.4c (contraseña de apertura dentro de la herramienta), hecha por Opus; cierre por Sonnet
+- `useSinglePdf` detecta el PDF bloqueado (`locked`, `unlock(password)`; operación `inspect` del worker + pdf.js solo si está cifrado); `PdfUnlockForm` en `SinglePdfInput` (mostrar/ocultar, `pdfWrongPassword`). Reemplaza el archivo por la copia descifrada, en memoria; qpdf solo se carga al confirmar. Lo reciben Editar, Firmar, Rellenar, Páginas PDF, Dividir y Comprimir sin tocar su código. Opciones conservadas (lista previa arriba).
+- Decisión: `ApiErrors.pdfPasswordRequired` no cambió (lo ven aún las herramientas sin campo); el texto nuevo es `ToolUi.lockedPdf`. Cambiarlo en 20.4d.
+- Tests: `useSinglePdf.test.ts`, e2e `pdf-locked.spec.ts` (Editar y Dividir `@xb`, 5 idiomas, axe claro/oscuro); lint, typecheck, build. CI verde sobre 34aac8c, 1 corrida. Revisé el diff (sin problemas). Duración ~1 h 5 min. Para el dueño: Firefox/WebKit de los `@xb` los cubre el CI completo. Siguiente: 20.4d (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4d (contraseña de apertura en el resto de las herramientas PDF), hecha por Sonnet
+- `ToolShell` con `unlockPdf` (hook `usePdfLocks`: inspecciona cada PDF una vez, qpdf solo al confirmar la contraseña): formulario por archivo bajo su fila, acción desactivada mientras haya uno bloqueado, y `onFilesChange` solo recibe los abiertos. Lo usan Marca de agua, Numerar, PDF → texto, Recortar, PDF → Excel/PowerPoint, Extraer imágenes, PDF/A y OCR; Unir (`MergePdfTool`) muestra un formulario por archivo bajo la lista (no dentro de la fila). Proteger/Quitar contraseña sin cambios. Opciones: no se tocó ninguna.
+- Bug de 20.4c corregido: `unlockPdf` daba «archivo dañado» en PDF cifrados que pdf-lib no puede leer (p. ej. un escaneo); ahora decide `/Encrypt` y qpdf dice si es la contraseña.
+- Tests: `password.test.ts`, e2e nuevos (Unir `@xb` y Marca de agua `@xb`, OCR, otras 7 herramientas) y 3 bordes ajustados (antes esperaban el aviso «quítala primero»). Local: lint, typecheck, build; fallan solo por entorno el axe de login y el «each page opens its mode in every language» (timeout de 3 min por lentitud, no toca código cambiado). CI verde sobre c1ee8e8, 1 corrida.
+- Revisión (Opus): sin problemas bloqueantes. Pendiente menor: el foco no se mueve al cerrar el formulario; `ApiErrors.pdfPasswordRequired` («Quítala primero…») se mantiene porque aún lo ven Proteger y el respaldo de `withoutEncryption`. Duración ~1 h 5 min. Siguiente: 20.4e (Opus).
+
+## 2026-12-10 — Fase 20, tarea 20.4e: opciones de las herramientas tocadas (lista previa)
+Leídas del código antes de tocar nada.
+- Recortar imagen (`CropImageTool` + `CropEditor`): una imagen (JPG, PNG, WEBP, AVIF, GIF, BMP, TIFF, HEIC); vista previa decodificada en el worker (orientación EXIF aplicada, sirve para HEIC/TIFF); proporción libre, «original», 1:1, 4:3, 3:4, 16:9, 9:16, 3:2, 4:5 (al elegir, recuadro centrado más grande); recuadro arrastrable con esquinas, teclado (flechas mueven, Mayús + flechas cambian el tamaño) y campos X, Y, ancho y alto en px; texto «Recorte de … (la imagen mide …)»; formato «igual» (HEIC → JPG) o JPG/PNG/WEBP/AVIF; recorte exacto sin remuestrear sobre la imagen completa; mensaje «recortada a W × H px» y mismo nombre con la extensión de salida; archivo dañado → error.
+- Girar imagen (`RotateImageTool`): varias imágenes (ZIP `fileflect-rotated.zip`); rotación 90° derecha (por defecto), 180°, 90° izquierda, «Solo enderezar» (0°); voltear horizontal (espejo) y vertical (casillas); primero gira y después voltea; orientación EXIF aplicada antes; formato se conserva (HEIC → JPG); comparación antes/después si es imagen del navegador y el giro es 0° o 180°.
+- Comprobación final (Opus, 2026-12-10): Recortar conserva todas las opciones de arriba (proporciones, «original», libre, recuadro con teclado y campos, formato «igual»/JPG/PNG/WEBP/AVIF, HEIC → JPG, mismo mensaje y nombre) y suma girar 90° izquierda/derecha y voltear horizontal/vertical. Girar imagen no cambió su componente: el worker usa ahora la misma rotación exacta (`orientImage`, sin lienzo) que el recorte; sus e2e siguen en verde con las mismas salidas.
+
+## 2026-12-10 — Fase 20, tarea 20.4e hecha (Opus; la preparó y cerró Sonnet)
+- Recortar imagen suma girar 90° izquierda/derecha y voltear H/V; `orient.ts` es la única implementación y también la usa Girar imagen (`transform`). Vista previa y recorte se calculan sobre la imagen ya orientada.
+- Opciones conservadas: proporciones, «original», libre, formato igual/JPG/PNG/WEBP/AVIF, HEIC → JPG, recuadro por teclado y campos; Girar imagen igual.
+- Tests: `orient.test.ts` (16), e2e de recortar/girar en Chromium 9/9, a11y/clics/CLS en verde; CI `check` verde (1 corrida). Revisión del diff por Sonnet: sin problemas. Decisión: los botones de volteo sin `aria-pressed` (estado ambiguo tras girar), estado anunciado con `aria-live`.
+- Duración ~45 min. Queda: 20.4f (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4f hecha (Sonnet)
+- Redimensionar imagen suma «Peso máximo en KB (opcional)» (JPG/WEBP/AVIF; solo baja la calidad con `fitToTarget` y `minScale: 1`, sin cambiar píxeles; PNG/BMP/TIFF lo ignoran y lo avisa; si no llega, calidad mínima y aviso) y girar/voltear (`OrientControls`, extraído de Recortar y usado por ambos). Sin antes/después si hay giro.
+- Opciones conservadas: píxeles con proporción y ampliar, porcentaje, redes sociales con recortar/rellenar, formato igual/JPG/PNG/WEBP/AVIF, HEIC → JPG, lote con ZIP, mismos mensajes.
+- Tests: 4 e2e nuevos (800 px con máx. 100 KB: ancho y peso; límite no alcanzable y formato sin pérdida; girar+espejo vs sharp; 5 idiomas + axe oscuro, `@xb`); resize/crop/rotate 17/17, unitarios 220/220, families/clickable/layout-shift/a11y 112 ok (fallan solo 2 axe de login por entorno). CI `check` verde, 1 corrida.
+- Revisión (Opus): sin bloqueantes; corregí el texto «no baja sin quedar fea» (decía algo falso con calidad 5) y el encode duplicado. Queda sin cambiar: con límite inválido el botón sigue activo y sale el error genérico (la pista roja ya avisa).
+- Duración ~35 min. Siguiente: 20.4g (Opus).
+
+## 2026-12-10 — Fase 20, tarea 20.4g: opciones de las herramientas tocadas (lista previa)
+Leídas del código antes de tocar nada.
+- Convertir audio (`AudioConverterTool`): varios archivos (ZIP `fileflect-audio.zip`), entradas MP3/WAV/FLAC/OGG/Opus/M4A/AAC/WebM/AIFF y las viejas por FFmpeg WASM; formato MP3 (por defecto), WAV, FLAC, OGG (Opus), M4A (AAC), AIFF; calidad 96/128/192 (por defecto)/256/320 kbps solo en formatos con pérdida (Opus hasta 256); nota con pérdida / sin pérdida; aviso si el navegador no lee AAC o no tiene WebCodecs; reproductor del original y del resultado.
+- Recortar audio (`TrimAudioTool`): un archivo; lee la duración (carga el motor al elegir); reproductor; inicio y fin en minutos:segundos con botón «Usar posición actual»; texto «Se conservan … de …» o «Tiempos no válidos» (acción desactivada); fundido de entrada y de salida de 2 s; formato: al cargar se elige el del archivo (o MP3 si no se puede escribir), luego cualquiera de los 6; calidad 192 por defecto; mensaje «Recortado de … a …»; archivo ilegible → alerta y acción desactivada.
+- Ajustar audio (`AdjustAudioTool`): varios archivos; canales «Como el original» (por defecto)/Mono/Estéreo; formato MP3 por defecto; frecuencia 22,05/44,1 (por defecto)/48 kHz y «Como el original» (no en MP3); OGG (Opus) siempre 48 kHz con aviso; calidad 128 kbps por defecto; notas con/sin pérdida.
+- Normalizar volumen (`NormalizeAudioTool`): varios archivos; modo «Volumen medio» (por defecto, −16 dB con pico ≤ −1 dB) o «Pico máximo» (−1 dB), con su explicación; formato «Mismo formato» (por defecto, MP3 si no se puede escribir) o uno de los 6; calidad 192 por defecto (también con «mismo formato» si es con pérdida); mensaje «Ganancia aplicada: … dB»; audio en silencio → error.
+- Comprobación final (Opus, 2026-12-10): las cuatro páginas abren el mismo `AudioTool` con su sección abierta (Convertir: ninguna). Se conservan todas las opciones de arriba: 6 formatos, calidades 96–320 (Opus ≤ 256), notas con/sin pérdida, avisos AAC/WebCodecs, reproductores; Recortar con reproductor, inicio/fin, «Usar posición actual», validación, fundidos de 2 s, formato del archivo al cargar y mensaje «Recortado de…»; canales original/mono/estéreo, frecuencia 22,05/44,1/48 kHz y «Como el original» (no en MP3), Opus 48 kHz con aviso, 128 kbps por defecto en Ajustar; Normalizar con sus 2 modos y explicaciones, «Mismo formato» por defecto y «Ganancia aplicada». Cambios: «Mismo formato» se ofrece en todas las páginas; Recortar admite varios archivos en la lista pero pide dejar uno (acción desactivada con aviso) o cerrar la sección; los e2e existentes pasan sin cambios.
+
+## 2026-12-10 — Fase 20, tarea 20.4g hecha (Opus; la preparó y cerró Sonnet)
+- Un solo `AudioTool` para Convertir, Recortar, Ajustar y Normalizar, con secciones abribles (Recortar, Canales y frecuencia, Normalizar) en una sola llamada a `convertAudio`; cada URL abre su sección. Unir audio aparte. Opciones conservadas (lista previa arriba).
+- Cambios de comportamiento: «Mismo formato» en las 4 páginas; Recortar acepta varios archivos pero pide uno con la sección abierta. Para el dueño: el cuadro de límites de la página Recortar aún dice «Un archivo por vez».
+- Tests: unitarios 120/120, `audio-tools.spec.ts` 22/22 (con `@xb`), families/clickable/layout-shift/a11y 112 ok (solo axe de login por entorno). CI `check` verde, 1 corrida. Sin revisor aparte: el diff lo revisé tras el subagente. Duración ~50 min. Siguiente: 20.4h (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4g2 hecha (Sonnet)
+- El cuadro de límites y la FAQ de Recortar audio dicen ahora «un archivo por vez para recortar» y mandan a Convertir audio para varios (5 idiomas; es con tuteo). Sin cambiar `limits.files` ni el comportamiento. Sin enlace en el cuadro (los límites son texto plano).
+- Tests: e2e nuevo (es y en) + trim 6/6 en Chromium; lint, typecheck, build y tests de `src/config` en verde. CI `check` verde sobre 3c2fe36, 1 corrida.
+- Revisión (Opus): sin bloqueantes; corregí el nombre de la herramienta en fr y zh para que coincida con su título. Para 20.4h: si Recortar video queda igual, repetir el mismo texto.
+- Duración ~35 min. Siguiente: 20.4h (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4h hecha (Sonnet)
+- Sección «Recortar» (cerrada por defecto, `VideoRangePicker`, solo con un archivo; con varios pide dejar uno) dentro de Comprimir, Convertir (con exacto/rápido), Cambiar velocidad y Extraer audio. En Extraer audio, con recorte «Original» pasa a MP3 (nunca se copia la pista), con aviso. Recortar video no cambió. Opciones conservadas: calidad/resolución/formato, formatos, velocidad/sonido, formato/bitrate de audio.
+- Tests: 6 e2e nuevos (salida con ffprobe: duración, colores, tonos; 5 idiomas; axe; `@xb` en Comprimir) y los 23 existentes de video en verde; families/clickable/layout-shift/a11y ok (solo axe de login falla por entorno). CI `check` verde sobre c5df2b0, 1 corrida.
+- Revisión (Opus): sin bloqueantes; apliqué 3 detalles (estadística de Extraer audio, nota con sección abierta, código muerto). Quedan: el mensaje de Velocidad no antepone «Recortado de…» y el final mostrado en Extraer audio no se acota a la pista de audio.
+- Duración ~1 h 10 min. Siguiente: 20.4i (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4i hecha (Sonnet)
+- Imágenes → PDF: miniatura de cada imagen (nativa; HEIC/TIFF con los códecs solo al agregarlos, de a una) y botón «Girar 90°» por imagen; el giro va en la página del PDF (`PdfImage.rotation`, sin recodificar) y el tamaño/orientación de página se calculan con la imagen ya girada. Opciones conservadas: tamaño de página (A4/Carta/igual a la imagen), margen, orden con botones, todos los formatos de imagen. Nota: esta herramienta nunca tuvo arrastre para ordenar (solo botones); no lo agregué.
+- Tests: unitarios de `ops` (tamaños y matrices de 0/90/180/270), 2 e2e nuevos (miniaturas con HEIC, axe claro/oscuro, `@xb`; giro y 4 vueltas), los existentes en verde; families/clickable/layout-shift/a11y ok (solo axe de login por entorno). CI `check` verde sobre d3d1534, 1 corrida.
+- Revisión (Opus): sin bloqueantes; corregí cola de miniaturas de archivos quitados, URL sin revocar, ícono de imagen y nombre de un test. Queda: el alt/botón no anuncian el ángulo girado (mejora de accesibilidad menor).
+- Duración ~45 min. Siguiente: 20.4j (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4j hecha (Sonnet)
+- Subtítulos: Convertir y Sincronizar son modos de un solo componente (selector de modo que conserva archivos o texto pegado). Convertir suma desfase y cambio de fps en una sección cerrada; Sincronizar suma «Formato de salida» (por defecto «El mismo que el original», que sigue editando solo los tiempos y conserva estilos). `convertSubtitles` acepta `sync` opcional.
+- Opciones conservadas: SRT/VTT/ASS/SSA, varios archivos, texto pegado, desfase (con validación), fps 23.976–30, avisos de líneas quitadas y estilos perdidos.
+- Tests: unitario de convertir con retiming, `tool-modes`, 5 e2e nuevos (SRT desfasado → VTT, ASS → SRT, cambio de modo, 5 idiomas + axe, `@xb`) y los 5 existentes en verde; clickable, layout-shift, families y a11y ok (solo axe de login falla por entorno). CI `check` verde sobre ecf466d, 1 corrida.
+- Revisión (Opus): corregí que los tiempos compartidos quedaran aplicados con la sección cerrada (se abre al pasar a Convertir) y «工具» en zh.
+- Duración ~1 h 20 min. Siguiente: 20.5b (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.5b hecha (Sonnet)
+- Vuelven al índice CSV → PDF, GIF → PDF, ODP → PDF, WEBP → PDF y ODS → PDF (19 → 24 conversiones por idioma), cada una con texto propio en los 5 idiomas (hechos comprobados contra el código: LibreOffice 15 MB/5 archivos; GIF/WEBP en el navegador, primer cuadro, transparencia sobre blanco). La categoría de archivos comprimidos vuelve a `noindex` (`demandedCategories` queda vacío). `docs/seo/indexacion.md` al día (464 → 476 URLs en es/en/pt, cuenta, no medida).
+- Tests: `indexing.test.ts` y `conversions.test.ts` (24 páginas × 5 idiomas, misma forma), `seo-urls.spec.ts` completo en Chromium (5/5), lint, typecheck y build en verde. CI `check` verde sobre c1a0d7e, 1 corrida.
+- Revisión (Opus): corregí una afirmación sin respaldo en WEBP → PDF («orientación correcta de las fotos», solo vale para JPG), «Lettre» en fr y dos nombres/comentarios de tests.
+- Duración ~1 h. Siguiente: 20.6 (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.6 hecha (Sonnet)
+- Verificación final sobre dev (c1a0d7e + candado): `npm run lint` y `typecheck` limpios, `npm run build` ok. En Chromium: `a11y.spec.ts`, `clickable.spec.ts`, `layout-shift.spec.ts` y `families.spec.ts` → 118 pasaron; fallan solo los 2 «axe on the login page» (necesitan la configuración de email, falla por el entorno, como en las tareas anteriores).
+- Lighthouse móvil (mediana de 3) de 6 herramientas unificadas: Unir PDF 98, Recortar imagen 99, Hojas de cálculo 96, Convertir audio 97, Recortar video 99, Editar PDF 90; A11y 100, SEO 100, CLS 0 en todas. Dentro del rango del sitio; detalle en `docs/perf/2026-12-10-phase20.md`.
+- Pendiente del dueño: el CI completo (navegadores) corre cuando pasás el PR a «Ready for review»; yo no puedo dispararlo. El CI `check` de dev estaba en verde sobre c1a0d7e.
+- Duración ~45 min. Siguiente: Fase 21, tarea 21.1.
+
+FASE 20 TERMINADA

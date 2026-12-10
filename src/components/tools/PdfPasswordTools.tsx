@@ -1,70 +1,22 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Eye, EyeOff } from "lucide-react";
-import { field } from "@/components/ui/styles";
 import { tools, type ToolId } from "@/config/tools";
 import { runBatch } from "@/lib/jobs";
 import { protectPdfFile, unlockPdfFile } from "@/lib/pdf/client";
-import { MAX_PASSWORD_LENGTH, type Permissions } from "@/lib/pdf/password-options";
+import type { Permissions } from "@/lib/pdf/password-options";
 import { trackTool } from "@/lib/stats-client";
 import Checkbox from "./Checkbox";
+import PasswordField, { ShowToggle } from "./PasswordField";
+import PdfFilePreview from "./PdfFilePreview";
 import ToolShell from "./shell/ToolShell";
 import type { ShellOutput } from "./shell/state";
 
 const baseName = (name: string) => name.replace(/\.pdf$/i, "") || "document";
 
-function PasswordField({
-  label,
-  value,
-  onChange,
-  visible,
-  invalid,
-  autoComplete,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  visible: boolean;
-  invalid?: boolean;
-  autoComplete: string;
-}) {
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      <input
-        id={id}
-        type={visible ? "text" : "password"}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        maxLength={MAX_PASSWORD_LENGTH}
-        autoComplete={autoComplete}
-        spellCheck={false}
-        aria-invalid={invalid || undefined}
-        className={`h-10 ${field}`}
-      />
-    </div>
-  );
-}
-
-function ShowToggle({ visible, onChange }: { visible: boolean; onChange: (v: boolean) => void }) {
-  const t = useTranslations("PdfTools");
-  return (
-    <button
-      type="button"
-      onClick={() => onChange(!visible)}
-      aria-pressed={visible}
-      className="inline-flex w-fit items-center gap-1.5 rounded text-sm text-brand underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-    >
-      {visible ? <EyeOff aria-hidden className="h-4 w-4" /> : <Eye aria-hidden className="h-4 w-4" />}
-      {t("showPassword")}
-    </button>
-  );
-}
+/** The first page of each picked PDF; one with an open password gets a placeholder. */
+const firstPage = (file: File) => <PdfFilePreview file={file} name={file.name} />;
 
 /** Runs one password operation over every picked PDF. */
 function passwordBatch(tool: ToolId, suffix: string, run: (file: File, signal?: AbortSignal) => Promise<Blob>) {
@@ -102,6 +54,7 @@ export function ProtectPdfTool() {
       input={{ kind: "files", extensions: ["pdf"], multiple: true, maxFileBytes: tools["protect-pdf"].limits.maxFileBytes, ready: password !== "" && confirm === password }}
       actionLabel={tt("action")}
       zipName="fileflect-protected.zip"
+      filePreview={firstPage}
       options={
         <div className="flex flex-col gap-4">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -146,6 +99,7 @@ export function UnlockPdfTool() {
       input={{ kind: "files", extensions: ["pdf"], multiple: true, maxFileBytes: tools["unlock-pdf"].limits.maxFileBytes, ready: password !== "" }}
       actionLabel={tt("action")}
       zipName="fileflect-unlocked.zip"
+      filePreview={firstPage}
       options={
         <div className="flex flex-col gap-3">
           <PasswordField label={t("currentPassword")} value={password} onChange={setPassword} visible={visible} autoComplete="off" />

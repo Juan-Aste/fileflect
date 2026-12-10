@@ -19,6 +19,7 @@ export function MarkdownToHtmlTool() {
   const [fullDocument, setFullDocument] = useState(true);
   return (
     <ToolShell
+      textPreviews
       input={{
         kind: "files",
         extensions: ["md", "markdown", "txt"],
@@ -53,6 +54,7 @@ export function HtmlToMarkdownTool() {
   const tt = useTranslations("Tools.html-to-markdown");
   return (
     <ToolShell
+      textPreviews
       input={{
         kind: "files",
         extensions: ["html", "htm", "txt"],

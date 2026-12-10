@@ -1613,4 +1613,229 @@ export const fr: ConversionContentMap = {
       },
     ],
   },
+
+  // Phase 20.5b. Faits : CSV, ODS et ODP → PDF avec LibreOffice sur notre
+  // serveur (15 Mo et 5 fichiers à la fois en offre gratuite) ; GIF et WEBP →
+  // PDF dans le navigateur : une page de la taille de l’image par fichier,
+  // seulement la première image si animé ; le GIF entre en PNG et le WEBP est
+  // encodé en JPG (qualité 92, transparence sur fond blanc).
+  "csv>pdf": {
+    when: [
+      "Passer un CSV en PDF est utile quand vous avez un export (d’un logiciel de comptabilité, d’une boutique en ligne, d’un formulaire ou d’une base de données) et que vous devez l’envoyer, l’imprimer ou l’archiver sans dépendre du programme qui l’ouvrira. Un CSV ouvert dans le Bloc-notes est illisible ; en PDF, il devient un tableau bien rangé.",
+      "Si vous voulez travailler sur les données, ouvrez-les plutôt dans un tableur ; pour lire, imprimer ou joindre, le PDF suffit.",
+    ],
+    differences: [
+      "Un CSV est du texte brut : une ligne par enregistrement, avec les valeurs séparées par des virgules. Il ne garde ni largeurs de colonnes, ni couleurs, ni polices, ni formules, et chaque programme l’interprète à sa façon.",
+      "Le PDF fige le tableau en pages : chaque ligne et chaque cellule reste à sa place, avec une police standard, identique sur tout écran ou toute imprimante.",
+    ],
+    kept: [
+      "Toutes les valeurs, ligne par ligne et colonne par colonne.",
+      "Les accents et les caractères d’autres alphabets si le fichier est enregistré en UTF-8.",
+      "L’ordre des lignes du fichier d’origine.",
+    ],
+    lost: [
+      "Un CSV ne contient aucune mise en forme : le PDF reprend l’aspect par défaut d’un tableur, sans couleurs ni largeurs de colonnes sur mesure.",
+      "S’il y a beaucoup de colonnes, celles qui ne tiennent pas dans la largeur de la page passent sur des pages séparées.",
+      "Les longs nombres, comme les codes ou les numéros de téléphone, peuvent s’afficher en notation scientifique ou perdre leurs zéros initiaux, comme à l’ouverture du CSV dans un tableur.",
+    ],
+    limits: [
+      "La conversion se fait sur notre serveur avec LibreOffice. En offre gratuite : jusqu’à 15 Mo par fichier et 5 fichiers à la fois.",
+      "Un CSV séparé par des virgules et enregistré en UTF-8 est attendu. Si tout apparaît dans une seule colonne ou si des caractères étranges s’affichent, enregistrez-le ainsi depuis votre programme et convertissez à nouveau.",
+    ],
+    steps: [
+      "Choisissez le fichier .csv (ou plusieurs).",
+      "Laissez PDF comme format de sortie et cliquez sur Convertir.",
+      "Téléchargez le PDF et vérifiez que les colonnes et les accents s’affichent bien.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi tout se retrouve-t-il dans une seule colonne ?",
+        a: "Parce que le fichier utilise un autre séparateur, comme le point-virgule ou la tabulation. Enregistrez-le à nouveau avec des virgules depuis votre programme et convertissez à nouveau.",
+      },
+      {
+        q: "Puis-je mettre en forme le tableau avant de créer le PDF ?",
+        a: "Un CSV ne conserve aucune mise en forme. Si vous voulez des couleurs ou des largeurs de colonnes, convertissez-le d’abord en Excel avec CSV en Excel, mettez-le en forme, puis passez le résultat en PDF.",
+      },
+      {
+        q: "Mes fichiers sont-ils conservés ?",
+        a: "Ils sont convertis sur notre serveur via une connexion chiffrée et supprimés en moins d’une heure.",
+      },
+    ],
+  },
+
+  "gif>pdf": {
+    when: [
+      "Passer un GIF en PDF sert à remettre ou imprimer une image que vous n’avez que dans ce format : un vieux logo, un schéma, une ancienne capture d’écran ou une image d’un site qui ne propose que du GIF. Un PDF s’ouvre sur n’importe quel appareil et passe dans les formulaires et démarches qui n’acceptent pas le GIF.",
+      "Si le GIF est une animation, le PDF ne peut pas bouger : une seule image est utilisée.",
+    ],
+    differences: [
+      "Le GIF est un format de 1989 limité à 256 couleurs par image, qui gère l’animation et une transparence tout ou rien. Il est parfait pour les graphiques simples et médiocre pour les photos.",
+      "Le PDF est un document en pages. L’image est placée sur une page sans changer ses pixels, et vous pouvez l’imprimer, la signer ou la joindre comme n’importe quel autre PDF.",
+    ],
+    kept: [
+      "Les couleurs exactes du GIF et la résolution de l’image.",
+      "Les bords nets des logos, des textes et des schémas : le GIF entre dans le PDF sans perte de qualité.",
+      "La transparence, qui s’affiche sur fond blanc dans une page neuve.",
+    ],
+    lost: [
+      "L’animation : si le GIF est animé, le PDF n’affiche que la première image.",
+      "Le texte contenu dans l’image n’est ni sélectionnable ni recherchable. Si vous en avez besoin, passez le PDF dans « OCR de PDF numérisé ».",
+      "Le GIF ne gagne pas en qualité en passant en PDF : s’il était petit ou avec peu de couleurs, il paraîtra identique.",
+    ],
+    limits: [
+      "La conversion se fait dans votre navigateur, sans envoyer les fichiers. Chaque GIF donne son propre PDF d’une page, de la taille de l’image.",
+      "Pour réunir plusieurs images dans un seul PDF ou choisir A4 avec des marges, utilisez Images en PDF.",
+    ],
+    steps: [
+      "Choisissez le GIF (ou plusieurs).",
+      "Laissez PDF comme format de sortie et cliquez sur Convertir.",
+      "Téléchargez le PDF.",
+    ],
+    faq: [
+      {
+        q: "Que devient l’animation du GIF ?",
+        a: "Un PDF ne peut pas lire d’animations. La première image est enregistrée.",
+      },
+      {
+        q: "Puis-je mettre plusieurs GIF dans un seul PDF ?",
+        a: "Oui, avec Images en PDF, qui permet aussi de choisir la taille de page et les marges.",
+      },
+      {
+        q: "Mes images sont-elles envoyées ?",
+        a: "Non, tout est traité dans votre navigateur.",
+      },
+    ],
+  },
+
+  "odp>pdf": {
+    when: [
+      "ODP est le format de présentation de LibreOffice Impress et d’OpenOffice. Le passer en PDF sert à l’envoyer à quelqu’un qui n’a pas ces programmes, à le déposer sur une plateforme de cours en ligne ou un site qui n’accepte que le PDF, ou à le projeter depuis n’importe quel ordinateur sans que les diapositives se dérèglent.",
+      "Si vous devez encore modifier la présentation, gardez l’ODP ; le PDF est la version à consulter, imprimer et partager.",
+    ],
+    differences: [
+      "Un ODP est une présentation modifiable : il garde des objets, des animations, des transitions, des notes de l’orateur et des polices qui dépendent du programme. Ouvert sur un autre ordinateur sans les mêmes polices, le texte peut se placer autrement.",
+      "Le PDF fige chaque diapositive telle qu’elle apparaît et la transforme en page, sans animations ni possibilité de modifier la mise en page.",
+    ],
+    kept: [
+      "Une page par diapositive, dans le même ordre et avec la même mise en page.",
+      "Les textes, images, formes, tableaux et graphiques.",
+      "Les liens des diapositives, qui continuent de fonctionner dans le PDF.",
+    ],
+    lost: [
+      "Les animations et les transitions ne sont pas conservées : chaque diapositive reste dans son état final.",
+      "Les vidéos et les audios intégrés ne sont pas lus dans le PDF.",
+      "Les notes de l’orateur ne sont pas incluses. Si une police peu courante n’est pas sur le serveur, elle est remplacée par une autre de dimensions proches.",
+    ],
+    limits: [
+      "La conversion se fait sur notre serveur avec LibreOffice. En offre gratuite : jusqu’à 15 Mo par fichier et 5 fichiers à la fois.",
+      "Les présentations protégées par un mot de passe d’ouverture ne peuvent pas être converties. Si la présentation est très lourde à cause de ses images, réduisez-les d’abord.",
+    ],
+    steps: [
+      "Choisissez le fichier .odp (ou plusieurs).",
+      "Laissez PDF comme format de sortie et cliquez sur Convertir.",
+      "Téléchargez le PDF et parcourez les pages pour vérifier que textes et images sont en place.",
+    ],
+    faq: [
+      {
+        q: "Les animations sont-elles conservées ?",
+        a: "Non. Un PDF est un document de pages fixes : chaque diapositive sort dans son état final, sans animations ni transitions.",
+      },
+      {
+        q: "Les notes de l’orateur sont-elles incluses ?",
+        a: "Non, le PDF ne contient que les diapositives. Si vous avez besoin des notes, exportez-les depuis votre programme avec l’option des pages de notes.",
+      },
+      {
+        q: "Mes fichiers sont-ils conservés ?",
+        a: "Ils sont convertis sur notre serveur via une connexion chiffrée et supprimés en moins d’une heure.",
+      },
+    ],
+  },
+
+  "webp>pdf": {
+    when: [
+      "Passer un WEBP en PDF est très courant, car de nombreux sites et navigateurs enregistrent les images en WEBP alors que les formulaires, démarches et logiciels de bureautique demandent souvent du PDF. C’est aussi utile pour imprimer une image téléchargée ou la joindre à un e-mail comme document.",
+      "Si le site où vous déposez le fichier accepte les images JPG ou PNG, il est parfois plus simple de convertir vers l’un de ces formats.",
+    ],
+    differences: [
+      "Le WEBP est un format d’image moderne de Google qui compresse mieux que le JPG et le PNG et gère la transparence et l’animation. Tous les logiciels de bureautique ou d’impression ne savent pas l’ouvrir.",
+      "Le PDF est un document en pages que n’importe quel appareil peut ouvrir et imprimer. L’image est placée sur une page de la taille de l’image elle-même.",
+    ],
+    kept: [
+      "La résolution, le cadrage et les couleurs de l’image.",
+      "Une qualité très proche de l’original : l’image est enregistrée dans le PDF avec une compression de haute qualité.",
+      "La taille de l’image en pixels.",
+    ],
+    lost: [
+      "La transparence s’affiche sur fond blanc, car l’image passe dans un format sans transparence à l’intérieur du PDF.",
+      "Si le WEBP est animé, seule la première image est utilisée.",
+      "Le texte de l’image n’est pas sélectionnable ; pour cela, utilisez « OCR de PDF numérisé ». Les métadonnées de la photo, comme la date et le lieu, ne passent pas dans le PDF.",
+    ],
+    limits: [
+      "La conversion se fait dans votre navigateur, sans envoyer les images. Chaque WEBP donne son propre PDF d’une page, de la taille de l’image.",
+      "Pour réunir plusieurs images dans un PDF ou choisir A4 ou Lettre avec des marges, utilisez Images en PDF.",
+    ],
+    steps: [
+      "Choisissez le WEBP (ou plusieurs).",
+      "Laissez PDF comme format de sortie et cliquez sur Convertir.",
+      "Téléchargez le PDF.",
+    ],
+    faq: [
+      {
+        q: "Perd-on de la qualité en passant de WEBP à PDF ?",
+        a: "Très peu : l’image est enregistrée à nouveau avec une compression de haute qualité dans le PDF. La résolution ne change pas.",
+      },
+      {
+        q: "Et si mon WEBP a un fond transparent ?",
+        a: "Il sort sur fond blanc, car la page d’un PDF neuf est blanche.",
+      },
+      {
+        q: "Mes images sont-elles envoyées ?",
+        a: "Non, tout est traité dans votre navigateur.",
+      },
+    ],
+  },
+
+  "ods>pdf": {
+    when: [
+      "ODS est le format de tableur de LibreOffice Calc et d’OpenOffice. Le passer en PDF sert à envoyer un devis, une liste, un bilan ou un rapport à quelqu’un qui n’a pas ces programmes, ou à l’archiver et le joindre à une démarche avec l’aspect figé d’une feuille imprimée.",
+      "Si le destinataire doit continuer à modifier les données, mieux vaut envoyer le tableur au format Excel avec ODS en Excel.",
+    ],
+    differences: [
+      "Un ODS est un tableur vivant : il garde des formules, des feuilles, des graphiques et des validations qui se recalculent à l’ouverture. Un PDF n’a ni formules ni cellules : c’est le tableur imprimé en pages.",
+      "Le PDF respecte la mise en page d’impression enregistrée dans le fichier (orientation, ajustement à la page et zones d’impression), comme si vous imprimiez depuis LibreOffice.",
+    ],
+    kept: [
+      "Les valeurs visibles des cellules, avec leurs formats de nombre, de date et de monnaie.",
+      "Les bordures, couleurs, polices et images.",
+      "Les graphiques et toutes les feuilles qui ont du contenu.",
+    ],
+    lost: [
+      "Les formules ne sont pas conservées : il reste la dernière valeur calculée.",
+      "Les colonnes qui ne tiennent pas dans la largeur de la page passent sur des pages séparées si le tableur n’est pas réglé pour s’ajuster.",
+      "Les feuilles masquées et les commentaires ne sont pas inclus.",
+    ],
+    limits: [
+      "La conversion se fait sur notre serveur avec LibreOffice. En offre gratuite : jusqu’à 15 Mo par fichier et 5 fichiers à la fois.",
+      "Les tableurs protégés par un mot de passe d’ouverture ne peuvent pas être convertis.",
+    ],
+    steps: [
+      "Si possible, ouvrez le tableur et vérifiez l’orientation et l’ajustement à la page, pour que les colonnes ne soient pas coupées.",
+      "Choisissez le fichier .ods (ou plusieurs) et laissez PDF comme format de sortie.",
+      "Cliquez sur Convertir et téléchargez le PDF.",
+    ],
+    faq: [
+      {
+        q: "Pourquoi les colonnes sont-elles réparties sur plusieurs pages ?",
+        a: "Parce qu’elles ne tiennent pas dans la largeur d’une page. Ouvrez le tableur, choisissez l’orientation paysage ou « ajuster à une page en largeur » dans le format de page, et convertissez à nouveau.",
+      },
+      {
+        q: "Les formules sont-elles conservées dans le PDF ?",
+        a: "Non. Le PDF affiche le résultat de chaque formule, pas la formule. Si vous avez besoin des données modifiables, passez l’ODS en Excel.",
+      },
+      {
+        q: "Mes fichiers sont-ils conservés ?",
+        a: "Ils sont convertis sur notre serveur via une connexion chiffrée et supprimés en moins d’une heure.",
+      },
+    ],
+  },
 };

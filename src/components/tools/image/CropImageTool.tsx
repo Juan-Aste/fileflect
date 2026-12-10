@@ -7,9 +7,11 @@ import { tools } from "@/config/tools";
 import type { ApiErrorCode } from "@/lib/api-errors";
 import { ConversionError, errorCode } from "@/lib/convert-error";
 import { aspectPresets, aspectRatio, fitAspect, type AspectId, type Rect, type Size } from "@/lib/image/crop-rect";
+import { addStep, orientRect, orientedSize, stepOrientation, UPRIGHT, type Orientation, type OrientStep } from "@/lib/image/orient";
 import { cropImageFile, previewImageFile } from "@/lib/image/tools-client";
 import { trackTool } from "@/lib/stats-client";
 import ChoiceGroup from "../ChoiceGroup";
+import OrientControls from "./OrientControls";
 import ToolAlert from "../ToolAlert";
 import ToolShell from "../shell/ToolShell";
 import { renameExtension, type ShellOutput } from "../shell/state";
@@ -26,7 +28,20 @@ const sameAs = (from: FormatId): FormatId => (from === "heic" ? "jpg" : from);
 /** Longest side of the editing preview. */
 const PREVIEW_SIDE = 1600;
 
-type Preview = { status: "loading" } | { status: "ready"; url: string; image: Size } | { status: "error"; code: ApiErrorCode };
+type Ready = { status: "ready"; url: string; image: Size; orientation: Orientation };
+type Preview = { status: "loading" } | Ready | { status: "error"; code: ApiErrorCode };
+
+const sameOrientation = (a: Orientation, b: Orientation) => a.rotate === b.rotate && a.flipH === b.flipH && a.flipV === b.flipV;
+
+/** Box after one orientation step: the same region, or refitted when a turn breaks a fixed ratio. */
+function boxAfter(step: OrientStep, rect: Rect, image: Size, aspect: AspectId): { rect: Rect; image: Size } {
+  const o = stepOrientation(step);
+  const next = orientedSize(image, o);
+  const moved = orientRect(rect, image, o);
+  const ratio = aspectRatio(aspect, next);
+  const fixed = aspect !== "free" && aspect !== "original" && ratio !== 1;
+  return { image: next, rect: fixed && o.rotate !== 0 && ratio ? fitAspect(next, ratio) : moved };
+}
 
 export default function CropImageTool() {
   const t = useTranslations("ImageTools");
@@ -37,14 +52,18 @@ export default function CropImageTool() {
   const [aspect, setAspect] = useState<AspectId>("free");
   const [rect, setRect] = useState<Rect | null>(null);
   const [output, setOutput] = useState<Output>("same");
+  const [orientation, setOrientation] = useState<Orientation>(UPRIGHT);
   const job = useRef<AbortController | null>(null);
+  const shownFile = useRef<File | null>(null);
+  // Box and size waiting for the turned preview (several clicks may pile up).
+  const pending = useRef<{ orientation: Orientation; image: Size; rect: Rect } | null>(null);
   // Read when the preview arrives: the user may pick a ratio while it loads.
   const aspectNow = useRef(aspect);
   useEffect(() => {
     aspectNow.current = aspect;
   }, [aspect]);
 
-  // A new file: decode it in the worker for the preview and its real size.
+  // A new file, or a new orientation: decode it in the worker for the preview and its real size.
   useEffect(() => {
     job.current?.abort();
     if (!file) {
@@ -54,41 +73,70 @@ export default function CropImageTool() {
     const from = formatFromExtension(file.name);
     const abort = new AbortController();
     job.current = abort;
-    let url: string | null = null;
-    setPreview({ status: "loading" });
-    setRect(null);
-    (from ? previewImageFile({ input: file, from, maxSide: PREVIEW_SIDE }, { signal: abort.signal }) : Promise.reject(new ConversionError("unsupportedFormat")))
+    if (shownFile.current !== file) {
+      // Turning keeps the current preview on screen until the new one is ready.
+      shownFile.current = file;
+      pending.current = null;
+      setPreview({ status: "loading" });
+      setRect(null);
+    }
+    (from
+      ? previewImageFile({ input: file, from, maxSide: PREVIEW_SIDE, orientation }, { signal: abort.signal })
+      : Promise.reject(new ConversionError("unsupportedFormat"))
+    )
       .then((p) => {
         if (abort.signal.aborted) return;
-        url = URL.createObjectURL(p.blob);
         const image = { width: p.width, height: p.height };
-        setPreview({ status: "ready", url, image });
-        setRect(fitAspect(image, aspectRatio(aspectNow.current, image)));
+        setPreview({ status: "ready", url: URL.createObjectURL(p.blob), image, orientation });
+        setRect(pending.current?.rect ?? fitAspect(image, aspectRatio(aspectNow.current, image)));
+        pending.current = null;
       })
       .catch((error) => !abort.signal.aborted && setPreview({ status: "error", code: errorCode(error) }));
-    return () => {
-      abort.abort();
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [file]);
+    return () => abort.abort();
+  }, [file, orientation]);
 
   const ready = preview?.status === "ready" ? preview : null;
   const ratio = ready ? aspectRatio(aspect, ready.image) : null;
+  // The box and the preview match what will be cropped (not mid-turn).
+  const settled = !!ready && sameOrientation(ready.orientation, orientation);
+
+  // The preview URL lives as long as it is shown.
+  const url = ready?.url;
+  useEffect(
+    () => () => {
+      if (url) URL.revokeObjectURL(url);
+    },
+    [url],
+  );
+
+  function chooseFile(next: File | null) {
+    setFile(next);
+    setOrientation(UPRIGHT);
+  }
 
   function chooseAspect(id: AspectId) {
     setAspect(id);
+    if (pending.current) pending.current.rect = fitAspect(pending.current.image, aspectRatio(id, pending.current.image));
     if (ready) setRect(fitAspect(ready.image, aspectRatio(id, ready.image)));
   }
 
+  function turn(step: OrientStep) {
+    if (!ready || !rect) return;
+    const base = pending.current ?? { orientation: ready.orientation, image: ready.image, rect };
+    const next = addStep(base.orientation, step);
+    pending.current = { orientation: next, ...boxAfter(step, base.rect, base.image, aspect) };
+    setOrientation(next);
+  }
+
   async function process(signal: AbortSignal, onProgress: (p: number) => void): Promise<ShellOutput[]> {
-    if (!file || !rect) throw new ConversionError("invalidRequest");
+    if (!file || !rect || !settled) throw new ConversionError("invalidRequest");
     const from = formatFromExtension(file.name);
     if (!from || !info.inputs.includes(from)) throw new ConversionError("unsupportedFormat");
     const to = output === "same" ? sameAs(from) : output;
     const out = await trackTool(
       "crop-image",
       { from, to, files: [file] },
-      () => cropImageFile({ input: file, from, to, rect }, { signal, onProgress, timeoutMs: info.limits.timeoutMs }),
+      () => cropImageFile({ input: file, from, to, rect, orientation }, { signal, onProgress, timeoutMs: info.limits.timeoutMs }),
       (o) => o.buffer.byteLength,
     );
     const name = renameExtension(file.name, formats[to].extensions[0]!);
@@ -104,9 +152,9 @@ export default function CropImageTool() {
 
   return (
     <ToolShell
-      input={{ kind: "files", extensions, multiple: false, maxFileBytes: info.limits.maxFileBytes, ready: !!ready && !!rect }}
+      input={{ kind: "files", extensions, multiple: false, maxFileBytes: info.limits.maxFileBytes, ready: settled && !!rect }}
       actionLabel={tt("action")}
-      onFilesChange={(files) => setFile(files[0] ?? null)}
+      onFilesChange={(files) => chooseFile(files[0] ?? null)}
       process={(_, { signal, onProgress }) => process(signal, onProgress)}
       options={
         file && (
@@ -120,6 +168,7 @@ export default function CropImageTool() {
                 label: p.id === "free" ? t("aspectFree") : p.id === "original" ? t("aspectOriginal") : p.id,
               }))}
             />
+            {ready && rect && <OrientControls orientation={orientation} onStep={turn} />}
             {preview?.status === "loading" && <p className="text-sm text-muted">{t("cropLoading")}</p>}
             {preview?.status === "error" && <ToolAlert>{te(preview.code)}</ToolAlert>}
             {ready && rect && <CropEditor src={ready.url} image={ready.image} rect={rect} ratio={ratio} onChange={setRect} />}

@@ -12,6 +12,7 @@ import { extractPdfText } from "@/lib/pdf/text";
 import { trackTool } from "@/lib/stats-client";
 import Checkbox from "./Checkbox";
 import ChoiceGroup from "./ChoiceGroup";
+import PdfFilePreview from "./PdfFilePreview";
 import ToolShell from "./shell/ToolShell";
 import type { ShellOutput } from "./shell/state";
 
@@ -33,9 +34,12 @@ export function PdfToTextTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true }}
       actionLabel={tt("action")}
       zipName="fileflect-text.zip"
+      filePreview={(file) => <PdfFilePreview file={file} name={file.name} />}
+      textPreviews
       options={<Checkbox checked={headings} onChange={setHeadings} label={t("pageHeadings")} />}
       process={async ({ files }, { signal, onProgress }) => {
         const results = await runBatch(
@@ -111,6 +115,7 @@ export function CropPdfTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true, ready: mode === "auto" || manualValid }}
       actionLabel={tt("action")}
       zipName="fileflect-cropped.zip"

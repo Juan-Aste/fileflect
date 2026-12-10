@@ -2,10 +2,10 @@ import { ConversionError, TextPositionError } from "@/lib/convert-error";
 import { createJobPool, type JobOptions } from "@/lib/jobs";
 import type { Decoded, EncodeOptions } from "./base64";
 import type { HashAlgorithm } from "./hash";
-import type { CsvToJsonOptions, JsonToCsvOptions } from "./csv";
+import { convertPair, type DataFormat, type PairOptions } from "./convert-pair";
 import type { SubtitleFormat, SubtitleResult, SyncOptions } from "@/lib/subtitle/subtitle";
 import type { FontContainer, FontFlavor } from "@/lib/font/font";
-import type { MergeOptions, SheetFile, SheetOptions, SheetSummary, SplitOptions, TableWriteOptions } from "@/lib/sheet/sheet";
+import type { MergeOptions, SheetFile, SheetOptions, SheetSummary, SplitOptions, TablePreview, TableWriteOptions } from "@/lib/sheet/sheet";
 import type { TableSheet } from "@/lib/pdf/tables";
 import type { ArchiveOptions } from "@/lib/archive/create";
 import type { ExtractResult } from "@/lib/archive/extract";
@@ -23,16 +23,12 @@ type Input = Blob | string;
 const call = <T = string>(method: string, args: unknown, options: JobOptions) =>
   pool.run<T>(method, args, { timeoutMs: DATA_JOB_TIMEOUT_MS, ...options });
 
-export const convertJsonToCsv = (input: Input, options: JsonToCsvOptions, job: JobOptions = {}) =>
-  call("jsonToCsv", { input, options }, job);
-
-export const convertCsvToJson = (input: Input, options: CsvToJsonOptions, job: JobOptions = {}) =>
-  call("csvToJson", { input, options }, job);
-
-/** Conversions without options. */
-export type TextConversion = "jsonToYaml" | "yamlToJson" | "jsonToToml" | "tomlToJson" | "jsonToXml" | "xmlToJson";
-
-export const convertText = (method: TextConversion, input: Input, job: JobOptions = {}) => call(method, { input }, job);
+/**
+ * Any pair of JSON, CSV, YAML, TOML and XML: one engine call for the pairs
+ * with their own page, two (through JSON) for the rest.
+ */
+export const convertDataPair = (from: DataFormat, to: DataFormat, input: Input, options: PairOptions, job: JobOptions = {}) =>
+  convertPair(from, to, input, options, (step, current, stepOptions) => call(step, { input: current, options: stepOptions }, job), job.signal);
 
 type FormatCall =
   | { method: "formatJson"; options: JsonFormatOptions }
@@ -63,8 +59,8 @@ export const hashFileInput = (input: Input, algorithms: HashAlgorithm[], job: Jo
   call<Partial<Record<HashAlgorithm, string>>>("hash", { input, options: { algorithms } }, { timeoutMs: HASH_JOB_TIMEOUT_MS, ...job });
 
 /** Subtitles converted to another format (styling beyond italic/bold/underline is dropped). */
-export const convertSubtitleInput = (input: Input, to: SubtitleFormat, job: JobOptions = {}) =>
-  call<SubtitleResult>("convertSubtitles", { input, options: { to } }, job);
+export const convertSubtitleInput = (input: Input, to: SubtitleFormat, job: JobOptions = {}, sync?: SyncOptions) =>
+  call<SubtitleResult>("convertSubtitles", { input, options: { to, ...(sync ? { sync } : {}) } }, job);
 
 /** Subtitles shifted and/or retimed between frame rates, in their own format. */
 export const syncSubtitleInput = (input: Input, options: SyncOptions, job: JobOptions = {}) =>
@@ -92,6 +88,9 @@ export const splitSpreadsheetFile = (file: File, options: SplitOptions, job: Job
 
 /** The sheets of a workbook, with how many rows and columns hold data. */
 export const listSpreadsheetSheets = (file: File, job: JobOptions = {}) => call<SheetSummary[]>("listSheets", { input: file }, job);
+
+/** The top-left corner of a spreadsheet's first sheet with data, to show before the download. */
+export const previewSpreadsheet = (file: File, job: JobOptions = {}) => call<TablePreview>("previewTable", { input: file }, job);
 
 /** The picked files in one ZIP, TAR or TAR.GZ. */
 export const createArchiveFile = (files: File[], options: ArchiveOptions, job: JobOptions = {}) =>

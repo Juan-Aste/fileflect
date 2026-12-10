@@ -3,23 +3,29 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { field as fieldStyle } from "@/components/ui/styles";
+import { buttonSecondary, field as fieldStyle } from "@/components/ui/styles";
 import { tools } from "@/config/tools";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { ApiErrorCode } from "@/lib/api-errors";
 import { errorCode } from "@/lib/convert-error";
-import { fillPdfForm, readPdfForm } from "@/lib/pdf/client";
+import { fillPdfForm, organizePdfFile, readPdfForm } from "@/lib/pdf/client";
 import type { FormFieldInfo, FormInfo, FormValues } from "@/lib/pdf/form";
+import type { PageSpec } from "@/lib/pdf/ops";
+import { identityLayout, isIdentityLayout, positionOf } from "@/lib/pdf/page-layout";
 import { canvasToBlob, openPdf, renderPage } from "@/lib/pdf/render";
 import { trackTool } from "@/lib/stats-client";
 import Checkbox from "./Checkbox";
+import ChoiceGroup from "./ChoiceGroup";
+import PageGrid from "./PageGrid";
 import PrimaryButton from "./PrimaryButton";
 import SinglePdfInput from "./SinglePdfInput";
 import ToolAlert from "./ToolAlert";
 import ToolResult from "./ToolResult";
+import { usePdfThumbnails } from "./usePdfThumbnails";
 import { useSinglePdf } from "./useSinglePdf";
 
+type View = "form" | "pages";
 type Reading = { status: "idle" | "reading" } | { status: "ready"; form: FormInfo } | { status: "failed"; code: ApiErrorCode };
 /** A box on the preview, in % of the page (left, top, width, height). */
 type Box = [number, number, number, number];
@@ -47,11 +53,29 @@ export default function FillPdfFormTool() {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<ApiErrorCode | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const [result, setResult] = useState<{ blob: Blob; unsupported: string[]; flattened: boolean } | null>(null);
   const docRef = useRef<PDFDocumentProxy | null>(null);
 
+  // "Pages" view: order, extra rotation and deleted pages, by source page. The
+  // form is filled on the source document first and the pages are arranged after.
+  const [view, setView] = useState<View>("form");
+  const [layout, setLayout] = useState<PageSpec[]>([]);
+  const [thumbsOn, setThumbsOn] = useState(false);
+  const { thumbs } = usePdfThumbnails(thumbsOn ? pdf.file : null);
+  useEffect(() => {
+    setView("form");
+    setThumbsOn(false);
+    setLayout(identityLayout(pdf.pages ?? 0));
+  }, [pdf.file, pdf.pages]);
+  const arranged = layout.length > 0 && !isIdentityLayout(layout, pdf.pages ?? 0);
+
   const fields = useMemo(() => (reading.status === "ready" ? reading.form.fields : []), [reading]);
-  const fillable = fields.filter((f) => f.kind !== "signature");
+  const allFillable = fields.filter((f) => f.kind !== "signature");
+  // Fields on deleted pages go away with the page.
+  const onDeletedPage = (f: FormFieldInfo) => f.page !== undefined && layout.length > 0 && positionOf(layout, f.page) < 0;
+  const fillable = allFillable.filter((f) => !onDeletedPage(f));
+  const lostPages = new Set(allFillable.filter(onDeletedPage).map((f) => f.page)).size;
   const inputId = (name: string) => `${baseId}-${name.replace(/[^\w-]/g, "_")}`;
   const labelOf = (f: FormFieldInfo) => f.label ?? prettyName(f.name);
 
@@ -127,13 +151,29 @@ export default function FillPdfFormTool() {
     const file = pdf.file;
     setWorking(true);
     setError(null);
+    setBlocked(false);
     try {
       // Only the fields people can change: read-only ones keep their value.
-      const changed = Object.fromEntries(fillable.filter((f) => !f.readOnly).map((f) => [f.name, values[f.name]!]));
-      setResult(await trackTool("fill-pdf-form", { from: "pdf", to: "pdf", files: [file] }, () => fillPdfForm(file, changed, flatten), (r) => r.blob.size));
+      const changed = Object.fromEntries(allFillable.filter((f) => !f.readOnly).map((f) => [f.name, values[f.name]!]));
+      setResult(
+        await trackTool(
+          "fill-pdf-form",
+          { from: "pdf", to: "pdf", files: [file] },
+          async () => {
+            // Rearranging pages rebuilds the document, which drops the live
+            // fields: the values are written into the pages instead.
+            const filled = await fillPdfForm(file, changed, flatten || arranged);
+            // Values that could not be drawn stay as live fields, which the rebuild would drop.
+            if (arranged && filled.unsupported.length) throw new Error("arrangedUnsupported");
+            return arranged ? { ...filled, blob: await organizePdfFile(filled.blob, layout) } : filled;
+          },
+          (r) => r.blob.size,
+        ),
+      );
     } catch (e) {
       console.error(e);
-      setError(errorCode(e));
+      if (e instanceof Error && e.message === "arrangedUnsupported") setBlocked(true);
+      else setError(errorCode(e));
     } finally {
       setWorking(false);
     }
@@ -145,7 +185,7 @@ export default function FillPdfFormTool() {
       <div className="flex flex-col gap-4">
         {names.length > 0 && (
           <p role="status" className="rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm">
-            {flatten && !result.flattened ? t("notFlattened", { fields: names.join(", ") }) : t("redrawnByReader", { fields: names.join(", ") })}
+            {(flatten || arranged) && !result.flattened ? t("notFlattened", { fields: names.join(", ") }) : t("redrawnByReader", { fields: names.join(", ") })}
           </p>
         )}
         <ToolResult
@@ -166,7 +206,7 @@ export default function FillPdfFormTool() {
     </Link>
   );
 
-  const pages = [...new Set(fillable.map((f) => f.page ?? -1))].sort((a, b) => (a < 0 ? 1 : b < 0 ? -1 : a - b));
+  const pageNumbers = [...new Set(fillable.map((f) => f.page ?? -1))].sort((a, b) => (a < 0 ? 1 : b < 0 ? -1 : a - b));
 
   function control(f: FormFieldInfo) {
     const id = inputId(f.name);
@@ -302,16 +342,47 @@ export default function FillPdfFormTool() {
         </p>
       )}
       {reading.status === "failed" && <ToolAlert>{te(reading.code)}</ToolAlert>}
-      {reading.status === "ready" && fillable.length === 0 && (
+      {reading.status === "ready" && allFillable.length === 0 && (
         <div role="alert" className="flex flex-col gap-2 rounded-xl border border-brand/20 bg-brand-soft p-4 text-sm">
           <p>{reading.form.xfa ? t("xfaOnly") : t("noFields")}</p>
           <p>{editPdfLink}</p>
         </div>
       )}
-      {reading.status === "ready" && fillable.length > 0 && (
+      {reading.status === "ready" && allFillable.length > 0 && (
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-6">
+          <ChoiceGroup
+            legend={t("view")}
+            hideLegend
+            value={view}
+            onChange={(next) => {
+              if (next === "pages") setThumbsOn(true);
+              setView(next);
+            }}
+            options={[
+              { value: "form", label: t("views.form") },
+              { value: "pages", label: t("views.pages") },
+            ]}
+          />
+          {view === "pages" ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-sm text-muted">{t("pagesHint")}</p>
+              <PageGrid pages={layout} onChange={setLayout} thumbs={thumbs} />
+              {arranged && <p className="text-sm text-muted">{t("arrangedFlatten")}</p>}
+              {lostPages > 0 && (
+                <p role="status" className="rounded-xl bg-warning-soft px-3 py-2 text-sm">
+                  {t("deletedFields", { count: lostPages })}
+                </p>
+              )}
+              <div>
+                <button type="button" className={buttonSecondary} disabled={!arranged} onClick={() => setLayout(identityLayout(pdf.pages ?? 0))}>
+                  {tu("restorePages")}
+                </button>
+              </div>
+            </div>
+          ) : (
+          <>
           <p className="text-sm text-muted">
-            {t("found", { count: fillable.length })} {t("hint")}
+            {t("found", { count: allFillable.length })} {t("hint")}
           </p>
           {reading.form.xfa && <p className="rounded-xl bg-surface-2 px-3 py-2 text-sm">{t("hybridXfa")}</p>}
           {fields.some((f) => f.kind === "signature") && (
@@ -324,7 +395,7 @@ export default function FillPdfFormTool() {
           )}
           <div className="grid gap-6 lg:grid-cols-2">
             <div className="flex flex-col gap-5">
-              {pages.map((page) => (
+              {pageNumbers.map((page) => (
                 <section key={page} className="flex flex-col gap-4" aria-labelledby={`${baseId}-p${page}`}>
                   <h3 id={`${baseId}-p${page}`} className="border-b border-border pb-1 text-sm font-semibold text-muted">
                     {page >= 0 ? tu("pageLabel", { n: page + 1 }) : t("otherFields")}
@@ -375,8 +446,11 @@ export default function FillPdfFormTool() {
               </div>
             </div>
           </div>
-          <Checkbox checked={flatten} onChange={setFlatten} label={t("flatten")} />
-          <p className="-mt-2 text-xs text-muted">{t("flattenHint")}</p>
+          <Checkbox checked={flatten || arranged} onChange={setFlatten} label={t("flatten")} disabled={arranged} />
+          <p className="-mt-2 text-xs text-muted">{arranged ? t("arrangedFlatten") : t("flattenHint")}</p>
+          </>
+          )}
+          {blocked && <ToolAlert>{t("arrangedUnsupported")}</ToolAlert>}
           {error && <ToolAlert>{te(error)}</ToolAlert>}
           <PrimaryButton onClick={save} disabled={working}>
             {working ? tu("working") : tt("action")}

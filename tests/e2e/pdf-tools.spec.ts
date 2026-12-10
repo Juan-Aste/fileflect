@@ -6,6 +6,7 @@ import type { Page } from "@playwright/test";
 import sharp from "sharp";
 import { axeViolations } from "./axe";
 import { tools } from "../../src/config/tools";
+import { formatBytes } from "../../src/lib/format";
 import { locales } from "../../src/i18n/routing";
 import {
   expect,
@@ -297,7 +298,28 @@ test.describe("tool: pdf-page-numbers", () => {
     expect((await inspectPdf(one.buf)).pages).toBe(1);
   });
 
-  test("Chinese numbering is drawn as images with the device's fonts", async ({ page }) => {
+  test("live preview of the first numbered page follows the options", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/es/numerar-paginas-pdf", ["document.pdf"]);
+    const preview = page.getByRole("img", { name: "Vista previa: document.pdf, página 1" });
+    await expect(preview).toBeVisible();
+    const mark = preview.getByTestId("stamp-marks").locator("text");
+    await expect(mark).toHaveText("1");
+    const centerX = async () => {
+      const box = (await mark.boundingBox())!;
+      const svg = (await preview.boundingBox())!;
+      return (box.x + box.width / 2 - svg.x) / svg.width;
+    };
+    expect(await centerX()).toBeCloseTo(0.5, 1);
+    await choose(page, "Página 1 de 10");
+    await choose(page, "Abajo a la derecha");
+    await expect(mark).toHaveText("Página 1 de 3");
+    await expect.poll(centerX).toBeGreaterThan(0.6);
+    // Without a number on the cover, the preview moves to page 2.
+    await choose(page, "Sin número en la primera página (portada)");
+    await expect(page.getByRole("img", { name: "Vista previa: document.pdf, página 2" }).getByTestId("stamp-marks")).toHaveText("Página 1 de 2");
+  });
+
+    test("Chinese numbering is drawn as images with the device's fonts", async ({ page }) => {
     await openWithFiles(page, "/zh/add-page-numbers-to-pdf", ["document.pdf"]);
     await choose(page, "第 1 页，共 10 页");
     const pdf = await pdfOf(page, "添加页码");
@@ -335,7 +357,29 @@ test.describe("tool: pdf-watermark", () => {
     expect(result.error).toContain("Las páginas elegidas no existen");
   });
 
-  test("a Chinese watermark is embedded as an image", async ({ page }) => {
+  test("live preview of the mark follows text, layout, opacity and pages", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/es/marca-de-agua-pdf", ["document.pdf"]);
+    const preview = page.getByTestId("stamp-preview");
+    const marks = preview.getByTestId("stamp-marks");
+    await expect(preview.getByRole("img", { name: "Vista previa: document.pdf, página 1" })).toBeVisible();
+    await expect(marks.locator("text")).toHaveText(["CONFIDENCIAL"]);
+    await expect(marks.locator("text")).toHaveAttribute("transform", /rotate\(-5\d\.\d+\)/);
+    await page.getByRole("textbox", { name: "Texto de la marca de agua" }).fill("BORRADOR");
+    await choose(page, "Horizontal");
+    await expect(marks.locator("text")).toHaveText(["BORRADOR"]);
+    await expect(marks.locator("text")).toHaveAttribute("transform", /rotate\(0\)/);
+    await choose(page, "Mosaico (repetida)");
+    expect(await marks.locator("text").count()).toBeGreaterThan(10);
+    await expect(marks).toHaveAttribute("fill-opacity", "0.3");
+    await page.getByRole("slider").fill("60");
+    await expect(marks).toHaveAttribute("fill-opacity", "0.6");
+    await choose(page, "Solo algunas");
+    await pagesBox(page).fill("2-3");
+    await expect(preview.getByRole("img", { name: "Vista previa: document.pdf, página 2" })).toBeVisible();
+    await expect(marks.locator("text").first()).toHaveText("BORRADOR");
+  });
+
+    test("a Chinese watermark is embedded as an image", async ({ page }) => {
     await openWithFiles(page, "/zh/watermark-pdf", ["document-1page.pdf"]);
     await expect(page.getByRole("textbox", { name: "水印文字" })).toHaveValue("机密");
     const pdf = await pdfOf(page, "添加水印");
@@ -353,6 +397,14 @@ test.describe("tool: pdf-to-text", () => {
     const text = out.buf.toString("utf8");
     for (const n of [1, 2, 3]) expect(text).toContain(`--- Página ${n} ---\n\nFileflect sample page ${n} of 3\nSynthetic text for automated tests.`);
     await expect(page.getByRole("textbox", { name: "Vista previa" })).toHaveValue(/^--- Página 1 ---/);
+  });
+
+  test("shows the file thumbnail and a text preview per PDF before downloading", async ({ page }) => {
+    await openWithFiles(page, "/es/pdf-a-texto", ["document.pdf", "document-1page.pdf"]);
+    await expect(page.locator("main li img").first()).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Extraer texto", exact: true }).click();
+    await expect(page.getByRole("textbox", { name: /Vista previa · document\.txt/ })).toHaveValue(/Fileflect sample page 1 of 3/, { timeout: 30_000 });
+    await expect(page.getByRole("textbox", { name: /Vista previa · document-1page\.txt/ })).toBeVisible();
   });
 
   test("a scan says it needs OCR; a damaged PDF fails", async ({ page }) => {
@@ -420,6 +472,36 @@ test.describe("tool: images-to-pdf", () => {
     expect(pdf.pages).toBe(2);
     expect(pdf.sizes).toEqual(["160×120"]);
   });
+
+  test("shows a thumbnail of each image (HEIC too) and the PDF page follows each turn", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/es/imagenes-a-pdf", ["image.jpg", "photo.heic", "image.png"]);
+    for (const name of ["image.jpg", "photo.heic", "image.png"]) {
+      await expect(page.getByRole("img", { name: `Vista previa de ${name}` })).toBeVisible({ timeout: 30_000 });
+    }
+    expect(await axeViolations(page)).toEqual([]);
+    await choose(page, "Igual a la imagen");
+    await choose(page, "Sin margen");
+    // Turn only the first one (160×120) once: its page goes upright.
+    await page.getByRole("button", { name: "Girar image.jpg 90°" }).click();
+    const first = page.getByRole("img", { name: "Vista previa de image.jpg" });
+    await expect(first).toHaveAttribute("style", /rotate\(90deg\)/);
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+    const pdf = await pdfOf(page, "Crear PDF");
+    expect(pdf.pages).toBe(3);
+    expect(pdf.sizes[0]).toBe("120×160");
+  });
+
+  test("four turns bring the page back and two turns keep the image size", async ({ page }) => {
+    await openWithFiles(page, "/es/imagenes-a-pdf", ["image.webp", "image.gif"]);
+    await choose(page, "Igual a la imagen");
+    await choose(page, "Sin margen");
+    const turn = page.getByRole("button", { name: "Girar image.webp 90°" });
+    for (let i = 0; i < 4; i++) await turn.click();
+    await page.getByRole("button", { name: "Girar image.gif 90°" }).click();
+    await page.getByRole("button", { name: "Girar image.gif 90°" }).click();
+    expect((await pdfOf(page, "Crear PDF")).sizes).toEqual(["160×120"]);
+  });
 });
 
 test.describe("tool: compress-pdf", () => {
@@ -436,6 +518,21 @@ test.describe("tool: compress-pdf", () => {
       expect(buf.length).toBeLessThan(original());
     });
   }
+
+  test("shows the file's first page, then the result's with its weight before and after", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/es/comprimir-pdf", ["document-images.pdf"]);
+    await expect(page.getByRole("img", { name: "Primera página de document-images.pdf" })).toBeVisible({ timeout: 20_000 });
+    expect(await axeViolations(page)).toEqual([]);
+    const result = fileOf(await runTool(page, "Comprimir PDF"));
+    await expect(page.getByRole("img", { name: "Primera página de document-images-compressed.pdf" })).toBeVisible({ timeout: 20_000 });
+    const weights = page.locator("main dl");
+    await expect(weights.locator("dt")).toHaveText(["Antes", "Después"]);
+    await expect(weights.locator("dd")).toHaveText([formatBytes(original(), "es"), formatBytes(result.buf.length, "es")]);
+    await expect(page.getByText(/menos de peso/)).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+  });
 });
 
 test.describe("corrupt inputs end in a visible error", () => {
@@ -496,9 +593,13 @@ test.describe("tool: extract-pdf-images", () => {
     const pdf = await samplePdf();
     await page.goto("/es/extraer-imagenes-pdf", { waitUntil: "networkidle" });
     await page.locator('input[type="file"]').first().setInputFiles(pdf);
+    await expect(page.getByAltText("Primera página de album.pdf")).toBeVisible();
     await page.getByRole("button", { name: "Extraer imágenes", exact: true }).click();
     const links = page.locator("main li a[download]");
     await expect(links).toHaveCount(2, { timeout: 45_000 });
+    // The pictures found are shown before the download (and the file has a first-page thumbnail while it is picked).
+    await expect(page.getByRole("img", { name: "album-p1-1.jpg", exact: true })).toBeVisible();
+    await expect(page.getByRole("img", { name: "album-p1-2.png", exact: true })).toBeVisible();
     const jpg = fileOf(await waitForResult(page, links.nth(0), toolAlert(page)));
     expect(jpg.name).toBe("album-p1-1.jpg");
     expect(jpg.buf.equals(readFileSync(fixturePath("photo.jpg")))).toBe(true);

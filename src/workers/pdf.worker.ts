@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import {
   imagesToPdf,
+  inspectPdf,
   mergePdfs,
   organizePdf,
   pageCount,
@@ -13,13 +14,14 @@ import {
 } from "@/lib/pdf/ops";
 import { compressPdf, type CompressionLevel } from "@/lib/pdf/compress";
 import { browserRecompress } from "@/lib/pdf/recompress-browser";
+import { FALLBACK_FONT } from "@/lib/pdf/stamp-geometry";
 import { addPageNumbers, addWatermark, type PageNumberOptions, type RenderText, type WatermarkOptions } from "@/lib/pdf/stamp";
 import { cropPdf, type Margins } from "@/lib/pdf/crop";
 import { signPdf, type SignaturePlacement } from "@/lib/pdf/sign";
 import { fillForm, readForm, type FormValues } from "@/lib/pdf/form";
 import { applyEdits, rasterizePages, type EditFont, type EditItem } from "@/lib/pdf/edit";
 import { originalJpegs } from "@/lib/pdf/jpegs";
-import { protectPdf, unlockPdf, withoutEncryption, type Permissions, type Qpdf, type QpdfFactory } from "@/lib/pdf/password";
+import { mentionsEncrypt, protectPdf, unlockPdf, withoutEncryption, type Permissions, type Qpdf, type QpdfFactory } from "@/lib/pdf/password";
 import { addTextLayers } from "@/lib/pdf/ocr-layer";
 import { exposeHandlers } from "@/lib/worker-rpc";
 
@@ -40,7 +42,8 @@ const textRenderer = (style: string, family: string): RenderText => async (text,
   const png = new Uint8Array(await (await canvas.convertToBlob({ type: "image/png" })).arrayBuffer());
   return { png, width: width / scale, height: height / scale };
 };
-const SANS = `system-ui, "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif`;
+// The live preview of Watermark and Page numbers draws with the same fonts.
+const SANS = FALLBACK_FONT;
 const renderText = textRenderer("bold", SANS);
 const editRenderers: Record<EditFont, RenderText> = {
   helvetica: textRenderer("normal", SANS),
@@ -64,6 +67,11 @@ const plain = (bytes: Uint8Array) => withoutEncryption(bytes, loadQpdf);
 
 exposeHandlers({
   count: async (bytes: Uint8Array) => ({ result: await pageCount(bytes) }),
+  // pdf-lib can't parse some encrypted files (encrypted object streams): the
+  // /Encrypt mention then decides whether pdf.js should be asked for a password.
+  inspect: async (bytes: Uint8Array) => ({
+    result: await inspectPdf(bytes).catch(() => ({ pages: null, encrypted: mentionsEncrypt(bytes) })),
+  }),
   merge: async (files: Uint8Array[], onProgress) => {
     const result = await mergePdfs(await Promise.all(files.map(plain)), onProgress);
     return { result, transfer: [result.buffer] };

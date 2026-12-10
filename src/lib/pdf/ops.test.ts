@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makePdf, pageWidths as widths } from "../../../tests/helpers/pdf";
-import { PDFDocument } from "pdf-lib";
+import { inflateSync } from "node:zlib";
+import { PDFDocument, PDFRawStream, PDFStream } from "pdf-lib";
 import sharp from "sharp";
 import { imagesToPdf, mergePdfs, organizePdf, pageCount, rotatePdf, splitPdf } from "./ops";
 
@@ -83,6 +84,38 @@ describe("imagesToPdf", () => {
   it("uses A4 in the orientation of each image", async () => {
     const pdf = await imagesToPdf([await image(400, 300, "jpg"), await image(300, 400, "jpg")], { pageSize: "a4", margin: 20 });
     expect(await sizes(pdf)).toEqual([[842, 595], [595, 842]]);
+  });
+
+  it("turns an image on its page: swaps the page size and keeps the margin", async () => {
+    const pdf = await imagesToPdf(
+      [{ ...(await image(400, 300, "jpg")), rotation: 90 }, { ...(await image(400, 300, "png")), rotation: 180 }, { ...(await image(400, 300, "png")), rotation: 270 }],
+      { margin: 10 },
+    );
+    expect(await sizes(pdf)).toEqual([[320, 420], [420, 320], [320, 420]]);
+  });
+
+  it("picks the A4 orientation from the turned image", async () => {
+    const pdf = await imagesToPdf([{ ...(await image(400, 300, "jpg")), rotation: 90 }, { ...(await image(400, 300, "jpg")), rotation: 0 }], { pageSize: "a4", margin: 20 });
+    expect(await sizes(pdf)).toEqual([[595, 842], [842, 595]]);
+  });
+
+  it("draws the image turned clockwise, inside the page", async () => {
+    // pdf-lib turns counter-clockwise: the content stream holds "cos sin -sin cos x y cm" for the opposite angle.
+    const matrices = async (rotation: 0 | 90 | 180 | 270) => {
+      const doc = await PDFDocument.load(await imagesToPdf([{ ...(await image(400, 200, "png")), rotation }], { margin: 10 }));
+      const { Contents } = doc.getPage(0).node.normalizedEntries();
+      // pdf-lib splits the page content into several streams.
+      const stream = Array.from({ length: Contents!.size() }, (_, i) =>
+        inflateSync((Contents!.lookup(i, PDFStream) as PDFRawStream).getContents()).toString("latin1"),
+      ).join("\n");
+      return [...stream.matchAll(/(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) cm/g)].slice(0, 3).map((m) => m.slice(1).map((v) => Math.round(+v) || 0)); // translate, rotate, scale
+    };
+    // The page is 420×220 with a 10 margin; the 400×200 image is drawn 400×200 when upright.
+    expect(await matrices(0)).toEqual([[1, 0, 0, 1, 10, 10], [1, 0, 0, 1, 0, 0], [400, 0, 0, 200, 0, 0]]);
+    // 90° clockwise: the page becomes 220×420 and the top of the image ends up on the right.
+    expect(await matrices(90)).toEqual([[1, 0, 0, 1, 10, 410], [0, -1, 1, 0, 0, 0], [400, 0, 0, 200, 0, 0]]);
+    expect(await matrices(180)).toEqual([[1, 0, 0, 1, 410, 210], [-1, 0, 0, -1, 0, 0], [400, 0, 0, 200, 0, 0]]);
+    expect(await matrices(270)).toEqual([[1, 0, 0, 1, 210, 10], [0, 1, -1, 0, 0, 0], [400, 0, 0, 200, 0, 0]]);
   });
 
   it("adds margins around fitted pages", async () => {

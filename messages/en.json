@@ -1629,8 +1629,8 @@
         "q3": "Does it lose quality?",
         "a3": "With WAV, FLAC or AIFF, no: the clip is saved losslessly (in 16 bits). MP3, M4A and OGG are compressed again at the quality you choose; 192 kbps is practically indistinguishable from the original.",
         "q4": "Is there a limit?",
-        "a4": "One file at a time, up to 200 MB on the free plan (500 MB with Pro) and 3 hours long. It reads the same formats as \"Audio converter\"; M4A/AAC depends on your browser having that decoder.",
-        "a4NoPro": "One file at a time, up to 200 MB and 3 hours long. It reads the same formats as \"Audio converter\"; M4A/AAC depends on your browser having that decoder."
+        "a4": "One file at a time for trimming, up to 200 MB on the free plan (500 MB with Pro) and 3 hours long. It reads the same formats as \"Audio converter\"; M4A/AAC depends on your browser having that decoder. To convert several files at once, use \"Audio converter\".",
+        "a4NoPro": "One file at a time for trimming, up to 200 MB and 3 hours long. It reads the same formats as \"Audio converter\"; M4A/AAC depends on your browser having that decoder. To convert several files at once, use \"Audio converter\"."
       }
     },
     "adjust-audio": {
@@ -1929,10 +1929,16 @@
     "allPages": "All",
     "somePages": "Only some",
     "brokenPdf": "This PDF couldn't be read. Is it damaged or password-protected?",
+    "lockedPdf": "This PDF needs a password to open. Type it to open the file right here: it’s used only on your device and isn’t saved. You can also remove it with “Unlock PDF”.",
+    "openLocked": "Open PDF",
+    "openingLocked": "Opening…",
     "loadingPages": "Generating thumbnails…",
     "dragHint": "Drag the thumbnails to reorder them, or use the buttons.",
     "dragFilesHint": "Drag the files to reorder them, or use the buttons.",
     "firstPageOf": "First page of {name}",
+    "imagePreviewOf": "Preview of {name}",
+    "rotateImage": "Rotate {name} 90°",
+    "noPreviewOf": "No preview of {name}",
     "splitPreview": "How it will be split",
     "splitPart": "PDF {n} · {count, plural, one {# page} other {# pages}}",
     "splitLeftOut": "Left out · {count, plural, one {# page} other {# pages}}",
@@ -1958,6 +1964,7 @@
     "levelRecommended": "Recommended",
     "levelStrong": "Strong (smallest file)",
     "reduced": "{before} → {after} ({percent} smaller)",
+    "reducedBy": "{percent} smaller",
     "alreadyOptimized": "This PDF is already optimized: we couldn't make it smaller.",
     "cancel": "Cancel",
     "limitsMultiple": "Up to {count} files, {size} max each.",
@@ -1965,7 +1972,16 @@
     "preview": "Preview",
     "copy": "Copy",
     "copied": "Copied",
+    "galleryMore": "Showing the first {shown} of {total}; the download has them all.",
+    "mediaOriginal": "Original",
+    "mediaResult": "Result",
+    "mediaNoPlay": "Your browser can't play this format here.",
     "previewTruncated": "The preview only shows the beginning; the downloaded file has everything.",
+    "tablePreview": "Preview of the first rows",
+    "tableEmpty": "The result has no data to show.",
+    "tableMore": "Showing {rows} of {totalRows} rows and {columns} of {totalColumns} columns; the download has everything.",
+    "entriesTitle": "Inside the file ({count})",
+    "entriesMore": "Showing the first {shown} of {total}; the download has them all.",
     "errorAt": "(line {line}, column {column})",
     "pickDeleteHint": "Tap the pages you want to delete, or type their numbers.",
     "pickExtractHint": "Tap the pages you want to extract, or type their numbers.",
@@ -2031,7 +2047,14 @@
     "unitSeconds": "Seconds",
     "unitMilliseconds": "Milliseconds",
     "timeZone": "Time zone",
-    "timeZoneHint": "Used to show the local time and to read dates without a zone."
+    "timeZoneHint": "Used to show the local time and to read dates without a zone.",
+    "pair": "Formats",
+    "pairFrom": "From",
+    "pairTo": "To",
+    "swap": "Swap",
+    "swapPair": "Swap: from {to} to {from}",
+    "viaJson": "{from} → {to} goes through JSON with the same converters.",
+    "convertTo": "Convert to {format}"
   },
   "Email": {
     "subject": "Your Fileflect sign-in link",
@@ -2694,6 +2717,7 @@
     "aboutTitle": "About {tool}",
     "limitsTitle": "Limits",
     "limitSingle": "One file at a time, up to {size}.",
+    "limitSingleTrimAudio": "One file at a time for trimming, up to {size}; to convert several at once, use Audio converter.",
     "limitMultiple": "Up to {count} files at a time, up to {size} each.",
     "limitPro": "With Pro: files up to {size} and up to {count} per batch.",
     "limitProBatch": "With Pro: up to {count} files per batch.",
@@ -2951,6 +2975,12 @@
     "fitCrop": "Crop the edges",
     "fitPad": "Add borders",
     "resizedTo": "{name}: {before} → {after} px",
+    "resizeMaxKb": "Maximum size in KB (optional)",
+    "resizeMaxHint": "Only for JPG, WEBP and AVIF: quality is lowered until the file fits, without changing the pixels. Leave empty for no limit.",
+    "resizeMaxInvalid": "Enter a size of 10 KB or more, or leave it empty.",
+    "resizedMax": "{name}: {before} → {after} px, {size} KB",
+    "resizedMaxMissed": "{name}: {before} → {after} px, but even at the lowest quality it weighs {size} KB (limit: {limit} KB). Try fewer pixels or a higher limit.",
+    "resizedMaxIgnored": "{name}: {before} → {after} px. The size limit was not applied: {format} has no adjustable quality. Choose JPG, WEBP or AVIF.",
     "presets": {
       "instagramSquare": "Instagram square",
       "instagramPortrait": "Instagram portrait",
@@ -2983,6 +3013,10 @@
     "cropLoading": "Preparing the preview…",
     "cropArea": "Crop area: {width} × {height} px from ({x}, {y})",
     "cropKeyboardHint": "Drag the box or its corners. With the keyboard: arrows to move, Shift + arrows to resize.",
+    "cropOrientation": "Rotate and flip",
+    "cropRotateLeft": "Rotate 90° counterclockwise",
+    "cropRotateRight": "Rotate 90° clockwise",
+    "cropOrientationState": "{turn, select, none {Not rotated} right {Rotated 90° clockwise} half {Rotated 180°} left {Rotated 90° counterclockwise} other {}}{mirrored, select, yes {, mirrored} other {}}",
     "crop": {
       "x": "X (px)",
       "y": "Y (px)",
@@ -3074,6 +3108,10 @@
   "SubtitleTools": {
     "paste": "Or paste your subtitles",
     "target": "Convert to",
+    "mode": "Tool",
+    "output": "Output format",
+    "sameFormat": "Same as the original",
+    "timing": "Adjust the timings (optional)",
     "format": {
       "srt": "SRT",
       "vtt": "WebVTT (.vtt)",
@@ -3125,6 +3163,7 @@
     "allPages": "All",
     "somePages": "Only some",
     "rangesSyntax": "Type pages or ranges separated by commas, for example 1-3, 5.",
+    "stampPreview": "Preview: {name}, page {page}",
     "pageHeadings": "Mark where each page starts",
     "pageHeading": "--- Page {n} ---",
     "cropMode": "How to crop",
@@ -3185,7 +3224,13 @@
     "positionValue": "{x}% from the left, {y}% from the top",
     "size": "Signature size: {value}% of the width",
     "prevPage": "Previous page",
-    "nextPage": "Next page"
+    "nextPage": "Next page",
+    "view": "View",
+    "views": {
+      "sign": "Place the signature",
+      "pages": "Organize pages"
+    },
+    "pagesHint": "Rotate, delete or reorder pages before signing. Drag the thumbnails or use the buttons; the signature is placed on the page as it ends up."
   },
   "FontTools": {
     "target": "Convert to",
@@ -3217,7 +3262,8 @@
     "targets": {
       "xlsx": "Excel (XLSX)",
       "ods": "OpenDocument (ODS)",
-      "csv": "CSV"
+      "csv": "CSV",
+      "json": "JSON"
     },
     "delimiter": "CSV separator",
     "delimiterComma": "Comma ( , ) and decimal point",
@@ -3248,7 +3294,22 @@
     "mergedFile": "merged",
     "splitTarget": "Save each sheet as",
     "noteSplit": "One file per sheet, named after it; all of them in a ZIP.",
-    "sheetLoading": "Reading the sheets…"
+    "sheetLoading": "Reading the sheets…",
+    "mode": "What to do",
+    "modes": {
+      "convert": "Convert",
+      "merge": "Merge sheets",
+      "split": "Split sheets"
+    },
+    "froms": {
+      "any": "Any spreadsheet",
+      "sheets": "Excel, XLS or ODS",
+      "excel": "Excel (XLSX, XLS)",
+      "xls": "Excel 97 (XLS)",
+      "ods": "OpenDocument (ODS)",
+      "csv": "CSV or TSV",
+      "json": "JSON"
+    }
   },
   "ArchiveTool": {
     "format": "Format",
@@ -3367,6 +3428,12 @@
     },
     "targetSame": "Same format",
     "gainApplied": "Gain applied: {gain} dB.",
+    "sections": {
+      "trim": "Trim",
+      "adjust": "Channels and sample rate",
+      "normalize": "Normalize"
+    },
+    "trimOneFile": "To trim, keep a single file in the list (remove the others) or close this section to convert them all.",
     "joinNeedsTwo": "Choose at least 2 files; they're joined in the order of the list (use the arrows to change it).",
     "gap": "Silence between tracks",
     "gaps": {
@@ -3381,6 +3448,7 @@
   },
   "VideoTool": {
     "target": "Convert to",
+    "trimOneFile": "To trim, keep a single video in the list (remove the others) or close this section to process them all.",
     "targets": {
       "mp4": "MP4",
       "webm": "WebM",
@@ -3395,6 +3463,7 @@
   },
   "ExtractAudioTool": {
     "original": "Original (no re-encoding)",
+    "trimNote": "A trimmed track is cut and encoded again, so it can't be copied as it is: “Original” becomes MP3.",
     "originalNote": "Copies the audio track as it is in the video: fast and lossless. Processed on your device.",
     "copied": "Audio copied without re-encoding ({codec}).",
     "converted": "Audio converted to {format}."
@@ -3859,7 +3928,16 @@
     "flatten": "Flatten the form (the values are fixed on the page and can no longer be edited)",
     "flattenHint": "Without flattening, the PDF is still a form and can be filled in or corrected again.",
     "notFlattened": "It couldn't be flattened: these fields have characters the form's font can't draw (for example, Chinese or emoji): {fields}. The PDF was saved with the values, not flattened; Chrome, Firefox, Acrobat and Preview show them anyway.",
-    "redrawnByReader": "These fields have characters the form's font can't draw (for example, Chinese or emoji): {fields}. The values were saved and the PDF reader draws them when opening it (Chrome, Firefox, Acrobat and Preview do)."
+    "redrawnByReader": "These fields have characters the form's font can't draw (for example, Chinese or emoji): {fields}. The values were saved and the PDF reader draws them when opening it (Chrome, Firefox, Acrobat and Preview do).",
+    "view": "View",
+    "views": {
+      "form": "Fill in fields",
+      "pages": "Organize pages"
+    },
+    "pagesHint": "Rotate, delete or reorder pages: what you typed in the fields stays on its page. Drag the thumbnails or use the buttons.",
+    "deletedFields": "{count, plural, one {You deleted # page with fields: those fields are not saved.} other {You deleted # pages with fields: those fields are not saved.}}",
+    "arrangedFlatten": "With pages reordered, rotated or deleted, what you typed is written into the pages and the form can no longer be edited.",
+    "arrangedUnsupported": "Some value has characters that can't be written into the page, so it can't be saved with rearranged pages. Go back to “Organize pages” and restore all, or change those values."
   },
   "PdfPptTool": {
     "imagesNote": "Each slide is a picture of the page: it looks just like the PDF, but the text can't be edited.",
