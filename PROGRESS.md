@@ -4460,3 +4460,9 @@ Leídas del código antes de tocar nada.
 - Tests: unitario de convertir con retiming, `tool-modes`, 5 e2e nuevos (SRT desfasado → VTT, ASS → SRT, cambio de modo, 5 idiomas + axe, `@xb`) y los 5 existentes en verde; clickable, layout-shift, families y a11y ok (solo axe de login falla por entorno). CI `check` verde sobre ecf466d, 1 corrida.
 - Revisión (Opus): corregí que los tiempos compartidos quedaran aplicados con la sección cerrada (se abre al pasar a Convertir) y «工具» en zh.
 - Duración ~1 h 20 min. Siguiente: 20.5b (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.5b hecha (Sonnet)
+- Vuelven al índice CSV → PDF, GIF → PDF, ODP → PDF, WEBP → PDF y ODS → PDF (19 → 24 conversiones por idioma), cada una con texto propio en los 5 idiomas (hechos comprobados contra el código: LibreOffice 15 MB/5 archivos; GIF/WEBP en el navegador, primer cuadro, transparencia sobre blanco). La categoría de archivos comprimidos vuelve a `noindex` (`demandedCategories` queda vacío). `docs/seo/indexacion.md` al día (464 → 476 URLs en es/en/pt, cuenta, no medida).
+- Tests: `indexing.test.ts` y `conversions.test.ts` (24 páginas × 5 idiomas, misma forma), `seo-urls.spec.ts` completo en Chromium (5/5), lint, typecheck y build en verde. CI `check` verde sobre c1a0d7e, 1 corrida.
+- Revisión (Opus): corregí una afirmación sin respaldo en WEBP → PDF («orientación correcta de las fotos», solo vale para JPG), «Lettre» en fr y dos nombres/comentarios de tests.
+- Duración ~1 h. Siguiente: 20.6 (Sonnet).
