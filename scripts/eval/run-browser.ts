@@ -1,0 +1,55 @@
+// Browser bench (phase 21.2c). Usage:
+//   npm run build
+//   CHROME_PATH=/usr/bin/google-chrome npx vite-node --config vitest.config.ts scripts/eval/run-browser.ts [family ...]
+// Writes docs/eval/resultados/<family>.json. Families: imagenes-navegador, comprimidos-navegador, cad-png.
+// BASE_URL points it to an already running site; otherwise it starts `next start` on EVAL_PORT (3123).
+import { launchBrowser, runBrowserCase, startSite, type BrowserCase } from "./browser";
+import { archiveBrowserCase, archiveBrowserFixtures, dxfBrowserFixtures, dxfPngCase, imageBrowserGroup } from "./families/navegador";
+import { ROOT } from "./fixtures";
+import { type EvalFixture, type EvalResult, writeResults } from "./lib";
+
+interface Group {
+  cases: BrowserCase[];
+  fixtures: () => Promise<EvalFixture[]>;
+}
+
+const families: Record<string, Group[]> = {
+  "imagenes-navegador": [imageBrowserGroup],
+  "comprimidos-navegador": [{ cases: [archiveBrowserCase], fixtures: archiveBrowserFixtures }],
+  "cad-png": [{ cases: [dxfPngCase], fixtures: dxfBrowserFixtures }],
+};
+
+const wanted = process.argv.slice(2).filter((a) => !a.startsWith("-"));
+const only = process.env.EVAL_ONLY?.split(",");
+const names = wanted.length ? wanted : Object.keys(families);
+for (const n of names) {
+  if (!families[n]) {
+    console.error(`Familia desconocida: ${n} (hay: ${Object.keys(families).join(", ")})`);
+    process.exit(1);
+  }
+}
+
+const site = await startSite();
+const browser = await launchBrowser();
+try {
+  for (const name of names) {
+    const results: EvalResult[] = [];
+    for (const group of families[name]!) {
+      const fixtures = await group.fixtures();
+      for (const fixture of fixtures) {
+        for (const c of group.cases) {
+          if (c.applies && !c.applies(fixture)) continue;
+          if (only && !only.some((o) => c.tool.includes(o) || fixture.name.includes(o))) continue;
+          const r = await runBrowserCase(browser, site.baseURL, c, fixture);
+          results.push(r);
+          const mark = r.outcome === "ok" ? (r.validation?.valid ? "ok " : "MAL") : "err";
+          console.log(`${mark} ${name}/${c.tool} ← ${fixture.name} (${r.ms} ms) ${r.error ?? r.validation?.detail ?? ""}`);
+        }
+      }
+    }
+    console.log(`→ ${writeResults(ROOT, name, results)}`);
+  }
+} finally {
+  await browser.close();
+  site.stop();
+}
