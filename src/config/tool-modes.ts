@@ -8,6 +8,9 @@ import type { ToolId } from "./tools";
 export const unifiedTools = {
   "pdf-pages": ["organize-pdf", "rotate-pdf", "delete-pdf-pages", "extract-pdf-pages"],
   "data-convert": ["json-to-csv", "csv-to-json", "json-to-yaml", "yaml-to-json", "json-to-toml", "toml-to-json", "json-to-xml", "xml-to-json"],
+  sheets: [
+    "spreadsheet-converter", "excel-to-csv", "csv-to-excel", "xls-to-xlsx", "excel-to-ods", "ods-to-excel", "excel-to-json", "json-to-excel", "merge-excel", "split-excel",
+  ],
 } as const satisfies Record<string, readonly ToolId[]>;
 
 export type UnifiedToolId = keyof typeof unifiedTools;

@@ -3242,7 +3242,8 @@
     "targets": {
       "xlsx": "Excel (XLSX)",
       "ods": "OpenDocument (ODS)",
-      "csv": "CSV"
+      "csv": "CSV",
+      "json": "JSON"
     },
     "delimiter": "Séparateur du CSV",
     "delimiterComma": "Virgule ( , ) et point décimal",
@@ -3273,7 +3274,22 @@
     "mergedFile": "fusion",
     "splitTarget": "Enregistrer chaque feuille en",
     "noteSplit": "Un fichier par feuille, portant son nom ; toutes ensemble dans un ZIP.",
-    "sheetLoading": "Lecture des feuilles…"
+    "sheetLoading": "Lecture des feuilles…",
+    "mode": "Que faire",
+    "modes": {
+      "convert": "Convertir",
+      "merge": "Fusionner des feuilles",
+      "split": "Séparer les feuilles"
+    },
+    "froms": {
+      "any": "N'importe quel tableur",
+      "sheets": "Excel, XLS ou ODS",
+      "excel": "Excel (XLSX, XLS)",
+      "xls": "Excel 97 (XLS)",
+      "ods": "OpenDocument (ODS)",
+      "csv": "CSV ou TSV",
+      "json": "JSON"
+    }
   },
   "ArchiveTool": {
     "format": "Format",

@@ -28,4 +28,11 @@ describe("unified tools", () => {
       ["json-to-csv", "csv-to-json", "json-to-yaml", "yaml-to-json", "json-to-toml", "toml-to-json", "json-to-xml", "xml-to-json"].sort(),
     );
   });
+
+  it("put every spreadsheet page in the spreadsheet tool", () => {
+    expect([...unifiedTools.sheets].sort()).toEqual(
+      ["spreadsheet-converter", "excel-to-csv", "csv-to-excel", "xls-to-xlsx", "excel-to-ods", "ods-to-excel", "excel-to-json", "json-to-excel", "merge-excel", "split-excel"].sort(),
+    );
+    expect(modeSiblings("merge-excel")).toContain("split-excel");
+  });
 });

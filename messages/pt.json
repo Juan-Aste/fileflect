@@ -3242,7 +3242,8 @@
     "targets": {
       "xlsx": "Excel (XLSX)",
       "ods": "OpenDocument (ODS)",
-      "csv": "CSV"
+      "csv": "CSV",
+      "json": "JSON"
     },
     "delimiter": "Separador do CSV",
     "delimiterComma": "Vírgula ( , ) e ponto decimal",
@@ -3273,7 +3274,22 @@
     "mergedFile": "juntado",
     "splitTarget": "Salvar cada planilha como",
     "noteSplit": "Um arquivo por planilha, com o nome dela; todas juntas em um ZIP.",
-    "sheetLoading": "Lendo as planilhas…"
+    "sheetLoading": "Lendo as planilhas…",
+    "mode": "O que fazer",
+    "modes": {
+      "convert": "Converter",
+      "merge": "Unir planilhas",
+      "split": "Separar planilhas"
+    },
+    "froms": {
+      "any": "Qualquer planilha",
+      "sheets": "Excel, XLS ou ODS",
+      "excel": "Excel (XLSX, XLS)",
+      "xls": "Excel 97 (XLS)",
+      "ods": "OpenDocument (ODS)",
+      "csv": "CSV ou TSV",
+      "json": "JSON"
+    }
   },
   "ArchiveTool": {
     "format": "Formato",

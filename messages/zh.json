@@ -3242,7 +3242,8 @@
     "targets": {
       "xlsx": "Excel（XLSX）",
       "ods": "OpenDocument（ODS）",
-      "csv": "CSV"
+      "csv": "CSV",
+      "json": "JSON"
     },
     "delimiter": "CSV 分隔符",
     "delimiterComma": "逗号（,）和小数点",
@@ -3273,7 +3274,22 @@
     "mergedFile": "merged",
     "splitTarget": "每个工作表保存为",
     "noteSplit": "每个工作表一个文件，以其名称命名；全部打包为 ZIP。",
-    "sheetLoading": "正在读取工作表…"
+    "sheetLoading": "正在读取工作表…",
+    "mode": "要做什么",
+    "modes": {
+      "convert": "转换",
+      "merge": "合并工作表",
+      "split": "拆分工作表"
+    },
+    "froms": {
+      "any": "任意电子表格",
+      "sheets": "Excel、XLS 或 ODS",
+      "excel": "Excel（XLSX、XLS）",
+      "xls": "Excel 97（XLS）",
+      "ods": "OpenDocument（ODS）",
+      "csv": "CSV 或 TSV",
+      "json": "JSON"
+    }
   },
   "ArchiveTool": {
     "format": "格式",

@@ -3,6 +3,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { strFromU8, unzipSync } from "fflate";
+import { tools } from "../../src/config/tools";
+import { locales } from "../../src/i18n/routing";
+import { axeViolations } from "./axe";
 import { expect, fileOf, openWithFiles, runTool, test } from "./support";
 
 test.afterEach(({ serverCalls }) => {
@@ -14,7 +17,7 @@ const choose = (page: import("@playwright/test").Page, label: string) => page.lo
 test.describe("tool: spreadsheet-converter", () => {
   test("a two-sheet workbook becomes one CSV per sheet for Excel in Spanish", { tag: "@xb" }, async ({ page }) => {
     await openWithFiles(page, "/es/convertir-hoja-de-calculo", ["workbook.xlsx"]);
-    await choose(page, "CSV");
+    await page.getByLabel("A", { exact: true }).selectOption("csv");
     await choose(page, "Punto y coma");
     await page.getByRole("button", { name: "Convertir", exact: true }).click();
     await expect(page.getByRole("button", { name: /ZIP/ })).toBeVisible({ timeout: 45_000 });
@@ -38,7 +41,7 @@ test.describe("tool: spreadsheet-converter", () => {
     await page.getByRole("button", { name: /Start over/ }).click();
     await page.locator('input[type="file"]').first().setInputFiles(join(__dirname, "..", "fixtures", "workbook.ods"));
     await page.waitForFunction(() => !document.body.innerText.includes("Detect"), null, { timeout: 15_000 });
-    await choose(page, "Excel (XLSX)");
+    await page.getByLabel("To", { exact: true }).selectOption("xlsx");
     const out = fileOf(await runTool(page, "Convert"));
     const book = unzipSync(new Uint8Array(out.buf));
     expect(strFromU8(book["xl/workbook.xml"]!)).toMatch(/name="Ventas"[\s\S]*name="Notas"/);
@@ -251,5 +254,54 @@ test.describe("tool: split-excel", () => {
     expect(strFromU8(book["xl/workbook.xml"]!)).toMatch(/<sheet [^>]*name="Notas"/);
     expect(strFromU8(book["xl/workbook.xml"]!).match(/<sheet /g)).toHaveLength(1);
     expect(strFromU8(book["xl/worksheets/sheet1.xml"]!) + strFromU8(book["xl/sharedStrings.xml"] ?? new Uint8Array())).toContain("segunda hoja ñ");
+  });
+});
+
+test.describe("sheets: mode, from and to", () => {
+  const pairs = {
+    "spreadsheet-converter": ["any", "xlsx"],
+    "excel-to-csv": ["sheets", "csv"],
+    "csv-to-excel": ["csv", "xlsx"],
+    "xls-to-xlsx": ["xls", "xlsx"],
+    "excel-to-ods": ["excel", "ods"],
+    "ods-to-excel": ["ods", "xlsx"],
+    "excel-to-json": ["sheets", "json"],
+    "json-to-excel": ["json", "xlsx"],
+  } as const;
+
+  test("each conversion page opens its pair and each other page its mode, in every language", async ({ page }) => {
+    test.setTimeout(240_000);
+    for (const locale of locales) {
+      for (const [id, [from, to]] of Object.entries(pairs) as [keyof typeof pairs, readonly [string, string]][]) {
+        await page.goto(`/${locale}/${tools[id].slugs[locale]}`, { waitUntil: "networkidle" });
+        await expect(page.locator("main select").nth(0), `${locale} ${id}`).toHaveValue(from);
+        await expect(page.locator("main select").nth(1), `${locale} ${id}`).toHaveValue(to);
+      }
+      for (const id of ["merge-excel", "split-excel"] as const) {
+        await page.goto(`/${locale}/${tools[id].slugs[locale]}`, { waitUntil: "networkidle" });
+        await expect(page.locator("main select"), `${locale} ${id}`).toHaveCount(0);
+        await expect(page.locator('main input[type="radio"]:checked').first(), `${locale} ${id}`).toBeVisible();
+      }
+    }
+  });
+
+  test("switching the mode keeps the workbook: convert to CSV, then split into XLSX files", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/es/excel-a-csv", ["workbook.xlsx"]);
+    expect(await axeViolations(page)).toEqual([]);
+    await choose(page, "Separar hojas");
+    await expect(page.getByRole("button", { name: "Separar hojas", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Separar hojas", exact: true }).click();
+    await expect(page.getByRole("button", { name: /ZIP/ })).toBeVisible({ timeout: 45_000 });
+    const links = page.locator("main a[download]");
+    expect(await links.evaluateAll((all) => all.map((a) => a.getAttribute("download")))).toEqual(["workbook-Ventas.xlsx", "workbook-Notas.xlsx"]);
+  });
+
+  test("swapping ODS → XLSX gives XLSX → ODS, and JSON can be picked as the target", async ({ page }) => {
+    await page.goto("/en/ods-to-excel", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: /^Swap/ }).click();
+    await expect(page.locator("main select").nth(0)).toHaveValue("excel");
+    await expect(page.locator("main select").nth(1)).toHaveValue("ods");
+    await page.getByLabel("To", { exact: true }).selectOption("json");
+    await expect(page.locator("main select").nth(1)).toHaveValue("json");
   });
 });
