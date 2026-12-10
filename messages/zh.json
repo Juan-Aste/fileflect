@@ -3421,6 +3421,12 @@
     },
     "targetSame": "保持原格式",
     "gainApplied": "已应用增益：{gain} dB。",
+    "sections": {
+      "trim": "剪切",
+      "adjust": "声道和采样率",
+      "normalize": "标准化"
+    },
+    "trimOneFile": "剪切时列表中只能保留一个文件（移除其他文件），或关闭此部分以转换所有文件。",
     "joinNeedsTwo": "请至少选择 2 个文件；按列表顺序合并（可用箭头调整）。",
     "gap": "音轨之间的静音",
     "gaps": {

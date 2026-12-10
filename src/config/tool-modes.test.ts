@@ -35,4 +35,9 @@ describe("unified tools", () => {
     );
     expect(modeSiblings("merge-excel")).toContain("split-excel");
   });
+
+  it("put converting, trimming, adjusting and normalizing audio in one tool, with joining apart", () => {
+    expect(modeSiblings("trim-audio")).toEqual(["audio-converter", "adjust-audio", "normalize-audio"]);
+    expect(modeSiblings("join-audio")).toEqual([]);
+  });
 });

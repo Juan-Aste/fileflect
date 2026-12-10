@@ -3421,6 +3421,12 @@
     },
     "targetSame": "Même format",
     "gainApplied": "Gain appliqué : {gain} dB.",
+    "sections": {
+      "trim": "Couper",
+      "adjust": "Canaux et fréquence",
+      "normalize": "Normaliser"
+    },
+    "trimOneFile": "Pour couper, gardez un seul fichier dans la liste (retirez les autres) ou fermez cette section pour tous les convertir.",
     "joinNeedsTwo": "Choisissez au moins 2 fichiers ; ils sont assemblés dans l’ordre de la liste (utilisez les flèches pour le changer).",
     "gap": "Silence entre les pistes",
     "gaps": {

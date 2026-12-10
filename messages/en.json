@@ -3421,6 +3421,12 @@
     },
     "targetSame": "Same format",
     "gainApplied": "Gain applied: {gain} dB.",
+    "sections": {
+      "trim": "Trim",
+      "adjust": "Channels and sample rate",
+      "normalize": "Normalize"
+    },
+    "trimOneFile": "To trim, keep a single file in the list (remove the others) or close this section to convert them all.",
     "joinNeedsTwo": "Choose at least 2 files; they're joined in the order of the list (use the arrows to change it).",
     "gap": "Silence between tracks",
     "gaps": {

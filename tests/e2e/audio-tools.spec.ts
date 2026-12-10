@@ -6,6 +6,9 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { tools } from "../../src/config/tools";
+import { locales } from "../../src/i18n/routing";
+import { axeViolations } from "./axe";
 import { expect, fileOf, openWithFiles, runTool, test, toolAlert, unzipEntries, waitForResult } from "./support";
 
 const hasFfmpeg = (() => {
@@ -364,6 +367,64 @@ test.describe("tool: normalize-audio", () => {
     expect(Math.abs(v.mean + 16), `mean ${v.mean} dB`).toBeLessThan(1);
     expect(v.max).toBeLessThanOrEqual(-0.5);
     expectTones(probe(out.buf, out.name));
+  });
+});
+
+// Convert, trim, adjust and normalize are one tool with optional sections
+// (phase 20.4g): each URL opens its section; opening or closing one keeps the files.
+test.describe("audio tool: sections", () => {
+  const section = (page: import("@playwright/test").Page, name: string) => page.getByRole("button", { name, exact: true });
+
+  test("each page opens its section, in every language", async ({ page }) => {
+    test.setTimeout(240_000);
+    const pages = { "audio-converter": [], "trim-audio": [0], "adjust-audio": [1], "normalize-audio": [2] } as const;
+    for (const locale of locales) {
+      for (const [id, expanded] of Object.entries(pages) as [keyof typeof pages, readonly number[]][]) {
+        await openWithFiles(page, `/${locale}/${tools[id].slugs[locale]}`, ["audio.mp3"]);
+        const toggles = page.locator("main button[aria-expanded]");
+        await expect(toggles, `${locale} ${id}`).toHaveCount(3);
+        for (const i of [0, 1, 2]) await expect(toggles.nth(i), `${locale} ${id} section ${i}`).toHaveAttribute("aria-expanded", String(expanded.includes(i)));
+      }
+    }
+  });
+
+  test("trim + normalize + MP3 in one pass, with the sections opened on the converter", { tag: "@xb" }, async ({ page }) => {
+    test.skip(!hasFfmpeg, "needs ffmpeg/ffprobe to check the output");
+    await openWithFiles(page, "/en/audio-converter", ["audio.wav"]);
+    expect(await axeViolations(page)).toEqual([]);
+    await section(page, "Trim").click();
+    await section(page, "Normalize").click();
+    await expect(section(page, "Trim")).toHaveAttribute("aria-expanded", "true");
+    const end = page.getByRole("textbox", { name: "End" });
+    await expect(end).toHaveValue("0:02.0", { timeout: 20_000 });
+    await page.getByRole("textbox", { name: "Start" }).fill("0:00.5");
+    await end.fill("0:01.5");
+    await page.getByText("Peak level", { exact: true }).click();
+    await page.getByText("MP3", { exact: true }).click();
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "light" });
+    // Two sections open: the button keeps the page's own action.
+    const out = fileOf(await runTool(page, "Convert audio"));
+    expect(out.name).toBe("audio.mp3");
+    await expect(page.locator("main")).toContainText("Trimmed from 0:00.5 to 0:01.5");
+    await expect(page.locator("main")).toContainText("Gain applied:");
+    const p = probe(out.buf, out.name);
+    expect(p).toMatchObject({ format: "mp3", codec: "mp3", channels: 2 });
+    expect(Math.abs(p.duration - 1), `lasts ${p.duration} s`).toBeLessThan(0.1);
+    // MP3 encoding moves the peak a little around -1 dB.
+    expect(Math.abs(volume(out.buf, out.name).max + 1)).toBeLessThan(0.6);
+    expectTones(p);
+  });
+
+  test("closing trim keeps the files; trim asks for one file when there are several", async ({ page }) => {
+    await openWithFiles(page, "/es/recortar-audio", ["audio.wav", "audio.mp3"]);
+    await expect(page.locator("main")).toContainText("deja un solo archivo");
+    await expect(page.getByRole("button", { name: "Recortar audio", exact: true })).toBeDisabled();
+    await section(page, "Recortar").click();
+    await expect(section(page, "Recortar")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByRole("button", { name: "Convertir audio", exact: true })).toBeEnabled();
+    await expect(page.locator("main li").filter({ hasText: /^audio\.(wav|mp3)/ })).toHaveCount(2);
   });
 });
 
