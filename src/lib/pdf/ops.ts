@@ -20,6 +20,12 @@ export async function pageCount(bytes: Uint8Array): Promise<number> {
   return (await load(bytes)).getPageCount();
 }
 
+/** Page count and whether the file is encrypted (open password or only permissions). */
+export async function inspectPdf(bytes: Uint8Array): Promise<{ pages: number; encrypted: boolean }> {
+  const doc = await load(bytes);
+  return { pages: doc.getPageCount(), encrypted: doc.isEncrypted };
+}
+
 /** Merges documents in the given order. */
 export async function mergePdfs(files: readonly Uint8Array[], onProgress?: Progress): Promise<Uint8Array> {
   const out = await PDFDocument.create({ updateMetadata: false });

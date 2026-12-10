@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import {
   imagesToPdf,
+  inspectPdf,
   mergePdfs,
   organizePdf,
   pageCount,
@@ -20,7 +21,7 @@ import { signPdf, type SignaturePlacement } from "@/lib/pdf/sign";
 import { fillForm, readForm, type FormValues } from "@/lib/pdf/form";
 import { applyEdits, rasterizePages, type EditFont, type EditItem } from "@/lib/pdf/edit";
 import { originalJpegs } from "@/lib/pdf/jpegs";
-import { protectPdf, unlockPdf, withoutEncryption, type Permissions, type Qpdf, type QpdfFactory } from "@/lib/pdf/password";
+import { mentionsEncrypt, protectPdf, unlockPdf, withoutEncryption, type Permissions, type Qpdf, type QpdfFactory } from "@/lib/pdf/password";
 import { addTextLayers } from "@/lib/pdf/ocr-layer";
 import { exposeHandlers } from "@/lib/worker-rpc";
 
@@ -66,6 +67,11 @@ const plain = (bytes: Uint8Array) => withoutEncryption(bytes, loadQpdf);
 
 exposeHandlers({
   count: async (bytes: Uint8Array) => ({ result: await pageCount(bytes) }),
+  // pdf-lib can't parse some encrypted files (encrypted object streams): the
+  // /Encrypt mention then decides whether pdf.js should be asked for a password.
+  inspect: async (bytes: Uint8Array) => ({
+    result: await inspectPdf(bytes).catch(() => ({ pages: null, encrypted: mentionsEncrypt(bytes) })),
+  }),
   merge: async (files: Uint8Array[], onProgress) => {
     const result = await mergePdfs(await Promise.all(files.map(plain)), onProgress);
     return { result, transfer: [result.buffer] };

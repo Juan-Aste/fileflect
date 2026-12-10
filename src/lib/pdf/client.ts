@@ -33,6 +33,18 @@ export async function countPdfPages(file: Blob): Promise<number> {
   return call<number>("count", bytes, { transfer: [bytes.buffer] });
 }
 
+export interface PdfFacts {
+  /** null when pdf-lib can't read the file. */
+  pages: number | null;
+  encrypted: boolean;
+}
+
+/** Page count and whether the PDF is encrypted (pdf-lib reads the structure only, without qpdf). */
+export async function inspectPdfFile(file: Blob): Promise<PdfFacts> {
+  const bytes = await bytesOf(file);
+  return call<PdfFacts>("inspect", bytes, { transfer: [bytes.buffer] });
+}
+
 export async function mergePdfFiles(files: readonly Blob[], onProgress?: (p: number) => void) {
   const buffers = await Promise.all(files.map(bytesOf));
   const result = await call<Uint8Array>("merge", buffers, {

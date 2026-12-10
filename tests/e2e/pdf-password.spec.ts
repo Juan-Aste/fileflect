@@ -1,31 +1,10 @@
 // Protect and unlock PDF: the outputs are opened with pdf.js (with and without
 // the password) and pdf-lib; encrypted inputs are made here with qpdf in Node.
-import { readFileSync, writeFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
 import type { Page } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import { axeViolations } from "./axe";
+import { encrypted } from "./encrypted";
 import { expect, fileOf, fixturePath, inspectPdf, runTool, test, toolAlert, waitForResult } from "./support";
-
-interface Qpdf {
-  callMain(args: string[]): number;
-  FS: { writeFile(path: string, data: Uint8Array): void; readFile(path: string): Uint8Array };
-}
-const nodeRequire = createRequire(__filename);
-const qpdfJs = nodeRequire.resolve("@neslinesli93/qpdf-wasm");
-
-/** Encrypts a fixture with qpdf (AES-256) into the test's output folder. */
-async function encrypted(fixture: string, user: string, owner: string, extra: string[] = []) {
-  const create = nodeRequire(qpdfJs) as (options: object) => Promise<Qpdf>;
-  const qpdf = await create({ locateFile: () => join(dirname(qpdfJs), "qpdf.wasm"), print: () => {}, printErr: () => {} });
-  qpdf.FS.writeFile("/in.pdf", readFileSync(fixturePath(fixture)));
-  const code = qpdf.callMain(["--encrypt", `--user-password=${user}`, `--owner-password=${owner}`, "--bits=256", ...extra, "--", "/in.pdf", "/out.pdf"]);
-  expect(code).toBe(0);
-  const path = test.info().outputPath(`locked-${fixture}`);
-  writeFileSync(path, qpdf.FS.readFile("/out.pdf"));
-  return path;
-}
 
 async function pick(page: Page, path: string, files: string[]) {
   await page.goto(path, { waitUntil: "networkidle" });

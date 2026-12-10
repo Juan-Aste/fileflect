@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { mergePdfs } from "./ops";
+import { inspectPdf, mergePdfs } from "./ops";
 import { mentionsEncrypt, protectPdf, unlockPdf, withoutEncryption, type Qpdf, type QpdfFactory } from "./password";
 
 const fixture = (name: string) => new Uint8Array(readFileSync(join(__dirname, "../../../tests/fixtures", name)));
@@ -27,6 +27,14 @@ async function text(bytes: Uint8Array, password?: string) {
   const content = await page.getTextContent();
   return content.items.map((item) => ("str" in item ? item.str : "")).join("");
 }
+
+describe("inspectPdf", () => {
+  it("counts the pages of a locked PDF and says it is encrypted, without qpdf", async () => {
+    expect(await inspectPdf(fixture("document.pdf"))).toEqual({ pages: 3, encrypted: false });
+    const locked = await protectPdf(fixture("document.pdf"), "clave", all, load);
+    expect(await inspectPdf(locked)).toEqual({ pages: 3, encrypted: true });
+  });
+});
 
 describe("protectPdf", () => {
   it("encrypts with AES-256: pdf.js needs the password, then reads the same pages", async () => {
