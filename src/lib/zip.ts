@@ -36,3 +36,15 @@ export async function zipBlobs(files: readonly { name: string; blob: Blob }[]): 
   const zip = createZip(entries);
   return new Blob([zip.slice().buffer], { type: "application/zip" });
 }
+
+/**
+ * A safe entry name: one path segment, no control characters, no separators
+ * (so nothing can climb out of the folder it's extracted to).
+ */
+export function entryName(name: string): string {
+  const clean = name
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    .replace(/[\\/]+/g, "_")
+    .trim();
+  return clean === "" || clean === "." || clean === ".." ? "file" : clean;
+}

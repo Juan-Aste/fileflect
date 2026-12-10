@@ -2,6 +2,7 @@
 // without a DOM: input checks, the run lifecycle and the result summary.
 
 import type { ApiErrorCode } from "@/lib/api-errors";
+import type { TablePreview } from "@/lib/sheet/sheet";
 
 export interface ShellInputLimits {
   /** Lower-case extensions without the dot, e.g. ["json", "csv"]. Empty = any. */
@@ -65,6 +66,10 @@ export type ShellOutput =
       blob: Blob;
       /** Text outputs shown in the page (with a copy button) besides the download. */
       preview?: string;
+      /** The first rows of a spreadsheet result, shown as a table before the download. */
+      table?: TablePreview;
+      /** What an archive holds (names and sizes), shown as a list before the download. */
+      entries?: { name: string; size: number }[];
       /** A verdict shown with the result, e.g. whether a checksum matches. */
       message?: { ok: boolean; text: string };
       /** An image result shown as a before/after comparison with this picture of the input. */

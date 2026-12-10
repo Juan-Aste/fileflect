@@ -312,20 +312,48 @@ export function convertSpreadsheet(bytes: Uint8Array, name: string, options: She
   return [{ sheet: "", bytes: new Uint8Array(out) }];
 }
 
+/** Rows and columns holding data (trailing empty ones not counted). */
+function summarize(name: string, rows: Cell[][]): SheetSummary {
+  let last = -1;
+  let columns = 0;
+  rows.forEach((row, i) => {
+    const width = (row ?? []).reduce((w, cell, j) => (cell && cell.v !== undefined && cell.v !== null && cell.v !== "" ? j + 1 : w), 0);
+    if (width > 0) last = i;
+    columns = Math.max(columns, width);
+  });
+  return { name, rows: last + 1, columns };
+}
+
 /** The sheets of a workbook (CSV and JSON give one), for picking which to convert. */
 export function listSheets(bytes: Uint8Array, name: string): SheetSummary[] {
   const book = readBook(bytes, name);
-  return book.SheetNames.map((sheet) => {
-    const rows = rowsOf(book.Sheets[sheet]!);
-    let last = -1;
-    let columns = 0;
-    rows.forEach((row, i) => {
-      const width = (row ?? []).reduce((w, cell, j) => (cell && cell.v !== undefined && cell.v !== null && cell.v !== "" ? j + 1 : w), 0);
-      if (width > 0) last = i;
-      columns = Math.max(columns, width);
-    });
-    return { name: sheet, rows: last + 1, columns };
-  });
+  return book.SheetNames.map((sheet) => summarize(sheet, rowsOf(book.Sheets[sheet]!)));
+}
+
+/** The first rows of a sheet as text, to show the result before the download. */
+export interface TablePreview {
+  sheet: string;
+  rows: string[][];
+  /** Rows and columns holding data in the whole sheet (`rows` is only its top-left corner). */
+  totalRows: number;
+  totalColumns: number;
+}
+
+/** Rows and columns of the table shown before the download. */
+export const PREVIEW_ROWS = 20;
+export const PREVIEW_COLUMNS = 12;
+
+/** The top-left corner of the first sheet that holds data (the first sheet when none does). */
+export function previewTable(bytes: Uint8Array, name: string): TablePreview {
+  const book = readBook(bytes, name);
+  const sheets = book.SheetNames.map((sheet) => ({ sheet, rows: rowsOf(book.Sheets[sheet]!) }));
+  const summaries = sheets.map((s) => summarize(s.sheet, s.rows));
+  const index = Math.max(0, summaries.findIndex((s) => s.rows > 0));
+  const { sheet = "", rows = [] } = sheets[index] ?? {};
+  const { rows: totalRows = 0, columns: totalColumns = 0 } = summaries[index] ?? {};
+  const width = Math.min(PREVIEW_COLUMNS, totalColumns);
+  const corner = rows.slice(0, Math.min(PREVIEW_ROWS, totalRows)).map((row) => Array.from({ length: width }, (_, j) => cellText(row?.[j], false)));
+  return { sheet, rows: corner, totalRows, totalColumns };
 }
 
 /** Tables read elsewhere (PDF to Excel) as an XLSX, or one CSV per sheet. */

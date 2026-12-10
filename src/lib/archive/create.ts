@@ -1,6 +1,8 @@
 import { gzipSync, zipSync, type Zippable } from "fflate";
 import { ConversionError } from "@/lib/convert-error";
-import { uniqueNames } from "@/lib/zip";
+import { entryName, uniqueNames } from "@/lib/zip";
+
+export { entryName };
 
 // Creates ZIP, TAR and TAR.GZ archives from the picked files, in the data
 // worker. Everything is built in memory, so the total size is capped.
@@ -32,18 +34,6 @@ const compressed = new Set([
   "odt", "ods", "odp", "epub", "woff", "woff2", "jar", "apk",
 ]);
 const extension = (name: string) => name.slice(name.lastIndexOf(".") + 1).toLowerCase();
-
-/**
- * A safe entry name: one path segment, no control characters, no separators
- * (so nothing can climb out of the folder it's extracted to).
- */
-export function entryName(name: string): string {
-  const clean = name
-    .replace(/[\u0000-\u001f\u007f]/g, "")
-    .replace(/[\\/]+/g, "_")
-    .trim();
-  return clean === "" || clean === "." || clean === ".." ? "file" : clean;
-}
 
 export function createArchive(entries: readonly ArchiveEntry[], options: ArchiveOptions): Uint8Array {
   if (entries.length === 0) throw new ConversionError("invalidRequest");

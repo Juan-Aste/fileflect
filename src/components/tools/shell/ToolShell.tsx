@@ -16,11 +16,13 @@ import { saveBlob } from "@/lib/download";
 import { formatBytes } from "@/lib/format";
 import { createUrlRegistry } from "@/lib/jobs";
 import { zipBlobs } from "@/lib/zip";
+import PdfFilePreview from "../PdfFilePreview";
 import PrimaryButton from "../PrimaryButton";
 import ProgressBar from "../ProgressBar";
 import ToolAlert from "../ToolAlert";
 import MediaPlayers, { type MediaItem } from "./MediaPlayers";
 import BeforeAfter from "./BeforeAfter";
+import ResultTable, { EntryList } from "./ResultTable";
 import OutputGallery, { type GalleryItem } from "./OutputGallery";
 import {
   checkInputs,
@@ -75,6 +77,8 @@ interface Props {
   textPreviews?: boolean;
   /** Image results are shown as a grid of pictures before the download (one picture per output file). */
   imageGrid?: boolean;
+  /** PDF results get a thumbnail of their first page before the download (the first few of them). */
+  pdfPreviews?: boolean;
   /** Audio and video results (and the original, with one file) get a player before the download. */
   players?: boolean;
   /** Tools that upload to our server get the plan's server limits. */
@@ -120,7 +124,7 @@ const MAX_PLAYERS = 4;
  * cancel, then the outputs with individual downloads or one ZIP. Limits shown
  * to the user are the ones enforced (plan limits, or the tool's own).
  */
-export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, textPreviews = false, imageGrid = false, players = false, engine = "browser" }: Props) {
+export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, textPreviews = false, imageGrid = false, players = false, pdfPreviews = false, engine = "browser" }: Props) {
   const t = useTranslations("ToolUi");
   const tc = useTranslations("Common");
   const tconv = useTranslations("Converter");
@@ -323,6 +327,26 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
           {state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.preview !== undefined && (
             <TextPreview text={state.outputs[0]!.preview} />
           )}
+          {pdfPreviews && state.outputs.some((o) => o.kind === "file" && o.blob.type === "application/pdf") && (
+            <ul className="flex flex-wrap gap-4">
+              {state.outputs
+                .flatMap((o) => (o.kind === "file" && o.blob.type === "application/pdf" ? [o] : []))
+                .slice(0, MAX_PLAYERS)
+                .map((o, i) => (
+                  <li key={`${i}-${o.name}`} className="flex min-w-0 max-w-full items-center gap-3">
+                    <PdfFilePreview file={o.blob} name={o.name} size="lg" />
+                    <span className="min-w-0 break-all text-sm text-muted">{o.name}</span>
+                  </li>
+                ))}
+            </ul>
+          )}
+          {state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.table && <ResultTable table={state.outputs[0]!.table} />}
+          {state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.entries && <EntryList entries={state.outputs[0]!.entries} />}
+          {textPreviews &&
+            state.outputs.length > 1 &&
+            state.outputs.flatMap((o) => (o.kind === "file" && o.table ? [o] : [])).slice(0, MAX_TEXT_PREVIEWS).map((o, i) => (
+              <ResultTable key={`t${i}-${o.name}`} table={o.table!} name={o.name} />
+            ))}
           {textPreviews &&
             state.outputs.length > 1 &&
             state.outputs.flatMap((o) => (o.kind === "file" && o.preview !== undefined ? [o] : [])).slice(0, MAX_TEXT_PREVIEWS).map((o, i) => (

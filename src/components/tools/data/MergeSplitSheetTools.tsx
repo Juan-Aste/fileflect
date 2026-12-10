@@ -11,6 +11,7 @@ import { trackTool } from "@/lib/stats-client";
 import Checkbox from "../Checkbox";
 import ChoiceGroup from "../ChoiceGroup";
 import ToolShell from "../shell/ToolShell";
+import { withSheetPreviews } from "./sheetPreview";
 import type { ShellOutput } from "../shell/state";
 
 const mime = {
@@ -33,6 +34,7 @@ export function MergeExcelTool() {
 
   return (
     <ToolShell
+      textPreviews
       input={{
         kind: "files",
         extensions: ["xlsx", "xls", "ods", "csv", "tsv"],
@@ -73,7 +75,7 @@ export function MergeExcelTool() {
           <p className="text-sm text-muted">{mode === "stack" ? t("noteStack") : t("noteMerge")}</p>
         </div>
       }
-      process={async ({ files }) => {
+      process={async ({ files }, { signal }) => {
         const options: MergeOptions = {
           mode,
           to,
@@ -89,7 +91,7 @@ export function MergeExcelTool() {
             () => mergeSpreadsheetFiles(files, options),
             (result) => result.bytes.length,
           );
-          return [{ kind: "file", name, blob: new Blob([out.bytes as Uint8Array<ArrayBuffer>], { type: mime[to] }) }];
+          return await withSheetPreviews([{ kind: "file", name, blob: new Blob([out.bytes as Uint8Array<ArrayBuffer>], { type: mime[to] }) }], signal);
         } catch (error) {
           return [{ kind: "error", name, code: errorCode(error) }];
         }
@@ -108,6 +110,7 @@ export function SplitExcelTool() {
 
   return (
     <ToolShell
+      textPreviews
       input={{ kind: "files", extensions: ["xlsx", "xls", "ods"], multiple: true, maxFileBytes: tools["split-excel"].limits.maxFileBytes }}
       actionLabel={tt("action")}
       zipName="fileflect-sheets.zip"
@@ -154,7 +157,7 @@ export function SplitExcelTool() {
           { signal, onProgress },
         );
         const used = new Set<string>();
-        return results.flatMap((result, i): ShellOutput[] => {
+        const outputs = results.flatMap((result, i): ShellOutput[] => {
           if (result.status === "error") return [{ kind: "error", name: files[i]!.name, code: result.code }];
           const base = baseName(files[i]!.name);
           return result.value.map((out) => {
@@ -165,6 +168,7 @@ export function SplitExcelTool() {
             return { kind: "file", name, blob: new Blob([out.bytes as Uint8Array<ArrayBuffer>], { type: mime[to] }) };
           });
         });
+        return withSheetPreviews(outputs, signal);
       }}
     />
   );

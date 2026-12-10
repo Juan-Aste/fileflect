@@ -10,6 +10,7 @@ import { createArchiveFile } from "@/lib/data/client";
 import { formatBytes } from "@/lib/format";
 import { trackTool } from "@/lib/stats-client";
 import ChoiceGroup from "../ChoiceGroup";
+import { entryName, uniqueNames } from "@/lib/zip";
 import ToolShell from "../shell/ToolShell";
 
 const formats: ArchiveFormat[] = ["zip", "tar", "tgz"];
@@ -26,6 +27,12 @@ function archiveName(typed: string, format: ArchiveFormat): string {
       .replace(/\.(zip|tar|tgz|tar\.gz|gz)$/i, "")
       .trim() || "archive";
   return `${base}.${extension[format]}`;
+}
+
+/** What goes in the archive, with the names it will have (cleaned, repeated ones numbered). */
+function entryList(files: File[]) {
+  const names = uniqueNames(files.map((f) => entryName(f.name)));
+  return files.map((f, i) => ({ name: names[i]!, size: f.size }));
 }
 
 /** Several files → one ZIP, TAR or TAR.GZ, built in the data worker. */
@@ -81,7 +88,7 @@ export default function CreateArchiveTool() {
           (out) => out.length,
         );
         onProgress(1);
-        return [{ kind: "file", name: archiveName(name, format), blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: mime[format] }) }];
+        return [{ kind: "file", name: archiveName(name, format), blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: mime[format] }), entries: entryList(files) }];
       }}
     />
   );

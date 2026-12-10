@@ -32,6 +32,9 @@ test.describe("tool: create-archive", () => {
     await page.getByLabel("Nombre del archivo (opcional)").fill("mis archivos.zip");
     const out = fileOf(await runTool(page, "Crear archivo"));
     expect(out.name).toBe("mis archivos.zip");
+    // The files that went in, listed before the download.
+    const inside = page.getByRole("list", { name: "Dentro del archivo (4)" });
+    for (const input of inputs) await expect(inside).toContainText(basename(input));
     const entries = unzipEntries(out.buf);
     expect(entries.map((e) => e.name).sort()).toEqual(inputs.map((n) => basename(n)).sort());
     for (const input of inputs) expect(entries.find((e) => e.name === basename(input))!.data.equals(original(input))).toBe(true);

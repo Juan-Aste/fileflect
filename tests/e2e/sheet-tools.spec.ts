@@ -45,6 +45,15 @@ test.describe("tool: spreadsheet-converter", () => {
     expect(strFromU8(book["xl/worksheets/sheet1.xml"]!)).toContain("<f>SUM(D2:D3)</f>");
   });
 
+  test("the first rows of the result are shown as a table before the download (CSV → XLSX)", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/en/spreadsheet-converter", ["table-excel.csv"]);
+    fileOf(await runTool(page, "Convert"));
+    const table = page.getByRole("region", { name: /Preview of the first rows/ });
+    await expect(table).toBeVisible();
+    await expect(table.getByRole("cell", { name: "Cañón" })).toBeVisible();
+    await expect(table.getByRole("cell", { name: "Açaí" })).toBeVisible();
+  });
+
   test("damaged and binary files fail one by one", async ({ page }) => {
     await page.goto("/en/spreadsheet-converter", { waitUntil: "networkidle" });
     await page.locator('input[type="file"]').first().setInputFiles([
@@ -126,6 +135,13 @@ test.describe("tool: ods-to-excel", () => {
 });
 
 test.describe("tool: excel-to-json", () => {
+  test("the JSON result is shown as text before the download", async ({ page }) => {
+    await openWithFiles(page, "/es/excel-a-json", ["workbook.ods"]);
+    await expect(page.getByLabel("Hoja", { exact: true })).toHaveValue("Ventas", { timeout: 15_000 });
+    fileOf(await runTool(page, "Convertir a JSON"));
+    await expect(page.getByRole("textbox", { name: "Vista previa" })).toHaveValue(/"producto": "Café"/);
+  });
+
   test("rows as objects with real numbers and ISO dates; all sheets in one object", async ({ page }) => {
     await openWithFiles(page, "/es/excel-a-json", ["workbook.ods"]);
     await expect(page.getByLabel("Hoja", { exact: true })).toHaveValue("Ventas", { timeout: 15_000 });

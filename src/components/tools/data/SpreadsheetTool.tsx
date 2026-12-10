@@ -13,6 +13,7 @@ import Checkbox from "../Checkbox";
 import ChoiceGroup from "../ChoiceGroup";
 import ToolShell from "../shell/ToolShell";
 import type { ShellOutput } from "../shell/state";
+import { withSheetPreviews } from "./sheetPreview";
 
 /** A conversion with its own page: fixed inputs and output (the general converter lets you pick). */
 export interface SheetPreset {
@@ -88,6 +89,7 @@ export default function SpreadsheetTool({ preset }: { preset?: SheetPreset }) {
       }}
       actionLabel={tt("action")}
       zipName={`fileflect-${to === "json" ? "json" : "spreadsheets"}.zip`}
+      textPreviews
       onFilesChange={(files) => setFile(files.length === 1 ? files[0]! : null)}
       options={
         <div className="flex flex-col gap-4">
@@ -172,7 +174,7 @@ export default function SpreadsheetTool({ preset }: { preset?: SheetPreset }) {
           { signal, onProgress },
         );
         const used = new Set<string>();
-        return results.flatMap((result, i): ShellOutput[] => {
+        const outputs = results.flatMap((result, i): ShellOutput[] => {
           const base = baseName(files[i]!.name);
           if (result.status === "error") return [{ kind: "error", name: files[i]!.name, code: result.code }];
           return result.value.map((out) => {
@@ -186,6 +188,7 @@ export default function SpreadsheetTool({ preset }: { preset?: SheetPreset }) {
             return { kind: "file", name, blob: new Blob([out.bytes as Uint8Array<ArrayBuffer>], { type: mime[to] }) };
           });
         });
+        return withSheetPreviews(outputs, signal);
       }}
     />
   );

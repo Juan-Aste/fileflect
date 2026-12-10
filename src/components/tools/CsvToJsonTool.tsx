@@ -20,6 +20,7 @@ export default function CsvToJsonTool() {
 
   return (
     <ToolShell
+      textPreviews
       input={{
         kind: "files",
         extensions: ["csv", "tsv", "tab", "txt"],

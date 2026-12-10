@@ -78,6 +78,9 @@ exposeHandlers({
   listSheets: async ({ input }: { input: File }) => ({
     result: (await sheetEngine()).listSheets(new Uint8Array(await input.arrayBuffer()), input.name),
   }),
+  previewTable: async ({ input }: { input: File }) => ({
+    result: (await sheetEngine()).previewTable(new Uint8Array(await input.arrayBuffer()), input.name),
+  }),
   createArchive: async ({ input, options }: { input: File[]; options: ArchiveOptions }) => {
     const entries = await Promise.all(
       input.map(async (file) => ({ name: file.name, data: new Uint8Array(await file.arrayBuffer()), mtime: file.lastModified })),

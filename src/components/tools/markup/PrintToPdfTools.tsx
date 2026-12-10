@@ -32,6 +32,7 @@ function PrintToPdfTool({ id, endpoint, extensions, format, pastedName, placehol
   const [pageSize, setPageSize] = useState<(typeof pageSizes)[number]>("a4");
   return (
     <ToolShell
+      pdfPreviews
       engine="server"
       input={{
         kind: "files",

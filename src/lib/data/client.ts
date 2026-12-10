@@ -5,7 +5,7 @@ import type { HashAlgorithm } from "./hash";
 import type { CsvToJsonOptions, JsonToCsvOptions } from "./csv";
 import type { SubtitleFormat, SubtitleResult, SyncOptions } from "@/lib/subtitle/subtitle";
 import type { FontContainer, FontFlavor } from "@/lib/font/font";
-import type { MergeOptions, SheetFile, SheetOptions, SheetSummary, SplitOptions, TableWriteOptions } from "@/lib/sheet/sheet";
+import type { MergeOptions, SheetFile, SheetOptions, SheetSummary, SplitOptions, TablePreview, TableWriteOptions } from "@/lib/sheet/sheet";
 import type { TableSheet } from "@/lib/pdf/tables";
 import type { ArchiveOptions } from "@/lib/archive/create";
 import type { ExtractResult } from "@/lib/archive/extract";
@@ -92,6 +92,9 @@ export const splitSpreadsheetFile = (file: File, options: SplitOptions, job: Job
 
 /** The sheets of a workbook, with how many rows and columns hold data. */
 export const listSpreadsheetSheets = (file: File, job: JobOptions = {}) => call<SheetSummary[]>("listSheets", { input: file }, job);
+
+/** The top-left corner of a spreadsheet's first sheet with data, to show before the download. */
+export const previewSpreadsheet = (file: File, job: JobOptions = {}) => call<TablePreview>("previewTable", { input: file }, job);
 
 /** The picked files in one ZIP, TAR or TAR.GZ. */
 export const createArchiveFile = (files: File[], options: ArchiveOptions, job: JobOptions = {}) =>

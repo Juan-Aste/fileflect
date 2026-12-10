@@ -75,6 +75,7 @@ export function SubtitleConverterTool() {
   const run = useSubtitleRun("subtitle-converter");
   return (
     <ToolShell
+      textPreviews
       input={{
         kind: "files",
         extensions,
@@ -135,6 +136,7 @@ export function SubtitleSyncTool() {
 
   return (
     <ToolShell
+      textPreviews
       input={{
         kind: "files",
         extensions,

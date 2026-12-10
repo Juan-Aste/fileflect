@@ -22,6 +22,7 @@ function TextConvertTool({ id, method, from, to, placeholder }: Props) {
   const tt = useTranslations(`Tools.${id}`);
   return (
     <ToolShell
+      textPreviews
       input={{
         kind: "files",
         extensions: [...formats[from].extensions, "txt"],

@@ -70,6 +70,8 @@ test.describe("tool: csv-to-json", () => {
     const links = page.locator("main a[download]");
     await expect(links).toHaveCount(2);
     await expect(page.getByRole("button", { name: /ZIP/ })).toBeVisible();
+    // Each result has its own preview, named after its file.
+    await expect(page.getByRole("textbox", { name: /^Vista previa · table\.json$/ })).toHaveCount(2);
     const tsv = fileOf(await waitForResult(page, links.nth(0), toolAlert(page)));
     expect(readJson(tsv.buf)).toEqual([{ name: "alpha", qty: 1 }, { name: "beta", qty: 2 }]);
     const csv = fileOf(await waitForResult(page, links.nth(1), toolAlert(page)));

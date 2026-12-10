@@ -89,7 +89,7 @@ export default function CreateEpubTool() {
         );
         onProgress(1);
         const name = fileName(title.trim() || inputs[0]!.name.replace(/\.[^.]+$/, ""));
-        return [{ kind: "file", name, blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/epub+zip" }) }];
+        return [{ kind: "file", name, blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/epub+zip" }), entries: inputs.map((f) => ({ name: f.name, size: f.size })) }];
       }}
     />
   );

@@ -29,6 +29,7 @@ export default function EpubConverterTool() {
     <ToolShell
       input={{ kind: "files", extensions: ["epub"], multiple: true, maxFileBytes: tools["epub-converter"].limits.maxFileBytes }}
       actionLabel={tt("action")}
+      textPreviews
       zipName={target === "html" ? "fileflect-html.zip" : "fileflect-text.zip"}
       options={
         <div className="flex flex-col gap-3">
@@ -60,7 +61,7 @@ export default function EpubConverterTool() {
             kind: "file",
             name,
             blob: new Blob([result.value], { type: `${formats[target].mime};charset=utf-8` }),
-            ...(target === "txt" ? { preview: result.value } : {}),
+            preview: result.value,
           };
         });
       }}
