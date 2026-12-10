@@ -4453,3 +4453,10 @@ Leídas del código antes de tocar nada.
 - Tests: unitarios de `ops` (tamaños y matrices de 0/90/180/270), 2 e2e nuevos (miniaturas con HEIC, axe claro/oscuro, `@xb`; giro y 4 vueltas), los existentes en verde; families/clickable/layout-shift/a11y ok (solo axe de login por entorno). CI `check` verde sobre d3d1534, 1 corrida.
 - Revisión (Opus): sin bloqueantes; corregí cola de miniaturas de archivos quitados, URL sin revocar, ícono de imagen y nombre de un test. Queda: el alt/botón no anuncian el ángulo girado (mejora de accesibilidad menor).
 - Duración ~45 min. Siguiente: 20.4j (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4j hecha (Sonnet)
+- Subtítulos: Convertir y Sincronizar son modos de un solo componente (selector de modo que conserva archivos o texto pegado). Convertir suma desfase y cambio de fps en una sección cerrada; Sincronizar suma «Formato de salida» (por defecto «El mismo que el original», que sigue editando solo los tiempos y conserva estilos). `convertSubtitles` acepta `sync` opcional.
+- Opciones conservadas: SRT/VTT/ASS/SSA, varios archivos, texto pegado, desfase (con validación), fps 23.976–30, avisos de líneas quitadas y estilos perdidos.
+- Tests: unitario de convertir con retiming, `tool-modes`, 5 e2e nuevos (SRT desfasado → VTT, ASS → SRT, cambio de modo, 5 idiomas + axe, `@xb`) y los 5 existentes en verde; clickable, layout-shift, families y a11y ok (solo axe de login falla por entorno). CI `check` verde sobre ecf466d, 1 corrida.
+- Revisión (Opus): corregí que los tiempos compartidos quedaran aplicados con la sección cerrada (se abre al pasar a Convertir) y «工具» en zh.
+- Duración ~1 h 20 min. Siguiente: 20.5b (Sonnet).
