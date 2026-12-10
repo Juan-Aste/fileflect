@@ -4415,3 +4415,10 @@ Leídas del código antes de tocar nada.
 - Opciones conservadas: proporciones, «original», libre, formato igual/JPG/PNG/WEBP/AVIF, HEIC → JPG, recuadro por teclado y campos; Girar imagen igual.
 - Tests: `orient.test.ts` (16), e2e de recortar/girar en Chromium 9/9, a11y/clics/CLS en verde; CI `check` verde (1 corrida). Revisión del diff por Sonnet: sin problemas. Decisión: los botones de volteo sin `aria-pressed` (estado ambiguo tras girar), estado anunciado con `aria-live`.
 - Duración ~45 min. Queda: 20.4f (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4f hecha (Sonnet)
+- Redimensionar imagen suma «Peso máximo en KB (opcional)» (JPG/WEBP/AVIF; solo baja la calidad con `fitToTarget` y `minScale: 1`, sin cambiar píxeles; PNG/BMP/TIFF lo ignoran y lo avisa; si no llega, calidad mínima y aviso) y girar/voltear (`OrientControls`, extraído de Recortar y usado por ambos). Sin antes/después si hay giro.
+- Opciones conservadas: píxeles con proporción y ampliar, porcentaje, redes sociales con recortar/rellenar, formato igual/JPG/PNG/WEBP/AVIF, HEIC → JPG, lote con ZIP, mismos mensajes.
+- Tests: 4 e2e nuevos (800 px con máx. 100 KB: ancho y peso; límite no alcanzable y formato sin pérdida; girar+espejo vs sharp; 5 idiomas + axe oscuro, `@xb`); resize/crop/rotate 17/17, unitarios 220/220, families/clickable/layout-shift/a11y 112 ok (fallan solo 2 axe de login por entorno). CI `check` verde, 1 corrida.
+- Revisión (Opus): sin bloqueantes; corregí el texto «no baja sin quedar fea» (decía algo falso con calidad 5) y el encode duplicado. Queda sin cambiar: con límite inválido el botón sigue activo y sale el error genérico (la pista roja ya avisa).
+- Duración ~35 min. Siguiente: 20.4g (Opus).
