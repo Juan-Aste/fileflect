@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, CheckCircle2, ChevronDown, ChevronUp, Copy, Download, FileText, RotateCcw, X, XCircle } from "lucide-react";
 import AdSlot from "@/components/ads/AdSlot";
@@ -70,6 +70,8 @@ interface Props {
   onFilesChange?: (files: File[]) => void;
   /** Drawn in each picked file's row instead of the file icon (e.g. a thumbnail of its first page). */
   filePreview?: (file: File) => ReactNode;
+  /** Show the text preview of every output (named), not only when there is a single one. */
+  textPreviews?: boolean;
   /** Image results are shown as a grid of pictures before the download (one picture per output file). */
   imageGrid?: boolean;
   /** Tools that upload to our server get the plan's server limits. */
@@ -94,13 +96,15 @@ function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
 const MAX_PASTE_CHARS = 5_000_000;
 /** The in-page preview of a text output stops here (the download has everything). */
 const PREVIEW_CHARS = 100_000;
+/** With several text outputs, only this many are previewed (the downloads have all). */
+const MAX_TEXT_PREVIEWS = 5;
 
 /**
  * Generic tool UI: file or text input, options, run with progress and
  * cancel, then the outputs with individual downloads or one ZIP. Limits shown
  * to the user are the ones enforced (plan limits, or the tool's own).
  */
-export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, imageGrid = false, engine = "browser" }: Props) {
+export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, textPreviews = false, imageGrid = false, engine = "browser" }: Props) {
   const t = useTranslations("ToolUi");
   const tc = useTranslations("Common");
   const tconv = useTranslations("Converter");
@@ -273,6 +277,11 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
           {state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.preview !== undefined && (
             <TextPreview text={state.outputs[0]!.preview} />
           )}
+          {textPreviews &&
+            state.outputs.length > 1 &&
+            state.outputs.flatMap((o) => (o.kind === "file" && o.preview !== undefined ? [o] : [])).slice(0, MAX_TEXT_PREVIEWS).map((o, i) => (
+              <TextPreview key={`${i}-${o.name}`} text={o.preview!} name={o.name} />
+            ))}
           <div className="flex flex-col gap-3 sm:flex-row">
             {downloads.length > 1 && (
               <button
@@ -430,8 +439,9 @@ function TextInput({
 }
 
 /** Read-only view of a text result with a copy button. */
-function TextPreview({ text }: { text: string }) {
+function TextPreview({ text, name }: { text: string; name?: string }) {
   const t = useTranslations("ToolUi");
+  const labelId = useId();
   const [copied, setCopied] = useState(false);
   const shown = text.length > PREVIEW_CHARS ? text.slice(0, PREVIEW_CHARS) : text;
 
@@ -448,8 +458,9 @@ function TextPreview({ text }: { text: string }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span id="tool-preview" className="text-sm font-semibold">
+        <span id={labelId} className="text-sm font-semibold">
           {t("preview")}
+          {name ? ` · ${name}` : ""}
         </span>
         <button type="button" onClick={copy} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-semibold text-brand hover:bg-brand-soft">
           {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}
@@ -458,7 +469,7 @@ function TextPreview({ text }: { text: string }) {
       </div>
       <textarea
         readOnly
-        aria-labelledby="tool-preview"
+        aria-labelledby={labelId}
         value={shown}
         rows={10}
         spellCheck={false}

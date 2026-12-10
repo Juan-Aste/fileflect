@@ -399,6 +399,14 @@ test.describe("tool: pdf-to-text", () => {
     await expect(page.getByRole("textbox", { name: "Vista previa" })).toHaveValue(/^--- Página 1 ---/);
   });
 
+  test("shows the file thumbnail and a text preview per PDF before downloading", async ({ page }) => {
+    await openWithFiles(page, "/es/pdf-a-texto", ["document.pdf", "document-1page.pdf"]);
+    await expect(page.locator("main li img").first()).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("button", { name: "Extraer texto", exact: true }).click();
+    await expect(page.getByRole("textbox", { name: /Vista previa · document\.txt/ })).toHaveValue(/Fileflect sample page 1 of 3/, { timeout: 30_000 });
+    await expect(page.getByRole("textbox", { name: /Vista previa · document-1page\.txt/ })).toBeVisible();
+  });
+
   test("a scan says it needs OCR; a damaged PDF fails", async ({ page }) => {
     await openWithFiles(page, "/es/pdf-a-texto", ["scan.pdf", "corrupt/garbage.pdf"]);
     await page.getByRole("button", { name: "Extraer texto", exact: true }).click();
