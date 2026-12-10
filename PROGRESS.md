@@ -4315,3 +4315,9 @@ Descartadas:
 - **Comprimir PDF** (`CompressPdfTool`): un PDF por vez (una nueva elección lo reemplaza; quitar archivo); recuento de páginas y aviso de PDF dañado al cargar; nivel de compresión Baja / Recomendada (por defecto) / Fuerte; progreso; error con código; resultado con descarga `<nombre>-compressed.pdf`, nota «antes → después (x % menos)» o «ya está optimizado», y «Empezar de nuevo».
 - **Proteger PDF** (`ProtectPdfTool`): varios PDF por lote (límite de peso de la herramienta); contraseña y repetir contraseña (aviso si no coinciden, botón deshabilitado hasta que coincidan); mostrar/ocultar contraseña; permisos imprimir, copiar y modificar (marcados por defecto); nota sobre la protección; salida `<nombre>-protected.pdf` o ZIP `fileflect-protected.zip`; error por archivo (ya cifrado, dañado); cancelar.
 - **Quitar contraseña** (`UnlockPdfTool`): varios PDF por lote; contraseña actual (sirve la de apertura o la de propietario para quitar restricciones); mostrar/ocultar; nota; salida `<nombre>-unlocked.pdf` o ZIP `fileflect-unlocked.zip`; error por archivo (contraseña incorrecta, sin contraseña, dañado); cancelar.
+
+## 2026-12-10 — Fase 20, tarea 20.3a1 (vista previa PDF: Comprimir y Proteger/Quitar contraseña), hecha por Opus; cierre por Sonnet
+- Código en 87248c0 y 55ba256: componente compartido `PdfFilePreview` (pdf.js solo tras elegir el archivo), aplicado en Comprimir PDF (miniatura + peso antes/después) y en Proteger/Quitar contraseña (marcador si el PDF pide contraseña de apertura, sin error).
+- Opciones conservadas: las listadas arriba (niveles, lotes, permisos, ZIP, errores por archivo); sin cambios de salida.
+- CI de 55ba256: verde (el run duplicado quedó cancelado). Un run previo de 87248c0 falló por una clave i18n (`ToolUi.reduced`) y se corrigió en 55ba256.
+- Para el dueño: nada pendiente. Siguiente: 20.3a2 (Opus).
