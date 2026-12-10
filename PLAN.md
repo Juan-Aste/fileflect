@@ -706,3 +706,38 @@ Combinaciones (salen de la revisión 20.2d, ver PROGRESS.md del 2026-12-09; orde
 
 ### 20.6 Verificación final
 - [ ] 20.6 [sonnet] CI completo en verde, axe, detector de clics y CLS en todas las pantallas tocadas, Lighthouse móvil de 5 herramientas unificadas sin bajar del rango del sitio, resumen en PROGRESS.md y «FASE 20 TERMINADA».
+
+## Fase 21: evaluación de las herramientas (pedido del dueño el 2026-12-09)
+Va después de que termine la Fase 20, cuando las herramientas ya quedaron ordenadas. Objetivo: saber qué herramientas andan bien, regular o mal, por qué, y si hay librerías o servicios mejores para hacer lo mismo. Salvo 21.1, **es investigación: no se cambia el código del sitio**. Las mejoras se deciden con el informe final y van en la Fase 22.
+
+### Reglas para todas las tareas de la fase
+- Resultados en `docs/eval/` (en español): por cada herramienta, **bien / regular / mal** con el motivo concreto y comprobable (calidad del resultado, archivos que falla, velocidad, consumo de memoria, límites, errores poco claros), el archivo de prueba que lo muestra y, si hace falta, una captura. Nada de notas sin evidencia.
+- Los scripts de prueba van en `scripts/eval/` y los archivos de prueba en `tests/fixtures/eval/`: solo archivos generados por nosotros o con licencia que permita redistribuirlos (CC0, dominio público), chicos (los grandes se generan con el script, no se suben). Nada de datos personales.
+- Librerías y servicios candidatos: la regla de licencias de siempre (nada GPL/AGPL sin aprobación del dueño; modelos con datos de entrenamiento que permitan uso comercial; las únicas excepciones aceptadas son MediaPipe Selfie Segmenter y Real-ESRGAN). Para servicios pagos: precio real, capa gratis, si se puede pagar desde Argentina sin adelanto, términos de uso comercial del resultado y qué pasa con los datos del usuario.
+- Fuentes: documentación oficial, repositorios y tarjetas de modelos; citar el enlace en el informe. No probar sitios de la competencia subiendo archivos; de ellos solo se comparan funciones y límites publicados.
+- Ninguna dependencia se agrega a `package.json` en esta fase; para probar una librería candidata se usa un directorio aparte fuera del proyecto (o `scripts/eval/` con instalación temporal que no se commitea).
+
+### 21.1 Sacar la voz IA que hay que descargar
+- [ ] 21.1 [sonnet] (decisión del dueño el 2026-12-09: nadie va a descargar ~200 MB para escuchar un texto) Quitar del Lector el «Modo privado» con Supertonic: la opción, la descarga y caché del modelo, sus textos y FAQ en 5 idiomas, sus menciones en la política de privacidad, créditos (`/creditos`, `src/config/tools.ts` y `npm run licenses`) y `docs/dependencies.md`, y sus tests (incluido el job `e2e-ai-voice` del CI si solo prueba eso; si se toca `.github/workflows/`, que sea solo para quitar ese job). Queda «Escuchar» con las voces del dispositivo por defecto y la «Voz IA (nube)» tal como está (aparece solo con `GOOGLE_TTS_API_KEY`). «Descargar MP3»: con la nube, igual que hoy; sin la nube, el botón no aparece y un texto corto explica que la descarga en MP3 llega pronto. No se borra el código de la nube. Verificar que nada más dependa de onnxruntime-web antes de quitarlo de las dependencias (si otra herramienta lo usa, se queda).
+
+### 21.2 Banco de pruebas
+- [ ] 21.2 [sonnet] Armar `tests/fixtures/eval/` y un script `scripts/eval/run.ts` que pase cada archivo por el motor de cada herramienta (la misma función que usa el sitio, sin interfaz cuando se pueda; si no, Playwright) y guarde en `docs/eval/resultados/*.json` el resultado, el tiempo, el tamaño y si la salida es válida (con los validadores independientes de los tests). Por familia: un archivo común, uno grande, uno raro (formato o variante poco común) y uno roto.
+
+### 21.3 Evaluación por familia
+- [ ] 21.3a [sonnet] PDF (todas las herramientas de la familia PDF) → `docs/eval/pdf.md`.
+- [ ] 21.3b [sonnet] Imágenes (conversor, comprimir, redimensionar, recortar, mejorar foto, foto carnet, etc.; Quitar fondo queda para 21.4) → `docs/eval/imagenes.md`.
+- [ ] 21.3c [sonnet] Documentos de oficina, libros electrónicos y OCR → `docs/eval/documentos.md`.
+- [ ] 21.3d [sonnet] Audio, video y subtítulos → `docs/eval/audio-video.md`.
+- [ ] 21.3e [sonnet] Datos, desarrolladores, comprimidos, fuentes, 3D/CAD y utilidades → `docs/eval/datos-y-otros.md`.
+
+### 21.4 Quitar fondo (problema conocido)
+- [ ] 21.4 [opus] El dueño ve que el recorte deja **bordes de sierra**. Diagnosticar la causa con el código actual (`RemoveBackgroundTool`, `docs/quitar-fondo-eval.md`: MediaPipe Selfie Segmenter con máscara de baja resolución + trimapa y GrabCut; modo rectángulo para lo que no es una persona) sobre 20 imágenes variadas (personas con pelo suelto, productos, animales, objetos con agujeros, logos, fotos con poca luz). Evaluar con ejemplos antes/después: (1) mejoras sin modelo nuevo (escalar la máscara con filtro guiado o matting del borde, suavizado del alfa); (2) modelos de segmentación con licencia y datos de entrenamiento aptos para uso comercial, si existe alguno; (3) servicios en la nube (incluido lo que ofrece Google Cloud, que el dueño había considerado) con costo por imagen, capa gratis y privacidad. Recomendación con costo y esfuerzo → `docs/eval/quitar-fondo.md`.
+
+### 21.5 Lector de voz sin descargas
+- [ ] 21.5 [opus] Encontrar la mejor forma de tener una voz natural y MP3 descargable **sin que el usuario descargue nada**. Comparar: Google Cloud Text-to-Speech (el backend ya está hecho en `/api/tts`, falta la clave y el pago; ver `docs/tts-nube.md`, el dueño lo postergó por el adelanto que pide Google), Azure AI Speech, Amazon Polly y cualquier otra opción seria, con: calidad en es (incluido es-AR), pt-BR y en; precio por millón de caracteres y capa gratis mensual; si se puede pagar desde Argentina y si piden adelanto; límites; términos de uso comercial del audio; privacidad. Incluir cuánto costaría al mes con 1.000, 10.000 y 100.000 lecturas de 2.000 caracteres y cómo poner un tope de gasto. Recomendación → `docs/eval/lector-voz.md`.
+
+### 21.6 Librerías y comparación
+- [ ] 21.6 [opus] Para cada herramienta que salió **regular** o **mal** en 21.3, buscar librerías o servicios alternativos que cumplan la regla de licencias, con evidencia de que son mejores (benchmarks propios con el banco de 21.2 cuando se pueda instalar aparte). Comparar las 20 herramientas con más impresiones en Search Console (`docs/seo/gsc-2026-11-27/`) contra iLovePDF, Smallpdf y CloudConvert en funciones y límites publicados → `docs/eval/alternativas.md`.
+
+### 21.7 Informe final
+- [ ] 21.7 [opus] `docs/eval/informe-fase21.md`: tabla de todas las herramientas (bien / regular / mal y motivo en una línea), lo más urgente primero, y una propuesta de Fase 22 con tareas del tamaño de una ejecución, cada una con su etiqueta de modelo, costo estimado (si hay servicios pagos) y lo que tiene que decidir el dueño. No agregar la Fase 22 a PLAN.md: la aprueba el dueño.
