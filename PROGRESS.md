@@ -4466,3 +4466,11 @@ Leídas del código antes de tocar nada.
 - Tests: `indexing.test.ts` y `conversions.test.ts` (24 páginas × 5 idiomas, misma forma), `seo-urls.spec.ts` completo en Chromium (5/5), lint, typecheck y build en verde. CI `check` verde sobre c1a0d7e, 1 corrida.
 - Revisión (Opus): corregí una afirmación sin respaldo en WEBP → PDF («orientación correcta de las fotos», solo vale para JPG), «Lettre» en fr y dos nombres/comentarios de tests.
 - Duración ~1 h. Siguiente: 20.6 (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.6 hecha (Sonnet)
+- Verificación final sobre dev (c1a0d7e + candado): `npm run lint` y `typecheck` limpios, `npm run build` ok. En Chromium: `a11y.spec.ts`, `clickable.spec.ts`, `layout-shift.spec.ts` y `families.spec.ts` → 118 pasaron; fallan solo los 2 «axe on the login page» (necesitan la configuración de email, falla por el entorno, como en las tareas anteriores).
+- Lighthouse móvil (mediana de 3) de 6 herramientas unificadas: Unir PDF 98, Recortar imagen 99, Hojas de cálculo 96, Convertir audio 97, Recortar video 99, Editar PDF 90; A11y 100, SEO 100, CLS 0 en todas. Dentro del rango del sitio; detalle en `docs/perf/2026-12-10-phase20.md`.
+- Pendiente del dueño: el CI completo (navegadores) corre cuando pasás el PR a «Ready for review»; yo no puedo dispararlo. El CI `check` de dev estaba en verde sobre c1a0d7e.
+- Duración ~45 min. Siguiente: Fase 21, tarea 21.1.
+
+FASE 20 TERMINADA

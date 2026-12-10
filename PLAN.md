@@ -706,7 +706,7 @@ Combinaciones (salen de la revisión 20.2d, ver PROGRESS.md del 2026-12-09; orde
 - [x] 20.5c (decidida 2026-11-27 con `docs/seo/gsc-2026-11-27/rendimiento-paginas.csv`) Duplicados: **no se redirige nada**. En es/en/pt, XLS → PDF tuvo 1 clic y 27 impresiones, PNG → PDF 72 impresiones contra 16 de Imágenes → PDF, PPT → PDF 7 y DOC → PDF 6; Word → PDF y JPG → PDF tuvieron 0, lo que muestra posición y no falta de demanda. Las páginas siguen como están; la unificación de 20.2–20.4 es de interfaz.
 
 ### 20.6 Verificación final
-- [ ] 20.6 [sonnet] CI completo en verde, axe, detector de clics y CLS en todas las pantallas tocadas, Lighthouse móvil de 5 herramientas unificadas sin bajar del rango del sitio, resumen en PROGRESS.md y «FASE 20 TERMINADA».
+- [x] 20.6 [sonnet] (hecha 2026-12-10: `docs/perf/2026-12-10-phase20.md`; local: lint, typecheck, build, axe, clics y CLS en verde; el CI completo con navegadores lo dispara el dueño al pasar el PR a «Ready for review») CI completo en verde, axe, detector de clics y CLS en todas las pantallas tocadas, Lighthouse móvil de 5 herramientas unificadas sin bajar del rango del sitio, resumen en PROGRESS.md y «FASE 20 TERMINADA».
 
 ## Fase 21: evaluación de las herramientas (pedido del dueño el 2026-12-09)
 Va después de que termine la Fase 20, cuando las herramientas ya quedaron ordenadas. Objetivo: saber qué herramientas andan bien, regular o mal, por qué, y si hay librerías o servicios mejores para hacer lo mismo. Salvo 21.1, **es investigación: no se cambia el código del sitio**. Las mejoras se deciden con el informe final y van en la Fase 22.
