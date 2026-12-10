@@ -11,6 +11,7 @@ import { addStep, orientRect, orientedSize, stepOrientation, UPRIGHT, type Orien
 import { cropImageFile, previewImageFile } from "@/lib/image/tools-client";
 import { trackTool } from "@/lib/stats-client";
 import ChoiceGroup from "../ChoiceGroup";
+import OrientControls from "./OrientControls";
 import ToolAlert from "../ToolAlert";
 import ToolShell from "../shell/ToolShell";
 import { renameExtension, type ShellOutput } from "../shell/state";
@@ -24,10 +25,6 @@ type Output = "same" | "jpg" | "png" | "webp" | "avif";
 /** Output when keeping the format: HEIC can only be read, so it becomes JPG. */
 const sameAs = (from: FormatId): FormatId => (from === "heic" ? "jpg" : from);
 
-/** Small secondary button (turn and flip). */
-const orientButton =
-  "inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm font-semibold transition duration-150 hover:border-brand hover:text-brand active:translate-y-px";
-
 /** Longest side of the editing preview. */
 const PREVIEW_SIDE = 1600;
 
@@ -35,7 +32,6 @@ type Ready = { status: "ready"; url: string; image: Size; orientation: Orientati
 type Preview = { status: "loading" } | Ready | { status: "error"; code: ApiErrorCode };
 
 const sameOrientation = (a: Orientation, b: Orientation) => a.rotate === b.rotate && a.flipH === b.flipH && a.flipV === b.flipV;
-const turnName = { 0: "none", 90: "right", 180: "half", 270: "left" } as const;
 
 /** Box after one orientation step: the same region, or refitted when a turn breaks a fixed ratio. */
 function boxAfter(step: OrientStep, rect: Rect, image: Size, aspect: AspectId): { rect: Rect; image: Size } {
@@ -172,29 +168,7 @@ export default function CropImageTool() {
                 label: p.id === "free" ? t("aspectFree") : p.id === "original" ? t("aspectOriginal") : p.id,
               }))}
             />
-            {ready && rect && (
-              <fieldset>
-                <legend className="mb-2 text-sm font-medium">{t("cropOrientation")}</legend>
-                <div className="flex flex-wrap gap-2">
-                  {(
-                    [
-                      ["left", "↺", t("cropRotateLeft")],
-                      ["right", "↻", t("cropRotateRight")],
-                      ["flipH", "⇆", t("flipH")],
-                      ["flipV", "⇅", t("flipV")],
-                    ] as const
-                  ).map(([step, icon, label]) => (
-                    <button key={step} type="button" onClick={() => turn(step)} className={orientButton}>
-                      <span aria-hidden="true">{icon}</span>
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-2 text-sm text-muted" aria-live="polite">
-                  {t("cropOrientationState", { turn: turnName[orientation.rotate], mirrored: orientation.flipH ? "yes" : "no" })}
-                </p>
-              </fieldset>
-            )}
+            {ready && rect && <OrientControls orientation={orientation} onStep={turn} />}
             {preview?.status === "loading" && <p className="text-sm text-muted">{t("cropLoading")}</p>}
             {preview?.status === "error" && <ToolAlert>{te(preview.code)}</ToolAlert>}
             {ready && rect && <CropEditor src={ready.url} image={ready.image} rect={rect} ratio={ratio} onChange={setRect} />}

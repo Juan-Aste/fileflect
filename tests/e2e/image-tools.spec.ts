@@ -1,5 +1,6 @@
 // Image tools: outputs are decoded in the test with sharp (format, size,
 // pixels, alpha), independently of the app's codecs.
+import { randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,6 +23,12 @@ const visible = (px: Buffer) => {
   return out;
 };
 const rawPixels = async (buf: Buffer) => (await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true })).data;
+
+const meanDiff = (a: Buffer, b: Buffer) => {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i]! - b[i]!);
+  return sum / a.length;
+};
 
 test.afterEach(({ serverCalls }) => {
   expect(serverCalls, "image tools must not call the server").toEqual([]);
@@ -147,6 +154,92 @@ test.describe("tool: resize-image", () => {
     expect(await inspectImage(out.buf)).toMatchObject({ format: "jpg", width: 400, height: 300 });
     await expect(page.getByText("photo.jpg: 1000 × 750 → 400 × 300 px")).toBeVisible();
     await expect(page.getByRole("slider", { name: SLIDER })).toBeVisible();
+  });
+
+  test("800 px wide with a 100 KB limit: exact width and a file under the limit", { tag: "@xb" }, async ({ page }) => {
+    const dir = mkdtempSync(join(tmpdir(), "resize-max-"));
+    const big = join(dir, "noisy.jpg");
+    writeFileSync(
+      big,
+      await sharp({ create: { width: 2000, height: 1500, channels: 3, background: "#808080", noise: { type: "gaussian", mean: 128, sigma: 40 } } })
+        .jpeg({ quality: 95 })
+        .toBuffer(),
+    );
+    await page.goto("/en/resize-image", { waitUntil: "networkidle" });
+    await pick(page, [big]);
+    await page.getByRole("textbox", { name: "Width (px)" }).fill("800");
+    await page.getByRole("textbox", { name: "Maximum size in KB (optional)" }).fill("100");
+    const out = fileOf(await runTool(page, "Resize images"));
+    expect(await inspectImage(out.buf)).toMatchObject({ format: "jpg", width: 800, height: 600 });
+    expect(out.buf.byteLength).toBeLessThanOrEqual(100_000);
+    expect(out.buf.byteLength).toBeGreaterThan(40_000); // the best quality that fits, not the lowest
+    await expect(page.getByText(/noisy\.jpg: 2000 × 1500 → 800 × 600 px, \d+(\.\d)? KB/)).toBeVisible();
+  });
+
+  test("a limit that can't be met keeps the pixels and warns; a lossless format ignores it and says so", async ({ page }) => {
+    const dir = mkdtempSync(join(tmpdir(), "resize-miss-"));
+    const big = join(dir, "noisy.jpg");
+    writeFileSync(
+      big,
+      await sharp(randomBytes(2400 * 1800 * 3), { raw: { width: 2400, height: 1800, channels: 3 } })
+        .jpeg({ quality: 40 })
+        .toBuffer(),
+    );
+    await page.goto("/en/resize-image", { waitUntil: "networkidle" });
+    await pick(page, [big]);
+    await page.getByRole("textbox", { name: "Width (px)" }).fill("2400");
+    const limit = page.getByRole("textbox", { name: "Maximum size in KB (optional)" });
+    await limit.fill("5");
+    await expect(page.getByText("Enter a size of 10 KB or more, or leave it empty.")).toBeVisible();
+    await limit.fill("10");
+    const out = fileOf(await runTool(page, "Resize images"));
+    expect(await inspectImage(out.buf)).toMatchObject({ format: "jpg", width: 2400, height: 1800 });
+    await expect(page.getByText(/even at the lowest quality it weighs [\d.]+ KB \(limit: 10 KB\)/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Start over" }).click();
+    await pick(page, [big]);
+    await page.getByRole("textbox", { name: "Width (px)" }).fill("400");
+    await page.getByRole("textbox", { name: "Maximum size in KB (optional)" }).fill("50");
+    await choose(page, "PNG");
+    const png = fileOf(await runTool(page, "Resize images"));
+    expect(await inspectImage(png.buf)).toMatchObject({ format: "png", width: 400, height: 300 });
+    await expect(page.getByText(/The size limit was not applied: PNG has no adjustable quality/)).toBeVisible();
+  });
+
+  test("turn and mirror before resizing: the width applies to the turned image, same pixels as sharp", async ({ page }) => {
+    await page.goto("/en/resize-image", { waitUntil: "networkidle" });
+    await pick(page, [fixturePath("photo.jpg")]);
+    await page.getByRole("button", { name: "Rotate 90° clockwise", exact: true }).click();
+    await page.getByRole("button", { name: "Flip horizontally (mirror)", exact: true }).click();
+    await expect(page.getByText("Rotated 90° clockwise, mirrored", { exact: true })).toBeVisible();
+    await page.getByRole("textbox", { name: "Width (px)" }).fill("300");
+    await choose(page, "PNG");
+    const out = fileOf(await runTool(page, "Resize images"));
+    // 1000 × 750 turned is 750 × 1000; at 300 px wide it is 300 × 400.
+    expect(await inspectImage(out.buf)).toMatchObject({ format: "png", width: 300, height: 400 });
+    await expect(page.getByText("photo.png: 750 × 1000 → 300 × 400 px")).toBeVisible();
+    await expect(page.getByRole("slider", { name: SLIDER })).toHaveCount(0);
+    const expected = await sharp(fixturePath("photo.jpg")).flop().rotate(270).resize(300, 400).ensureAlpha().raw().toBuffer();
+    expect(meanDiff(await rawPixels(out.buf), expected)).toBeLessThan(12);
+  });
+
+  test("the limit and turn controls in every language, and axe in dark mode", async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ colorScheme: "dark" });
+    const labels = {
+      es: ["Peso máximo en KB (opcional)", "Girar 90° a la derecha"],
+      en: ["Maximum size in KB (optional)", "Rotate 90° clockwise"],
+      pt: ["Tamanho máximo em KB (opcional)", "Girar 90° para a direita"],
+      fr: ["Poids maximal en Ko (facultatif)", "Pivoter de 90° vers la droite"],
+      zh: ["最大文件大小（KB，可选）", "顺时针旋转 90°"],
+    } as const;
+    for (const [locale, [limit, turn]] of Object.entries(labels)) {
+      await page.goto(`/${locale}/${tools["resize-image"].slugs[locale as keyof typeof labels]}`, { waitUntil: "networkidle" });
+      await pick(page, [fixturePath("photo.jpg")]);
+      await expect(page.getByRole("textbox", { name: limit }), locale).toBeVisible();
+      await expect(page.getByRole("button", { name: turn, exact: true }), locale).toBeVisible();
+      if (locale === "zh") expect(await axeViolations(page)).toEqual([]);
+    }
   });
 
   test("a HEIC photo has no before/after (the browser can't draw it), a JPG does", async ({ page }) => {
@@ -310,12 +403,6 @@ test.describe("tool: remove-exif", () => {
 });
 
 test.describe("tool: crop-image", () => {
-  const meanDiff = (a: Buffer, b: Buffer) => {
-    let sum = 0;
-    for (let i = 0; i < a.length; i++) sum += Math.abs(a[i]! - b[i]!);
-    return sum / a.length;
-  };
-
   test("1:1 takes the biggest centered square, pixels copied from the original", async ({ page }) => {
     await page.goto("/es/recortar-imagen", { waitUntil: "networkidle" });
     await pick(page, [fixturePath("photo.jpg")]);

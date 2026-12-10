@@ -160,6 +160,10 @@ export interface ResizeArgs {
   /** An output format the image worker can encode. */
   to: FormatId;
   request: ResizeRequest;
+  /** Turn and flip applied before resizing (the sizes are those of the turned image). */
+  orientation?: Orientation;
+  /** Optional size limit in bytes; only formats with a quality setting (JPG, WEBP, AVIF) can meet it. */
+  maxBytes?: number;
 }
 
 export interface ResizeResult {
@@ -167,10 +171,17 @@ export interface ResizeResult {
   before: { width: number; height: number };
   width: number;
   height: number;
+  /** Set when `maxBytes` was given: met, not reachable without ugly quality, or ignored (lossless output). */
+  limit?: "met" | "missed" | "ignored";
+  /** Quality of the final file when the limit forced a search. */
+  quality?: number;
 }
 
-async function resize({ input, from, to, request }: ResizeArgs, onProgress: (progress: number) => void) {
-  const image = await decode(await input.arrayBuffer(), from);
+/** Formats whose size follows a quality setting. */
+const LOSSY: readonly FormatId[] = ["jpg", "webp", "avif"];
+
+async function resize({ input, from, to, request, orientation = UPRIGHT, maxBytes }: ResizeArgs, onProgress: (progress: number) => void) {
+  const image = orientImage(await decode(await input.arrayBuffer(), from), orientation);
   onProgress(0.3);
   const plan = planResize(image, request);
   if (!plan) throw new ConversionError("invalidRequest");
@@ -192,13 +203,42 @@ async function resize({ input, from, to, request }: ResizeArgs, onProgress: (pro
     source.close();
   }
   onProgress(0.6);
-  const buffer = await encode(resized, to, DEFAULT_QUALITY);
+  let buffer = await encode(resized, to, DEFAULT_QUALITY);
+  let limit: ResizeResult["limit"];
+  let quality: number | undefined;
+  if (maxBytes !== undefined) {
+    if (!LOSSY.includes(to)) limit = "ignored";
+    else if (buffer.byteLength <= maxBytes) limit = "met";
+    else {
+      // The pixel size is what the user asked for: only the quality changes (minScale 1 forbids shrinking).
+      let lowest: ArrayBuffer | undefined; // the quality-5 encode the search already made
+      const fit = await fitToTarget(async (q) => {
+        const bytes = await encode(resized, to, q);
+        if (q === 5) lowest = bytes;
+        return bytes;
+      }, maxBytes, {
+        minScale: 1,
+        onStep: (step) => onProgress(Math.min(0.95, 0.6 + step * 0.05)),
+      });
+      if (fit) {
+        buffer = fit.bytes;
+        quality = fit.quality;
+        limit = "met";
+      } else {
+        buffer = lowest ?? (await encode(resized, to, 5));
+        quality = 5;
+        limit = "missed";
+      }
+    }
+  }
   onProgress(1);
   const result: ResizeResult = {
     buffer,
     before: { width: image.width, height: image.height },
     width: resized.width,
     height: resized.height,
+    ...(limit ? { limit } : {}),
+    ...(quality !== undefined ? { quality } : {}),
   };
   return { result, transfer: [buffer] };
 }

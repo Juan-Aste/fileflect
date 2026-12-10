@@ -2972,6 +2972,12 @@
     "fitCrop": "Recortar los bordes",
     "fitPad": "Agregar bordes",
     "resizedTo": "{name}: {before} → {after} px",
+    "resizeMaxKb": "Peso máximo en KB (opcional)",
+    "resizeMaxHint": "Solo para JPG, WEBP y AVIF: se baja la calidad hasta que el archivo entre en el límite, sin cambiar los píxeles. Déjalo vacío para no limitar.",
+    "resizeMaxInvalid": "Escribe un peso de 10 KB o más, o déjalo vacío.",
+    "resizedMax": "{name}: {before} → {after} px, {size} KB",
+    "resizedMaxMissed": "{name}: {before} → {after} px, pero ni con la calidad mínima baja de {size} KB (límite: {limit} KB). Prueba con menos píxeles o un límite mayor.",
+    "resizedMaxIgnored": "{name}: {before} → {after} px. No se aplicó el límite de peso: {format} no tiene calidad ajustable. Elige JPG, WEBP o AVIF.",
     "presets": {
       "instagramSquare": "Instagram cuadrada",
       "instagramPortrait": "Instagram vertical",

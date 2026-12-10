@@ -2972,6 +2972,12 @@
     "fitCrop": "Crop the edges",
     "fitPad": "Add borders",
     "resizedTo": "{name}: {before} → {after} px",
+    "resizeMaxKb": "Maximum size in KB (optional)",
+    "resizeMaxHint": "Only for JPG, WEBP and AVIF: quality is lowered until the file fits, without changing the pixels. Leave empty for no limit.",
+    "resizeMaxInvalid": "Enter a size of 10 KB or more, or leave it empty.",
+    "resizedMax": "{name}: {before} → {after} px, {size} KB",
+    "resizedMaxMissed": "{name}: {before} → {after} px, but even at the lowest quality it weighs {size} KB (limit: {limit} KB). Try fewer pixels or a higher limit.",
+    "resizedMaxIgnored": "{name}: {before} → {after} px. The size limit was not applied: {format} has no adjustable quality. Choose JPG, WEBP or AVIF.",
     "presets": {
       "instagramSquare": "Instagram square",
       "instagramPortrait": "Instagram portrait",

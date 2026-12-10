@@ -2972,6 +2972,12 @@
     "fitCrop": "裁掉边缘",
     "fitPad": "添加边框",
     "resizedTo": "{name}：{before} → {after} 像素",
+    "resizeMaxKb": "最大文件大小（KB，可选）",
+    "resizeMaxHint": "仅适用于 JPG、WEBP 和 AVIF：会降低画质直到文件符合限制，像素尺寸不变。留空则不限制。",
+    "resizeMaxInvalid": "请输入不小于 10 KB 的大小，或留空。",
+    "resizedMax": "{name}：{before} → {after} 像素，{size} KB",
+    "resizedMaxMissed": "{name}：{before} → {after} 像素，但即使用最低画质仍有 {size} KB（限制：{limit} KB）。请减少像素或提高限制。",
+    "resizedMaxIgnored": "{name}：{before} → {after} 像素。未应用大小限制：{format} 的画质不可调。请选择 JPG、WEBP 或 AVIF。",
     "presets": {
       "instagramSquare": "Instagram 方形",
       "instagramPortrait": "Instagram 竖版",

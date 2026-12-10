@@ -6,12 +6,15 @@ import { field } from "@/components/ui/styles";
 import { formats, formatFromExtension, type FormatId } from "@/config/formats";
 import { tools } from "@/config/tools";
 import { ConversionError } from "@/lib/convert-error";
+import { MIN_TARGET_BYTES } from "@/lib/image/compress";
+import { addStep, isUpright, UPRIGHT, type Orientation, type OrientStep } from "@/lib/image/orient";
 import { MAX_PERCENT, MIN_PERCENT, socialPresets, type ResizeRequest, type SocialPresetId } from "@/lib/image/resize-plan";
 import { resizeImageFile } from "@/lib/image/tools-client";
 import { runBatch } from "@/lib/jobs";
 import { trackTool } from "@/lib/stats-client";
 import Checkbox from "../Checkbox";
 import ChoiceGroup from "../ChoiceGroup";
+import OrientControls from "./OrientControls";
 import ToolShell from "../shell/ToolShell";
 import { isBrowserImage, renameExtension, type ShellOutput } from "../shell/state";
 
@@ -61,6 +64,9 @@ export default function ResizeImageTool() {
   const [preset, setPreset] = useState<SocialPresetId>("instagramSquare");
   const [fit, setFit] = useState<"crop" | "pad">("crop");
   const [output, setOutput] = useState<Output>("same");
+  const [maxKb, setMaxKb] = useState("");
+  const [orientation, setOrientation] = useState<Orientation>(UPRIGHT);
+  const maxId = useId();
 
   const request = ((): ResizeRequest | null => {
     if (mode === "percent") {
@@ -78,6 +84,11 @@ export default function ResizeImageTool() {
     return { kind: "pixels", width: w, height: h, keepRatio, enlarge };
   })();
 
+  // Decimal KB on purpose: 100 000 bytes fits a "100 KB" limit read either way (1000 or 1024).
+  const maxBytes = maxKb.trim() === "" ? undefined : Math.round(Number(maxKb.replace(",", ".")) * 1000);
+  const maxValid = maxBytes === undefined || (Number.isFinite(maxBytes) && maxBytes >= MIN_TARGET_BYTES);
+  const kb = (bytes: number) => String(Math.round(bytes / 100) / 10);
+
   async function process(
     files: File[],
     req: ResizeRequest,
@@ -94,7 +105,7 @@ export default function ResizeImageTool() {
           { from, to, files: [file] },
           () =>
             resizeImageFile(
-              { input: file, from, to, request: req },
+              { input: file, from, to, request: req, orientation, ...(maxBytes !== undefined ? { maxBytes } : {}) },
               { signal: job.signal, onProgress: job.onProgress, timeoutMs: info.limits.timeoutMs },
             ).then((out) => ({ ...out, to })),
           (out) => out.buffer.byteLength,
@@ -107,19 +118,21 @@ export default function ResizeImageTool() {
       if (result.status === "error") return { kind: "error", name: file.name, code: result.code };
       const out = result.value;
       const name = renameExtension(file.name, formats[out.to].extensions[0]!);
+      const sizes = { name, before: `${out.before.width} × ${out.before.height}`, after: `${out.width} × ${out.height}` };
+      const text =
+        out.limit === "met"
+          ? t("resizedMax", { ...sizes, size: kb(out.buffer.byteLength) })
+          : out.limit === "missed"
+            ? t("resizedMaxMissed", { ...sizes, size: kb(out.buffer.byteLength), limit: kb(maxBytes!) })
+            : out.limit === "ignored"
+              ? t("resizedMaxIgnored", { ...sizes, format: formats[out.to].label })
+              : t("resizedTo", sizes);
       return {
         kind: "file",
         name,
         blob: new Blob([out.buffer], { type: formats[out.to].mime }),
-        message: {
-          ok: true,
-          text: t("resizedTo", {
-            name,
-            before: `${out.before.width} × ${out.before.height}`,
-            after: `${out.width} × ${out.height}`,
-          }),
-        },
-        ...(isBrowserImage(file.name) && sameShape(out.before, out) ? { compare: { before: file } } : {}),
+        message: { ok: out.limit !== "missed" && out.limit !== "ignored", text },
+        ...(isBrowserImage(file.name) && isUpright(orientation) && sameShape(out.before, out) ? { compare: { before: file } } : {}),
       };
     });
   }
@@ -130,7 +143,7 @@ export default function ResizeImageTool() {
       actionLabel={tt("action")}
       zipName="fileflect-resized.zip"
       process={({ files }, context) => {
-        if (!request) throw new ConversionError("invalidRequest");
+        if (!request || !maxValid) throw new ConversionError("invalidRequest");
         return process(files, request, context);
       }}
       options={
@@ -215,6 +228,24 @@ export default function ResizeImageTool() {
               { value: "avif", label: "AVIF" },
             ]}
           />
+          <div className="flex max-w-sm flex-col gap-1">
+            <label htmlFor={maxId} className="text-sm font-medium">
+              {t("resizeMaxKb")}
+            </label>
+            <input
+              id={maxId}
+              inputMode="decimal"
+              value={maxKb}
+              onChange={(e) => setMaxKb(e.target.value)}
+              aria-invalid={!maxValid || undefined}
+              aria-describedby={`${maxId}-hint`}
+              className={`h-10 w-32 ${field}`}
+            />
+            <p id={`${maxId}-hint`} className={`text-sm ${maxValid ? "text-muted" : "text-danger"}`}>
+              {maxValid ? t("resizeMaxHint") : t("resizeMaxInvalid")}
+            </p>
+          </div>
+          <OrientControls orientation={orientation} onStep={(step: OrientStep) => setOrientation((o) => addStep(o, step))} />
         </div>
       }
     />
