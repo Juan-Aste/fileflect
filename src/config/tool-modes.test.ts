@@ -40,4 +40,8 @@ describe("unified tools", () => {
     expect(modeSiblings("trim-audio")).toEqual(["audio-converter", "adjust-audio", "normalize-audio"]);
     expect(modeSiblings("join-audio")).toEqual([]);
   });
+
+  it("put converting and syncing subtitles in one tool", () => {
+    expect(modeSiblings("subtitle-sync")).toEqual(["subtitle-converter"]);
+  });
 });

@@ -59,8 +59,8 @@ export const hashFileInput = (input: Input, algorithms: HashAlgorithm[], job: Jo
   call<Partial<Record<HashAlgorithm, string>>>("hash", { input, options: { algorithms } }, { timeoutMs: HASH_JOB_TIMEOUT_MS, ...job });
 
 /** Subtitles converted to another format (styling beyond italic/bold/underline is dropped). */
-export const convertSubtitleInput = (input: Input, to: SubtitleFormat, job: JobOptions = {}) =>
-  call<SubtitleResult>("convertSubtitles", { input, options: { to } }, job);
+export const convertSubtitleInput = (input: Input, to: SubtitleFormat, job: JobOptions = {}, sync?: SyncOptions) =>
+  call<SubtitleResult>("convertSubtitles", { input, options: { to, ...(sync ? { sync } : {}) } }, job);
 
 /** Subtitles shifted and/or retimed between frame rates, in their own format. */
 export const syncSubtitleInput = (input: Input, options: SyncOptions, job: JobOptions = {}) =>

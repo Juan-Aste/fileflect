@@ -3108,6 +3108,10 @@
   "SubtitleTools": {
     "paste": "或粘贴字幕内容",
     "target": "转换为",
+    "mode": "工具",
+    "output": "输出格式",
+    "sameFormat": "与原文件相同",
+    "timing": "调整时间（可选）",
     "format": {
       "srt": "SRT",
       "vtt": "WebVTT (.vtt)",

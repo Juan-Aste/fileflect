@@ -3108,6 +3108,10 @@
   "SubtitleTools": {
     "paste": "Ou cole suas legendas",
     "target": "Converter para",
+    "mode": "Ferramenta",
+    "output": "Formato de saída",
+    "sameFormat": "O mesmo do original",
+    "timing": "Ajustar os tempos (opcional)",
     "format": {
       "srt": "SRT",
       "vtt": "WebVTT (.vtt)",

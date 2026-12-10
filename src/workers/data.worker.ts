@@ -53,7 +53,7 @@ exposeHandlers({
   hash: async ({ input, options }: Input<{ algorithms: HashAlgorithm[] }>, onProgress: (progress: number) => void) => ({
     result: await hashInput(input, options.algorithms, onProgress),
   }),
-  convertSubtitles: async ({ input, options }: Input<{ to: SubtitleFormat }>) => ({ result: convertSubtitles(await textOf(input), options.to) }),
+  convertSubtitles: async ({ input, options }: Input<{ to: SubtitleFormat; sync?: SyncOptions }>) => ({ result: convertSubtitles(await textOf(input), options.to, options.sync) }),
   convertFont: async ({ input, options }: { input: Blob; options: { to: FontContainer } }) => {
     const result = await convertFont(new Uint8Array(await input.arrayBuffer()), options.to, woff2Codec);
     return { result, transfer: [result.bytes.buffer] };

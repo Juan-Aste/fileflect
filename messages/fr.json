@@ -3108,6 +3108,10 @@
   "SubtitleTools": {
     "paste": "Ou collez vos sous-titres",
     "target": "Convertir en",
+    "mode": "Outil",
+    "output": "Format de sortie",
+    "sameFormat": "Le même que l’original",
+    "timing": "Ajuster les temps (facultatif)",
     "format": {
       "srt": "SRT",
       "vtt": "WebVTT (.vtt)",

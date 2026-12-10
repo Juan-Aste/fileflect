@@ -114,6 +114,17 @@ describe("writeSubtitles", () => {
     expect(convertSubtitles(fixture("subtitles.ass"), "ass").lostStyling).toBe(false);
     expect(convertSubtitles(fixture("subtitles-latin1.srt"), "vtt")).toMatchObject({ cues: 2, lostStyling: false });
   });
+
+  it("retimes while converting: shift and frame rate, dropping what ends before zero", () => {
+    const out = convertSubtitles(fixture("subtitles.srt"), "vtt", { offsetMs: -4000 });
+    expect(out).toMatchObject({ cues: 2, dropped: 1 });
+    const cues = parseSubtitles(out.text);
+    expect(cues.format).toBe("vtt");
+    expect(cues.cues.map((c) => [c.start, c.end])).toEqual([[0, 2250], [58_003, 61_000]]);
+    const fps = convertSubtitles(fixture("subtitles.ass"), "srt", { offsetMs: 0, fps: { from: 25, to: 23.976 } });
+    expect(parseSubtitles(fps.text).cues[0]!.start).toBe(1043);
+    expect(convertSubtitles(fixture("subtitles.srt"), "vtt").dropped).toBe(0);
+  });
 });
 
 describe("sync", () => {
