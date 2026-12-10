@@ -4474,3 +4474,10 @@ Leídas del código antes de tocar nada.
 - Duración ~45 min. Siguiente: Fase 21, tarea 21.1.
 
 FASE 20 TERMINADA
+
+## 2026-12-10 — Fase 21, tarea 21.1 hecha (Sonnet)
+- Se quitó el «Modo privado» (Supertonic): opción, descarga/caché, selector y muestras de voz, normalización de texto, worker, créditos y licencia OpenRAIL-M (también la sección de los Términos), FAQ/guía/privacidad en 5 idiomas, docs, tests y el job `e2e-ai-voice`. Queda «Escuchar» y la «Voz IA (nube)» (solo con clave). «Descargar MP3» solo con la nube; sin ella no hay botón y un texto dice que llega pronto (con tope mensual, dice que la nube no está disponible). Con una sola opción no se muestra el selector de tipo de voz.
+- `model-cache` pasó a `src/lib/models/cache.ts` y `ModelFile` a `models/sources.ts` (los usan Transcribir y Mejorar foto); onnxruntime-web se queda. `sync-r2.mjs` ya no sube Supertonic (el bucket R2 aún tiene esos archivos: se pueden borrar a mano).
+- Tests: lint, typecheck, unitarios de lo tocado (526 ok; los de Mongo fallan por el entorno), build y e2e de lector, nube, transcripción y guías (126 ok) más layout-shift del lector. CI `check` verde sobre 4ed4f69, 1 corrida.
+- Revisión (Opus): corregí el script de capturas, `engine.mjs` (queda solo Whisper/WER para `cloud-samples.mjs`), salto de diseño de la nota del MP3 y textos del tope mensual y docs. Pendiente: regenerar las capturas `public/guides/leer-en-voz-alta*.webp` (muestran el modo privado) con `scripts/guides/screenshots.mjs` (necesita navegador y servidor local).
+- Duración ~1 h 25 min. Siguiente: 21.2 (Sonnet).
