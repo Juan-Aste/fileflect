@@ -472,6 +472,36 @@ test.describe("tool: images-to-pdf", () => {
     expect(pdf.pages).toBe(2);
     expect(pdf.sizes).toEqual(["160×120"]);
   });
+
+  test("shows a thumbnail of each image (HEIC too) and the PDF page follows each turn", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/es/imagenes-a-pdf", ["image.jpg", "photo.heic", "image.png"]);
+    for (const name of ["image.jpg", "photo.heic", "image.png"]) {
+      await expect(page.getByRole("img", { name: `Vista previa de ${name}` })).toBeVisible({ timeout: 30_000 });
+    }
+    expect(await axeViolations(page)).toEqual([]);
+    await choose(page, "Igual a la imagen");
+    await choose(page, "Sin margen");
+    // Turn only the first one (160×120) once: its page goes upright.
+    await page.getByRole("button", { name: "Girar image.jpg 90°" }).click();
+    const first = page.getByRole("img", { name: "Vista previa de image.jpg" });
+    await expect(first).toHaveAttribute("style", /rotate\(90deg\)/);
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+    const pdf = await pdfOf(page, "Crear PDF");
+    expect(pdf.pages).toBe(3);
+    expect(pdf.sizes[0]).toBe("120×160");
+  });
+
+  test("four turns bring the page back and two turns keep the image size", async ({ page }) => {
+    await openWithFiles(page, "/es/imagenes-a-pdf", ["image.webp", "image.gif"]);
+    await choose(page, "Igual a la imagen");
+    await choose(page, "Sin margen");
+    const turn = page.getByRole("button", { name: "Girar image.webp 90°" });
+    for (let i = 0; i < 4; i++) await turn.click();
+    await page.getByRole("button", { name: "Girar image.gif 90°" }).click();
+    await page.getByRole("button", { name: "Girar image.gif 90°" }).click();
+    expect((await pdfOf(page, "Crear PDF")).sizes).toEqual(["160×120"]);
+  });
 });
 
 test.describe("tool: compress-pdf", () => {

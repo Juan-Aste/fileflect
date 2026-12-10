@@ -1936,6 +1936,8 @@
     "dragHint": "Drag the thumbnails to reorder them, or use the buttons.",
     "dragFilesHint": "Drag the files to reorder them, or use the buttons.",
     "firstPageOf": "First page of {name}",
+    "imagePreviewOf": "Preview of {name}",
+    "rotateImage": "Rotate {name} 90°",
     "noPreviewOf": "No preview of {name}",
     "splitPreview": "How it will be split",
     "splitPart": "PDF {n} · {count, plural, one {# page} other {# pages}}",

@@ -1936,6 +1936,8 @@
     "dragHint": "Arrastra las miniaturas para cambiar el orden, o usa los botones.",
     "dragFilesHint": "Arrastra los archivos para cambiar el orden, o usa los botones.",
     "firstPageOf": "Primera página de {name}",
+    "imagePreviewOf": "Vista previa de {name}",
+    "rotateImage": "Girar {name} 90°",
     "noPreviewOf": "Sin vista previa de {name}",
     "splitPreview": "Así quedará dividido",
     "splitPart": "PDF {n} · {count, plural, one {# página} other {# páginas}}",

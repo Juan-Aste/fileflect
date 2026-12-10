@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { FileText } from "lucide-react";
+import { FileImage, FileText } from "lucide-react";
 import { serialQueue } from "@/lib/concurrency";
 import { ConversionError } from "@/lib/convert-error";
 
@@ -87,20 +87,42 @@ export function usePdfFirstPage(file: Blob | null, size: ThumbSize = "sm") {
  * layout shift): the picture once it's there, a file icon while it renders,
  * and a labelled icon when there is no picture.
  */
-export function FileThumb({ url, name, size = "sm" }: { url: string | null | undefined; name: string; size?: ThumbSize }) {
+export function FileThumb({
+  url,
+  name,
+  size = "sm",
+  image = false,
+  rotation = 0,
+}: {
+  url: string | null | undefined;
+  name: string;
+  size?: ThumbSize;
+  /** The thumbnail is a picture file (not the first page of a PDF). */
+  image?: boolean;
+  /** Clockwise turn shown on the picture, in degrees. */
+  rotation?: 0 | 90 | 180 | 270;
+}) {
   const t = useTranslations("ToolUi");
   const { box, icon } = boxes[size];
+  const Icon = image ? FileImage : FileText;
   return (
     <span className={`grid ${box} shrink-0 place-items-center overflow-hidden rounded-md bg-surface-2 text-muted`}>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element -- local blob URL
-        <img src={url} alt={t("firstPageOf", { name })} draggable={false} className="max-h-full max-w-full shadow" />
+        <img
+          src={url}
+          alt={t(image ? "imagePreviewOf" : "firstPageOf", { name })}
+          draggable={false}
+          // Turned 90°/270°, the picture's box is sideways: swap the limits so it still fits.
+          className={`${rotation === 90 || rotation === 270 ? "max-h-11 max-w-14" : "max-h-full max-w-full"} shadow transition-transform motion-reduce:transition-none`}
+          style={rotation ? { transform: `rotate(${rotation}deg)` } : undefined}
+        />
       ) : url === null ? (
         <span role="img" aria-label={t("noPreviewOf", { name })} className="grid place-items-center">
-          <FileText aria-hidden="true" className={icon} />
+          <Icon aria-hidden="true" className={icon} />
         </span>
       ) : (
-        <FileText aria-hidden="true" className={`${icon} animate-pulse motion-reduce:animate-none`} />
+        <Icon aria-hidden="true" className={`${icon} animate-pulse motion-reduce:animate-none`} />
       )}
     </span>
   );

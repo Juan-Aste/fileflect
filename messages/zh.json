@@ -1936,6 +1936,8 @@
     "dragHint": "拖动缩略图调整顺序，或使用按钮。",
     "dragFilesHint": "拖动文件调整顺序，或使用按钮。",
     "firstPageOf": "{name} 的第一页",
+    "imagePreviewOf": "{name} 的预览",
+    "rotateImage": "将 {name} 旋转 90°",
     "noPreviewOf": "{name} 无法预览",
     "splitPreview": "拆分结果预览",
     "splitPart": "PDF {n} · {count, plural, other {# 页}}",

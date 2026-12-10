@@ -91,14 +91,14 @@ async function toPdfImage(file: Blob, format: FormatId): Promise<PdfImage> {
 }
 
 export async function imagesToPdfFile(
-  files: readonly { file: Blob; format: FormatId }[],
+  files: readonly { file: Blob; format: FormatId; rotation?: PdfImage["rotation"] }[],
   { pageSize = "fit", margin = 0 }: { pageSize?: PageSize; margin?: number } = {},
   onProgress?: (p: number) => void,
 ) {
   const images: PdfImage[] = [];
-  for (const [i, { file, format }] of files.entries()) {
+  for (const [i, { file, format, rotation }] of files.entries()) {
     try {
-      images.push(await toPdfImage(file, format));
+      images.push({ ...(await toPdfImage(file, format)), rotation });
     } catch (error) {
       throw new InputFileError(errorCode(error), i);
     }

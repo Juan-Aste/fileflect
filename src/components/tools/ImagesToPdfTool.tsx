@@ -14,10 +14,12 @@ import FileList from "./FileList";
 import PrimaryButton from "./PrimaryButton";
 import ProgressBar from "./ProgressBar";
 import ToolResult from "./ToolResult";
+import { useImageThumbs } from "./useImageThumbs";
 import { useToolFiles } from "./useToolFiles";
 import { trackTool } from "@/lib/stats-client";
 
 const ACCEPTED = (Object.keys(formats) as FormatId[]).filter((f) => formats[f].category === "image");
+type Turn = 0 | 90 | 180 | 270;
 const MARGINS = { none: 0, small: 18, large: 42 } as const;
 
 export default function ImagesToPdfTool() {
@@ -27,6 +29,9 @@ export default function ImagesToPdfTool() {
   const { files, ready, detecting, add, remove, move, clear } = useToolFiles(ACCEPTED);
   const [pageSize, setPageSize] = useState<PageSize>("a4");
   const [margin, setMargin] = useState<keyof typeof MARGINS>("small");
+  const thumbs = useImageThumbs(files);
+  // Clockwise turn per file id, applied on the PDF page (the picture is not re-encoded).
+  const [turns, setTurns] = useState<Record<string, Turn>>({});
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<Blob | null>(null);
   const [failure, setFailure] = useState<{ code: ApiErrorCode; file?: string } | null>(null);
@@ -35,7 +40,7 @@ export default function ImagesToPdfTool() {
     setFailure(null);
     setProgress(0);
     try {
-      const inputs = ready.map((f) => ({ file: f.file, format: f.format as FormatId }));
+      const inputs = ready.map((f) => ({ file: f.file, format: f.format as FormatId, rotation: turns[f.id] ?? 0 }));
       setResult(
         await trackTool(
           "images-to-pdf",
@@ -60,6 +65,7 @@ export default function ImagesToPdfTool() {
         filename={ready.length === 1 ? ready[0].file.name.replace(/\.[^.]+$/, "") + ".pdf" : "fileflect-images.pdf"}
         onReset={() => {
           setResult(null);
+          setTurns({});
           clear();
         }}
       />
@@ -71,7 +77,16 @@ export default function ImagesToPdfTool() {
       <Dropzone onFiles={add} compact={files.length > 0} accept="image/*,.heic,.heif" />
       {files.length > 0 && (
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface shadow-card p-4 sm:p-6">
-          <FileList files={files} onRemove={remove} onMove={move} rejectLabel={t("onlyImages")} />
+          <FileList
+            files={files}
+            onRemove={remove}
+            onMove={move}
+            thumbs={thumbs}
+            imageThumbs
+            rotations={turns}
+            onRotate={(id) => setTurns((prev) => ({ ...prev, [id]: (((prev[id] ?? 0) + 90) % 360) as Turn }))}
+            rejectLabel={t("onlyImages")}
+          />
           <div className="flex flex-col gap-4 border-t border-border pt-4">
             <ChoiceGroup
               legend={t("pageSize")}
