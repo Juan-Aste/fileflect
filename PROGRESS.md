@@ -4441,3 +4441,9 @@ Leídas del código antes de tocar nada.
 - Tests: e2e nuevo (es y en) + trim 6/6 en Chromium; lint, typecheck, build y tests de `src/config` en verde. CI `check` verde sobre 3c2fe36, 1 corrida.
 - Revisión (Opus): sin bloqueantes; corregí el nombre de la herramienta en fr y zh para que coincida con su título. Para 20.4h: si Recortar video queda igual, repetir el mismo texto.
 - Duración ~35 min. Siguiente: 20.4h (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4h hecha (Sonnet)
+- Sección «Recortar» (cerrada por defecto, `VideoRangePicker`, solo con un archivo; con varios pide dejar uno) dentro de Comprimir, Convertir (con exacto/rápido), Cambiar velocidad y Extraer audio. En Extraer audio, con recorte «Original» pasa a MP3 (nunca se copia la pista), con aviso. Recortar video no cambió. Opciones conservadas: calidad/resolución/formato, formatos, velocidad/sonido, formato/bitrate de audio.
+- Tests: 6 e2e nuevos (salida con ffprobe: duración, colores, tonos; 5 idiomas; axe; `@xb` en Comprimir) y los 23 existentes de video en verde; families/clickable/layout-shift/a11y ok (solo axe de login falla por entorno). CI `check` verde sobre c5df2b0, 1 corrida.
+- Revisión (Opus): sin bloqueantes; apliqué 3 detalles (estadística de Extraer audio, nota con sección abierta, código muerto). Quedan: el mensaje de Velocidad no antepone «Recortado de…» y el final mostrado en Extraer audio no se acota a la pista de audio.
+- Duración ~1 h 10 min. Siguiente: 20.4i (Sonnet).
