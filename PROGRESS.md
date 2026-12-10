@@ -4321,3 +4321,14 @@ Descartadas:
 - Opciones conservadas: las listadas arriba (niveles, lotes, permisos, ZIP, errores por archivo); sin cambios de salida.
 - CI de 55ba256: verde (el run duplicado quedó cancelado). Un run previo de 87248c0 falló por una clave i18n (`ToolUi.reduced`) y se corrigió en 55ba256.
 - Para el dueño: nada pendiente. Siguiente: 20.3a2 (Opus).
+
+## 2026-12-10 — Fase 20, tarea 20.3a2: opciones de las herramientas tocadas (lista previa)
+- Numerar páginas (`PdfPageNumbersTool`): posición (abajo centro/derecha/izquierda, arriba centro/derecha/izquierda), formato (`1, 2, 3` / `1 / 10` / «Página 1 de 10» localizado), tamaño (pequeño/mediano/grande), empezar a contar desde (número, validado 1-5 dígitos), sin número en la portada, lote de varios PDF con ZIP `fileflect-numbered.zip`, sufijo `-numbered.pdf`, error por archivo, texto no codificable en Helvetica (chino) dibujado como imagen.
+- Marca de agua (`PdfWatermarkTool`): texto (máx. 200, por defecto localizado), disposición (diagonal/horizontal/mosaico), tamaño (pequeño/mediano/grande), color, opacidad (10-100 % de a 5), páginas (todas / solo algunas con rangos, validación de sintaxis y error «páginas no existen»), lote con ZIP `fileflect-watermarked.zip`, sufijo `-watermark.pdf`, texto no codificable como imagen.
+- Comprobado al final: todas siguen; la salida de los PDF es idéntica byte a byte a la anterior (comparada con el `stamp.ts` previo en ambos fixtures, varias opciones).
+
+## 2026-12-10 — Fase 20, tarea 20.3a2 (vista previa en vivo de Marca de agua y Numerar páginas), hecha por Opus; cierre por Sonnet
+- Geometría pura compartida en `src/lib/pdf/stamp-geometry.ts` (la usan `stamp.ts` y la vista previa); `PdfStampPreview.tsx` dibuja la marca/número en SVG sobre la miniatura (pdf.js solo tras elegir archivo; hook `usePdfPage`). Salida de los PDF idéntica byte a byte a la anterior.
+- Opciones conservadas: todas las de ambas herramientas (lista previa arriba). Texto nuevo: `PdfTools.stampPreview` en 5 idiomas. «Imagen» y «ángulo» de la tarea no aplican: la herramienta solo tiene marca de texto y el ángulo lo da la disposición.
+- Tests: `stamp-geometry.test.ts` (14), e2e nuevos `@xb` (Chromium y Pixel 7 pasan; Firefox/WebKit los cubre el CI completo), `families`, `clickable`, `layout-shift`, `a11y` (salvo login por email del entorno). `tables.test.ts` falla localmente por el entorno (xlsx), no relacionado. CI verde sobre c51c3c8.
+- Revisión: lo escribió Opus; revisé yo el diff de `stamp.ts`/worker (sin problemas). Duración ~45 min. Para el dueño: nada. Siguiente: 20.3a3 (Sonnet).
