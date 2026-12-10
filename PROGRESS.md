@@ -4447,3 +4447,9 @@ Leídas del código antes de tocar nada.
 - Tests: 6 e2e nuevos (salida con ffprobe: duración, colores, tonos; 5 idiomas; axe; `@xb` en Comprimir) y los 23 existentes de video en verde; families/clickable/layout-shift/a11y ok (solo axe de login falla por entorno). CI `check` verde sobre c5df2b0, 1 corrida.
 - Revisión (Opus): sin bloqueantes; apliqué 3 detalles (estadística de Extraer audio, nota con sección abierta, código muerto). Quedan: el mensaje de Velocidad no antepone «Recortado de…» y el final mostrado en Extraer audio no se acota a la pista de audio.
 - Duración ~1 h 10 min. Siguiente: 20.4i (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4i hecha (Sonnet)
+- Imágenes → PDF: miniatura de cada imagen (nativa; HEIC/TIFF con los códecs solo al agregarlos, de a una) y botón «Girar 90°» por imagen; el giro va en la página del PDF (`PdfImage.rotation`, sin recodificar) y el tamaño/orientación de página se calculan con la imagen ya girada. Opciones conservadas: tamaño de página (A4/Carta/igual a la imagen), margen, orden con botones, todos los formatos de imagen. Nota: esta herramienta nunca tuvo arrastre para ordenar (solo botones); no lo agregué.
+- Tests: unitarios de `ops` (tamaños y matrices de 0/90/180/270), 2 e2e nuevos (miniaturas con HEIC, axe claro/oscuro, `@xb`; giro y 4 vueltas), los existentes en verde; families/clickable/layout-shift/a11y ok (solo axe de login por entorno). CI `check` verde sobre d3d1534, 1 corrida.
+- Revisión (Opus): sin bloqueantes; corregí cola de miniaturas de archivos quitados, URL sin revocar, ícono de imagen y nombre de un test. Queda: el alt/botón no anuncian el ángulo girado (mejora de accesibilidad menor).
+- Duración ~45 min. Siguiente: 20.4j (Sonnet).
