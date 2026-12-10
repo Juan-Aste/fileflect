@@ -4344,3 +4344,9 @@ Descartadas:
 - Nuevo: miniatura de la primera página al elegir el PDF; el texto ya se veía y copiaba con un solo PDF (límite 100.000 caracteres con aviso); ahora con varios PDF cada uno tiene su vista previa (máx. 5, `textPreviews` en `ToolShell`); `useId` en lugar del id fijo `tool-preview`.
 - Tests: e2e nuevo (2 PDF) + pdf-to-text y crop-pdf en Chromium, layout-shift/a11y de unir y firmar, `src/config`. Revisión Opus: key duplicada (corregida) y aviso de más de 5 (anotado, sin texto nuevo). CI verde sobre 3ada607. Duración ~40 min.
 - Para el dueño: nada. Siguiente: 20.3b (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.3b (antes/después en imagen), hecha por Sonnet
+- Antes/después (`BeforeAfter`) en Comprimir (con el peso antes → después que ya mostraba), Redimensionar y Girar imagen. Solo con un archivo, entrada que el navegador dibuja (JPG/PNG/WEBP/GIF/AVIF/BMP; HEIC y TIFF sin comparación) y, por la revisión de Opus, solo si las proporciones no cambian (Redimensionar con otra proporción y giros de 90°/270° no la ofrecen, porque se superponen). Comprimir no la ofrece si el archivo vuelve igual.
+- Quitar EXIF: ya listaba lo encontrado y quitado (GPS, cámara, fecha, programa, autor) antes de descargar; sin cambios. Opciones de todas las herramientas conservadas, salida idéntica.
+- Tests: e2e nuevos/ajustados en `image-tools.spec.ts` (slider, sin slider en HEIC y en giro de 90°); families, clickable, a11y en Chromium (salvo login por email del entorno). CI verde sobre f4a9e4d. Duración ~1 h 15 min.
+- Para el dueño: nada. Siguiente: 20.3c (Sonnet).
