@@ -1,0 +1,1122 @@
+{
+  "family": "pdf",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "merge-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 275,
+      "outputBytes": 2314,
+      "rssDeltaMb": 78.9,
+      "validation": {
+        "valid": true,
+        "detail": "6 págs. (esperadas 6)"
+      }
+    },
+    {
+      "tool": "split-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 7,
+      "outputBytes": 2607,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "3 archivos de 1 pág."
+      }
+    },
+    {
+      "tool": "rotate-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 4,
+      "outputBytes": 1515,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs., rotación 90 (esperadas 3)"
+      }
+    },
+    {
+      "tool": "organize-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 3,
+      "outputBytes": 1462,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs. (esperadas 3)"
+      }
+    },
+    {
+      "tool": "compress-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1513,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs. (esperadas 3), 0 imágenes recomprimidas, 65 % del original"
+      }
+    },
+    {
+      "tool": "pdf-to-text",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 6,
+      "outputBytes": 197,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "197 caracteres"
+      }
+    },
+    {
+      "tool": "page-numbers-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 3,
+      "outputBytes": 2337,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs., última pág. con \"ests.  3 / 3\""
+      }
+    },
+    {
+      "tool": "watermark-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 12,
+      "outputBytes": 2468,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs."
+      }
+    },
+    {
+      "tool": "crop-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 1527,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs. (esperadas 3)"
+      }
+    },
+    {
+      "tool": "merge-pdf",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 7,
+      "outputBytes": 55442,
+      "rssDeltaMb": 0.5,
+      "validation": {
+        "valid": true,
+        "detail": "4 págs. (esperadas 4)"
+      }
+    },
+    {
+      "tool": "split-pdf",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 5,
+      "outputBytes": 55358,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 archivos de 1 pág."
+      }
+    },
+    {
+      "tool": "rotate-pdf",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 28083,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs., rotación 90 (esperadas 2)"
+      }
+    },
+    {
+      "tool": "organize-pdf",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 3,
+      "outputBytes": 28029,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (esperadas 2)"
+      }
+    },
+    {
+      "tool": "compress-pdf",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 5,
+      "outputBytes": 8762,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (esperadas 2), 1 imágenes recomprimidas, 31 % del original"
+      }
+    },
+    {
+      "tool": "pdf-to-text",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 3,
+      "outputBytes": 131,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "131 caracteres"
+      }
+    },
+    {
+      "tool": "page-numbers-pdf",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 28688,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs., última pág. con \"ests.  2 / 2\""
+      }
+    },
+    {
+      "tool": "watermark-pdf",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 28784,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs."
+      }
+    },
+    {
+      "tool": "crop-pdf",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 28095,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (esperadas 2)"
+      }
+    },
+    {
+      "tool": "merge-pdf",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "ok",
+      "ms": 307,
+      "outputBytes": 829006,
+      "rssDeltaMb": 37,
+      "validation": {
+        "valid": true,
+        "detail": "600 págs. (esperadas 600)"
+      }
+    },
+    {
+      "tool": "split-pdf",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "ok",
+      "ms": 210,
+      "outputBytes": 597715,
+      "rssDeltaMb": 11.4,
+      "validation": {
+        "valid": true,
+        "detail": "300 archivos de 1 pág."
+      }
+    },
+    {
+      "tool": "rotate-pdf",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "ok",
+      "ms": 122,
+      "outputBytes": 413765,
+      "rssDeltaMb": 25.6,
+      "validation": {
+        "valid": true,
+        "detail": "300 págs., rotación 90 (esperadas 300)"
+      }
+    },
+    {
+      "tool": "organize-pdf",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "ok",
+      "ms": 141,
+      "outputBytes": 413730,
+      "rssDeltaMb": 26.8,
+      "validation": {
+        "valid": true,
+        "detail": "300 págs. (esperadas 300)"
+      }
+    },
+    {
+      "tool": "compress-pdf",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "ok",
+      "ms": 102,
+      "outputBytes": 413834,
+      "rssDeltaMb": 26,
+      "validation": {
+        "valid": true,
+        "detail": "300 págs. (esperadas 300), 0 imágenes recomprimidas, 100 % del original"
+      }
+    },
+    {
+      "tool": "pdf-to-text",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "ok",
+      "ms": 884,
+      "outputBytes": 1262159,
+      "rssDeltaMb": 26,
+      "validation": {
+        "valid": true,
+        "detail": "1262159 caracteres"
+      }
+    },
+    {
+      "tool": "page-numbers-pdf",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "ok",
+      "ms": 164,
+      "outputBytes": 477462,
+      "rssDeltaMb": 21.5,
+      "validation": {
+        "valid": true,
+        "detail": "300 págs., última pág. con \"g  300 / 300\""
+      }
+    },
+    {
+      "tool": "watermark-pdf",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "ok",
+      "ms": 162,
+      "outputBytes": 491320,
+      "rssDeltaMb": 6,
+      "validation": {
+        "valid": true,
+        "detail": "300 págs."
+      }
+    },
+    {
+      "tool": "crop-pdf",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "ok",
+      "ms": 127,
+      "outputBytes": 414066,
+      "rssDeltaMb": 3.8,
+      "validation": {
+        "valid": true,
+        "detail": "300 págs. (esperadas 300)"
+      }
+    },
+    {
+      "tool": "merge-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 317,
+      "outputBytes": 112038947,
+      "rssDeltaMb": 396.1,
+      "validation": {
+        "valid": true,
+        "detail": "24 págs. (esperadas 24)"
+      }
+    },
+    {
+      "tool": "split-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 172,
+      "outputBytes": 56025626,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "12 archivos de 1 pág."
+      }
+    },
+    {
+      "tool": "rotate-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 148,
+      "outputBytes": 56019835,
+      "rssDeltaMb": 99.9,
+      "validation": {
+        "valid": true,
+        "detail": "12 págs., rotación 90 (esperadas 12)"
+      }
+    },
+    {
+      "tool": "organize-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 136,
+      "outputBytes": 56019788,
+      "rssDeltaMb": 53.5,
+      "validation": {
+        "valid": true,
+        "detail": "12 págs. (esperadas 12)"
+      }
+    },
+    {
+      "tool": "compress-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 1191,
+      "outputBytes": 3091310,
+      "rssDeltaMb": 45.5,
+      "validation": {
+        "valid": true,
+        "detail": "12 págs. (esperadas 12), 12 imágenes recomprimidas, 6 % del original"
+      }
+    },
+    {
+      "tool": "pdf-to-text",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "error",
+      "error": "ConversionError: pdfIsScanned",
+      "cleanError": true,
+      "ms": 52,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "page-numbers-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 123,
+      "outputBytes": 56022636,
+      "rssDeltaMb": 136.1,
+      "validation": {
+        "valid": true,
+        "detail": "12 págs., última pág. con \"12 / 12\""
+      }
+    },
+    {
+      "tool": "watermark-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 115,
+      "outputBytes": 56023149,
+      "rssDeltaMb": 106.8,
+      "validation": {
+        "valid": true,
+        "detail": "12 págs."
+      }
+    },
+    {
+      "tool": "crop-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 170,
+      "outputBytes": 56019907,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "12 págs. (esperadas 12)"
+      }
+    },
+    {
+      "tool": "merge-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 6,
+      "outputBytes": 9138,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (esperadas 2)"
+      }
+    },
+    {
+      "tool": "split-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 4835,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 archivos de 1 pág."
+      }
+    },
+    {
+      "tool": "rotate-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 4870,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., rotación 90 (esperadas 1)"
+      }
+    },
+    {
+      "tool": "organize-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 4838,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (esperadas 1)"
+      }
+    },
+    {
+      "tool": "compress-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 4,
+      "outputBytes": 3953,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (esperadas 1), 1 imágenes recomprimidas, 78 % del original"
+      }
+    },
+    {
+      "tool": "pdf-to-text",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "error",
+      "error": "ConversionError: pdfIsScanned",
+      "cleanError": true,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "page-numbers-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 5329,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., última pág. con \"1 / 1\""
+      }
+    },
+    {
+      "tool": "watermark-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 5380,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs."
+      }
+    },
+    {
+      "tool": "crop-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 4895,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (esperadas 1)"
+      }
+    },
+    {
+      "tool": "merge-pdf",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1074,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (esperadas 2)"
+      }
+    },
+    {
+      "tool": "split-pdf",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 821,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 archivos de 1 pág."
+      }
+    },
+    {
+      "tool": "rotate-pdf",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1108,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., rotación 90 (esperadas 1)"
+      }
+    },
+    {
+      "tool": "organize-pdf",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 826,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (esperadas 1)"
+      }
+    },
+    {
+      "tool": "compress-pdf",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1156,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (esperadas 1), 0 imágenes recomprimidas, 70 % del original"
+      }
+    },
+    {
+      "tool": "pdf-to-text",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 59,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "59 caracteres"
+      }
+    },
+    {
+      "tool": "page-numbers-pdf",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1585,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., última pág. con \"XFA.  1 / 1\""
+      }
+    },
+    {
+      "tool": "watermark-pdf",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1633,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs."
+      }
+    },
+    {
+      "tool": "crop-pdf",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1175,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (esperadas 1)"
+      }
+    },
+    {
+      "tool": "merge-pdf",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 6,
+      "outputBytes": 14939,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "4 págs. (esperadas 4)"
+      }
+    },
+    {
+      "tool": "split-pdf",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 5,
+      "outputBytes": 8662,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 archivos de 1 pág."
+      }
+    },
+    {
+      "tool": "rotate-pdf",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 4,
+      "outputBytes": 8010,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs., rotación 90 (esperadas 2)"
+      }
+    },
+    {
+      "tool": "organize-pdf",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 10,
+      "outputBytes": 7967,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (esperadas 2)"
+      }
+    },
+    {
+      "tool": "compress-pdf",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 7,
+      "outputBytes": 8051,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (esperadas 2), 0 imágenes recomprimidas, 63 % del original"
+      }
+    },
+    {
+      "tool": "pdf-to-text",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 4,
+      "outputBytes": 135,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "135 caracteres"
+      }
+    },
+    {
+      "tool": "page-numbers-pdf",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 3,
+      "outputBytes": 8678,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs., última pág. con \"reses: 2 / 2\""
+      }
+    },
+    {
+      "tool": "watermark-pdf",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 9,
+      "outputBytes": 8763,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs."
+      }
+    },
+    {
+      "tool": "crop-pdf",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 4,
+      "outputBytes": 8074,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (esperadas 2)"
+      }
+    },
+    {
+      "tool": "merge-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "Error: Failed to parse PDF document (line:77 col:10 offset=1064): Failed to parse invalid PDF object",
+      "cleanError": false,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "split-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "Error: Failed to parse PDF document (line:77 col:10 offset=1064): Failed to parse invalid PDF object",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "rotate-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "Error: Failed to parse PDF document (line:77 col:10 offset=1064): Failed to parse invalid PDF object",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "organize-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "Error: Failed to parse PDF document (line:77 col:10 offset=1064): Failed to parse invalid PDF object",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "compress-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "Error: Failed to parse PDF document (line:77 col:10 offset=1064): Failed to parse invalid PDF object",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "pdf-to-text",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "InvalidPDFException: Invalid PDF structure.",
+      "cleanError": false,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "page-numbers-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "watermark-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "crop-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "merge-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "TypeError: Cannot read properties of undefined (reading 'Pages')",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "split-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "TypeError: Cannot read properties of undefined (reading 'Pages')",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "rotate-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "TypeError: Cannot read properties of undefined (reading 'Pages')",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "organize-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "TypeError: Cannot read properties of undefined (reading 'Pages')",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "compress-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "TypeError: Cannot read properties of undefined (reading 'Pages')",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "pdf-to-text",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "InvalidPDFException: Invalid PDF structure.",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "page-numbers-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "watermark-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "crop-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "images-to-pdf",
+      "fixture": "photo.jpg",
+      "kind": "common",
+      "inputBytes": 176800,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 177696,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (esperadas 1); la imagen de origen decodifica"
+      }
+    },
+    {
+      "tool": "images-to-pdf",
+      "fixture": "photo-alpha.png",
+      "kind": "rare",
+      "inputBytes": 158242,
+      "outcome": "ok",
+      "ms": 57,
+      "outputBytes": 203368,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (esperadas 1); la imagen de origen decodifica"
+      }
+    },
+    {
+      "tool": "images-to-pdf",
+      "fixture": "broken-truncated.jpg",
+      "kind": "broken",
+      "inputBytes": 2000,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 2887,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": false,
+        "detail": "1 págs. (esperadas 1); la imagen de origen NO decodifica (el PDF queda con una imagen rota)"
+      }
+    }
+  ]
+}

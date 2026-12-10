@@ -4481,3 +4481,10 @@ FASE 20 TERMINADA
 - Tests: lint, typecheck, unitarios de lo tocado (526 ok; los de Mongo fallan por el entorno), build y e2e de lector, nube, transcripción y guías (126 ok) más layout-shift del lector. CI `check` verde sobre 4ed4f69, 1 corrida.
 - Revisión (Opus): corregí el script de capturas, `engine.mjs` (queda solo Whisper/WER para `cloud-samples.mjs`), salto de diseño de la nota del MP3 y textos del tope mensual y docs. Pendiente: regenerar las capturas `public/guides/leer-en-voz-alta*.webp` (muestran el modo privado) con `scripts/guides/screenshots.mjs` (necesita navegador y servidor local).
 - Duración ~1 h 25 min. Siguiente: 21.2 (Sonnet).
+
+## 2026-12-10 — Fase 21, tarea 21.2a hecha (Sonnet)
+- 21.2 era más grande que una ejecución: la partí en 21.2a (esta), 21.2b (familias que corren en Node) y 21.2c (familias que solo andan en el navegador, con Playwright).
+- Banco armado: `scripts/eval/{lib,fixtures,run}.ts` + `families/pdf.ts`; corre con `npx vite-node --config vitest.config.ts scripts/eval/run.ts pdf` (sin dependencias nuevas). Familia PDF: 9 herramientas × 9 archivos (común, 2 grandes generados, raros, 2 rotos) + Imágenes a PDF × 3 → `docs/eval/resultados/pdf.json`. Validación con pdf.js (independiente de pdf-lib) y sharp.
+- Primeros hallazgos para 21.3a (no son conclusiones aún): unir/dividir/rotar/organizar/comprimir/números/marca/recortar devuelven PDF válido en todos los archivos sanos (600 págs. en ~0,3 s); con archivos rotos, unir/dividir/rotar/organizar/comprimir lanzan una excepción cruda de pdf-lib (`Failed to parse…` / `Cannot read properties of undefined (reading 'Pages')`) y solo números/marca/recortar dan `ConversionError: fileDamaged`; Imágenes a PDF acepta un JPG cortado y arma un PDF con la imagen rota.
+- Tests: `eslint scripts/eval` y `tsc` limpios, `tests/fixtures.test.ts` en verde. Sin cambios en el sitio: no hubo build, e2e, revisión ni CI.
+- Duración ~25 min. Siguiente: 21.2b (Sonnet).
