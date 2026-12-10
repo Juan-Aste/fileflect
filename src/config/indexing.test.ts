@@ -23,8 +23,8 @@ describe("indexing", () => {
     for (const c of ["font", "cad", "3d", "ebook"] as const) expect(isIndexedCategory(c), c).toBe(false);
   });
 
-  it("keeps the small archive category indexed because it had demand (phase 20.0b)", () => {
-    expect(isIndexedCategory("archive")).toBe(true);
+  it("phase 20.5b: the archive category (two entries) goes back to noindex, no exceptions left", () => {
+    expect(isIndexedCategory("archive")).toBe(false);
   });
 
   it("phase 20.0b: secondary URLs of the merged tools leave the index, the main ones and ods-to-excel stay", () => {
@@ -36,8 +36,18 @@ describe("indexing", () => {
     }
   });
 
-  it("phase 20.0b: the 19 conversions without demand leave the index, the ones with demand stay", () => {
-    expect(indexedConversionPairs).toHaveLength(19);
+  it("phase 20.5b: the five conversions that had clicks come back to the index", () => {
+    for (const [from, to] of [["csv", "pdf"], ["gif", "pdf"], ["odp", "pdf"], ["webp", "pdf"], ["ods", "pdf"]] as const) {
+      expect(isIndexedConversion({ from, to }), `${from}>${to}`).toBe(true);
+    }
+    // Still noindex: little demand, revisited with new data in about three months.
+    for (const [from, to] of [["jpg", "bmp"], ["jpg", "tiff"], ["tiff", "png"], ["heic", "webp"], ["ico", "pdf"]] as const) {
+      expect(isIndexedConversion({ from, to }), `${from}>${to}`).toBe(false);
+    }
+  });
+
+  it("phase 20.0b: the conversions without demand stay out of the index, the ones with demand stay in (24 now)", () => {
+    expect(indexedConversionPairs).toHaveLength(24);
     for (const [from, to] of [["jpg", "png"], ["jpg", "pdf"], ["heic", "jpg"], ["docx", "pdf"], ["pdf", "docx"], ["svg", "png"]] as const) {
       expect(isIndexedConversion({ from, to }), `${from}>${to}`).toBe(false);
     }

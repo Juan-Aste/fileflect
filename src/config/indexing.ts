@@ -53,6 +53,12 @@ export const indexedConversionPairs: ReadonlyArray<readonly [FormatId, FormatId]
   ["odt", "pdf"],
   ["rtf", "pdf"],
   ["txt", "pdf"],
+  // Phase 20.5b: conversions that brought clicks or impressions while in noindex
+  ["csv", "pdf"],
+  ["gif", "pdf"],
+  ["odp", "pdf"],
+  ["webp", "pdf"],
+  ["ods", "pdf"],
 ];
 
 const indexedConversions = new Set(indexedConversionPairs.map(([from, to]) => `${from}>${to}`));
@@ -88,8 +94,12 @@ export function isIndexedTool(id: ToolId): boolean {
 /** Entries (tools + conversions) a category needs to be indexed (phase 20.0b). */
 export const minIndexedCategoryEntries = 5;
 
-/** Small categories that stay indexed because their page had demand (inventario-2026-12). */
-const demandedCategories: ReadonlySet<ToolCategory> = new Set<ToolCategory>(["archive"]);
+/**
+ * Small categories that stay indexed because their page had demand
+ * (inventario-2026-12). Empty since 20.5b: the owner moved `archive` (two
+ * entries, almost the same page as its tools) back to `noindex` on 2026-12-09.
+ */
+const demandedCategories: ReadonlySet<ToolCategory> = new Set<ToolCategory>();
 
 /**
  * A category page with few tools is almost the same page as the tool itself:

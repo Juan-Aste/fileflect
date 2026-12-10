@@ -67,3 +67,11 @@ Autorizado por el dueño el 2026-12-09, con el inventario `docs/seo/inventario-2
 
 ## `lastmod` del sitemap (fase 20.0c, 2026-12)
 Solo llevan `lastmod` las URLs con una fecha real: cada herramienta (último commit de su componente), «Quiénes somos», Privacidad (`LEGAL_UPDATED`), Términos (`LEGAL_UPDATED`), Contacto, Créditos y las guías (`updated`). Portada, categorías, conversiones y long tail no llevan: no tienen un archivo propio que fechar, y no se les pone la fecha del día. Las fechas están en `src/config/lastmod.json`, generado con `node scripts/seo/lastmod.mjs` (necesita el historial completo de git). No se regenera solo: correrlo y commitear el resultado cuando cambien herramientas o páginas; la fecha de «Quiénes somos» está escrita a mano en el script (su texto vive en `messages/`).
+
+## Fase 20.5b (2026-12-10): vuelven las conversiones con clics y sale «archivos comprimidos»
+
+- **Vuelven al índice** (de 19 a 24 conversiones por idioma, en `indexedConversionPairs`): CSV → PDF, GIF → PDF, ODP → PDF, WEBP → PDF y ODS → PDF. Las cinco tuvieron clics o impresiones mientras estaban en `noindex` (WEBP → PDF y ODS → PDF, con 87 y 41 impresiones, las sumó el dueño el 2026-12-09). Cada una tiene ahora texto propio en los 5 idiomas (`src/content/conversions/`), como las otras 19 (regla de 19.2b); `conversions.test.ts` lo exige.
+- **Siguen en `noindex`** por poca demanda, a revisar con datos nuevos dentro de unos tres meses (marzo de 2027): JPG → BMP, JPG → TIFF, TIFF → PNG, HEIC → WEBP e ICO → PDF.
+- **Categoría de archivos comprimidos** (`archive`): vuelve a `noindex, follow` (decisión del dueño el 2026-12-09: con 2 entradas es casi la misma página que sus herramientas). Rige la regla de categorías desde 5 entradas, sin excepciones (`demandedCategories` queda vacío).
+- `ods-to-excel` sigue indexada como dejó 20.0b. Ninguna URL cambia ni deja de responder 200.
+- Totales por idioma en es, en y pt: +5 conversiones y −1 categoría respecto de 20.0b, o sea +4 URLs por idioma, +12 en total (464 → 476).

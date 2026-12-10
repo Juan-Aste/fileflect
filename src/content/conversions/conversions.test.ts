@@ -10,9 +10,9 @@ import {
 } from ".";
 
 // Phase 19.2b: every indexed conversion page must carry text of its own, not
-// only the template: the 19 of docs/seo/indexacion.md (phase 20.0b), in every
-// language. The text of the 19 pages that left the index stays for the day
-// they come back (phase 20.5b).
+// only the template: the 24 of docs/seo/indexacion.md (19 from phase 20.0b plus 5 from 20.5b), in every
+// language. The text of the pages that left the index stays for the day they
+// come back (five did in phase 20.5b).
 const required = indexedConversionPairs;
 const conversionKeys = new Set(conversions.map(conversionKey));
 
@@ -36,8 +36,8 @@ const cjkChars = (c: ConversionContent) =>
   ).length;
 
 describe("conversion page content", () => {
-  it("covers every indexed conversion (19)", () => {
-    expect(required).toHaveLength(19);
+  it("covers every indexed conversion (24)", () => {
+    expect(required).toHaveLength(24);
   });
 
   for (const [from, to] of required) {
