@@ -1,0 +1,874 @@
+{
+  "family": "modelos3d",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "cube.stl",
+      "kind": "common",
+      "inputBytes": 684,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 684,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 12 triángulos, vuelta 12"
+      }
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "cube.stl",
+      "kind": "common",
+      "inputBytes": 684,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 945,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 12 triángulos, vuelta 12"
+      }
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "cube.stl",
+      "kind": "common",
+      "inputBytes": 684,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1243,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 12 triángulos, vuelta 12"
+      }
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "cube.stl",
+      "kind": "common",
+      "inputBytes": 684,
+      "outcome": "ok",
+      "ms": 6,
+      "outputBytes": 1704,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 12 triángulos, vuelta 12"
+      }
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "cube-ascii.stl",
+      "kind": "common",
+      "inputBytes": 1477,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 684,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 12 triángulos, vuelta 12"
+      }
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "cube-ascii.stl",
+      "kind": "common",
+      "inputBytes": 1477,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 945,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 12 triángulos, vuelta 12"
+      }
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "cube-ascii.stl",
+      "kind": "common",
+      "inputBytes": 1477,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 1243,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 12 triángulos, vuelta 12"
+      }
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "cube-ascii.stl",
+      "kind": "common",
+      "inputBytes": 1477,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1736,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 12 triángulos, vuelta 12"
+      }
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "pyramid.obj",
+      "kind": "common",
+      "inputBytes": 124,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 384,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 6 triángulos, vuelta 6"
+      }
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "pyramid.obj",
+      "kind": "common",
+      "inputBytes": 124,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 882,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 6 triángulos, vuelta 6"
+      }
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "pyramid.obj",
+      "kind": "common",
+      "inputBytes": 124,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 732,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 6 triángulos, vuelta 6"
+      }
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "pyramid.obj",
+      "kind": "common",
+      "inputBytes": 124,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1292,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 6 triángulos, vuelta 6"
+      }
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "tetra.glb",
+      "kind": "common",
+      "inputBytes": 908,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 284,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "tetra.glb",
+      "kind": "common",
+      "inputBytes": 908,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 75,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "tetra.glb",
+      "kind": "common",
+      "inputBytes": 908,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 375,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "tetra.glb",
+      "kind": "common",
+      "inputBytes": 908,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1072,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "tetra.gltf",
+      "kind": "common",
+      "inputBytes": 1392,
+      "outcome": "ok",
+      "ms": 6,
+      "outputBytes": 284,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "tetra.gltf",
+      "kind": "common",
+      "inputBytes": 1392,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 75,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "tetra.gltf",
+      "kind": "common",
+      "inputBytes": 1392,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 375,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "tetra.gltf",
+      "kind": "common",
+      "inputBytes": 1392,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 1072,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "tetra.ply",
+      "kind": "common",
+      "inputBytes": 344,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 284,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "tetra.ply",
+      "kind": "common",
+      "inputBytes": 344,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 196,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "tetra.ply",
+      "kind": "common",
+      "inputBytes": 344,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 441,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "tetra.ply",
+      "kind": "common",
+      "inputBytes": 344,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1380,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "tetra.dae",
+      "kind": "common",
+      "inputBytes": 1794,
+      "outcome": "ok",
+      "ms": 11,
+      "outputBytes": 284,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "tetra.dae",
+      "kind": "common",
+      "inputBytes": 1794,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 148,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "tetra.dae",
+      "kind": "common",
+      "inputBytes": 1794,
+      "outcome": "ok",
+      "ms": 3,
+      "outputBytes": 568,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "tetra.dae",
+      "kind": "common",
+      "inputBytes": 1794,
+      "outcome": "ok",
+      "ms": 20,
+      "outputBytes": 1120,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 4 triángulos, vuelta 4"
+      }
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "pyramid.fbx",
+      "kind": "common",
+      "inputBytes": 665,
+      "outcome": "ok",
+      "ms": 11,
+      "outputBytes": 384,
+      "rssDeltaMb": 0.4,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 6 triángulos, vuelta 6"
+      }
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "pyramid.fbx",
+      "kind": "common",
+      "inputBytes": 665,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 254,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 6 triángulos, vuelta 6"
+      }
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "pyramid.fbx",
+      "kind": "common",
+      "inputBytes": 665,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 462,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 6 triángulos, vuelta 6"
+      }
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "pyramid.fbx",
+      "kind": "common",
+      "inputBytes": 665,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 1140,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 6 triángulos, vuelta 6"
+      }
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "cubes.3mf",
+      "kind": "common",
+      "inputBytes": 1156,
+      "outcome": "ok",
+      "ms": 15,
+      "outputBytes": 1284,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "2 mallas, 24 triángulos, vuelta 24"
+      }
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "cubes.3mf",
+      "kind": "common",
+      "inputBytes": 1156,
+      "outcome": "ok",
+      "ms": 7,
+      "outputBytes": 419,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 mallas, 24 triángulos, vuelta 24"
+      }
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "cubes.3mf",
+      "kind": "common",
+      "inputBytes": 1156,
+      "outcome": "ok",
+      "ms": 6,
+      "outputBytes": 673,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "2 mallas, 24 triángulos, vuelta 24"
+      }
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "cubes.3mf",
+      "kind": "common",
+      "inputBytes": 1156,
+      "outcome": "ok",
+      "ms": 5,
+      "outputBytes": 1100,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 mallas, 24 triángulos, vuelta 24"
+      }
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "large-60k-triangles.stl",
+      "kind": "large",
+      "inputBytes": 3000084,
+      "outcome": "ok",
+      "ms": 24,
+      "outputBytes": 3000084,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 60000 triángulos, vuelta 60000"
+      }
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "large-60k-triangles.stl",
+      "kind": "large",
+      "inputBytes": 3000084,
+      "outcome": "ok",
+      "ms": 1069,
+      "outputBytes": 6213793,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 60000 triángulos, vuelta 60000"
+      }
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "large-60k-triangles.stl",
+      "kind": "large",
+      "inputBytes": 3000084,
+      "outcome": "ok",
+      "ms": 34,
+      "outputBytes": 5100230,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 60000 triángulos, vuelta 60000"
+      }
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "large-60k-triangles.stl",
+      "kind": "large",
+      "inputBytes": 3000084,
+      "outcome": "ok",
+      "ms": 109,
+      "outputBytes": 4320860,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 mallas, 60000 triángulos, vuelta 60000"
+      }
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "cube-truncated.stl",
+      "kind": "broken",
+      "inputBytes": 351,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "cube-truncated.stl",
+      "kind": "broken",
+      "inputBytes": 351,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "cube-truncated.stl",
+      "kind": "broken",
+      "inputBytes": 351,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "cube-truncated.stl",
+      "kind": "broken",
+      "inputBytes": 351,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "not-a-model.obj",
+      "kind": "broken",
+      "inputBytes": 1060,
+      "outcome": "error",
+      "error": "ConversionError: unsupportedFormat",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "not-a-model.obj",
+      "kind": "broken",
+      "inputBytes": 1060,
+      "outcome": "error",
+      "error": "ConversionError: unsupportedFormat",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "not-a-model.obj",
+      "kind": "broken",
+      "inputBytes": 1060,
+      "outcome": "error",
+      "error": "ConversionError: unsupportedFormat",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "not-a-model.obj",
+      "kind": "broken",
+      "inputBytes": 1060,
+      "outcome": "error",
+      "error": "ConversionError: unsupportedFormat",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "bad-magic.glb",
+      "kind": "broken",
+      "inputBytes": 908,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "bad-magic.glb",
+      "kind": "broken",
+      "inputBytes": 908,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "bad-magic.glb",
+      "kind": "broken",
+      "inputBytes": 908,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "bad-magic.glb",
+      "kind": "broken",
+      "inputBytes": 908,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "truncated.fbx",
+      "kind": "broken",
+      "inputBytes": 67,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "truncated.fbx",
+      "kind": "broken",
+      "inputBytes": 67,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "truncated.fbx",
+      "kind": "broken",
+      "inputBytes": 67,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 5,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "truncated.fbx",
+      "kind": "broken",
+      "inputBytes": 67,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "old-version.fbx",
+      "kind": "broken",
+      "inputBytes": 665,
+      "outcome": "error",
+      "error": "ConversionError: modelFbxVersion",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "old-version.fbx",
+      "kind": "broken",
+      "inputBytes": 665,
+      "outcome": "error",
+      "error": "ConversionError: modelFbxVersion",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "old-version.fbx",
+      "kind": "broken",
+      "inputBytes": 665,
+      "outcome": "error",
+      "error": "ConversionError: modelFbxVersion",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "old-version.fbx",
+      "kind": "broken",
+      "inputBytes": 665,
+      "outcome": "error",
+      "error": "ConversionError: modelFbxVersion",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "truncated.3mf",
+      "kind": "broken",
+      "inputBytes": 693,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 5,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "truncated.3mf",
+      "kind": "broken",
+      "inputBytes": 693,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "truncated.3mf",
+      "kind": "broken",
+      "inputBytes": 693,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "truncated.3mf",
+      "kind": "broken",
+      "inputBytes": 693,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-stl",
+      "fixture": "entity.dae",
+      "kind": "broken",
+      "inputBytes": 1855,
+      "outcome": "error",
+      "error": "ConversionError: xmlEntitiesBlocked",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-obj",
+      "fixture": "entity.dae",
+      "kind": "broken",
+      "inputBytes": 1855,
+      "outcome": "error",
+      "error": "ConversionError: xmlEntitiesBlocked",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-ply",
+      "fixture": "entity.dae",
+      "kind": "broken",
+      "inputBytes": 1855,
+      "outcome": "error",
+      "error": "ConversionError: xmlEntitiesBlocked",
+      "cleanError": true,
+      "ms": 5,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "model3d-to-glb",
+      "fixture": "entity.dae",
+      "kind": "broken",
+      "inputBytes": 1855,
+      "outcome": "error",
+      "error": "ConversionError: xmlEntitiesBlocked",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    }
+  ]
+}

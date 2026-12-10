@@ -1,0 +1,605 @@
+{
+  "family": "datos",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "json-formatter",
+      "fixture": "data.json",
+      "kind": "common",
+      "inputBytes": 586,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 586,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "575 caracteres"
+      }
+    },
+    {
+      "tool": "json-formatter-sorted",
+      "fixture": "data.json",
+      "kind": "common",
+      "inputBytes": 586,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 586,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "575 caracteres"
+      }
+    },
+    {
+      "tool": "json-to-csv",
+      "fixture": "data.json",
+      "kind": "common",
+      "inputBytes": 586,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 201,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "3 filas, 9 columnas"
+      }
+    },
+    {
+      "tool": "json-to-yaml",
+      "fixture": "data.json",
+      "kind": "common",
+      "inputBytes": 586,
+      "outcome": "ok",
+      "ms": 13,
+      "outputBytes": 384,
+      "rssDeltaMb": 0.6,
+      "validation": {
+        "valid": true,
+        "detail": "373 caracteres"
+      }
+    },
+    {
+      "tool": "json-to-toml",
+      "fixture": "data.json",
+      "kind": "common",
+      "inputBytes": 586,
+      "outcome": "error",
+      "error": "ConversionError: tomlUnsupported",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "json-to-xml",
+      "fixture": "data.json",
+      "kind": "common",
+      "inputBytes": 586,
+      "outcome": "ok",
+      "ms": 3,
+      "outputBytes": 708,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "697 caracteres"
+      }
+    },
+    {
+      "tool": "csv-to-json",
+      "fixture": "table.csv",
+      "kind": "common",
+      "inputBytes": 64,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 196,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "3 registros (el CSV tiene 3 filas de datos)"
+      }
+    },
+    {
+      "tool": "yaml-formatter",
+      "fixture": "config.yaml",
+      "kind": "common",
+      "inputBytes": 166,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 168,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "168 caracteres, 2 documentos"
+      }
+    },
+    {
+      "tool": "yaml-to-json",
+      "fixture": "config.yaml",
+      "kind": "common",
+      "inputBytes": 166,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 270,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "270 caracteres, 2 documento(s)"
+      }
+    },
+    {
+      "tool": "toml-to-json",
+      "fixture": "config.toml",
+      "kind": "common",
+      "inputBytes": 157,
+      "outcome": "ok",
+      "ms": 6,
+      "outputBytes": 275,
+      "rssDeltaMb": 0.4,
+      "validation": {
+        "valid": true,
+        "detail": "275 caracteres"
+      }
+    },
+    {
+      "tool": "xml-formatter",
+      "fixture": "catalog.xml",
+      "kind": "common",
+      "inputBytes": 278,
+      "outcome": "ok",
+      "ms": 5,
+      "outputBytes": 278,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "276 caracteres"
+      }
+    },
+    {
+      "tool": "xml-to-json",
+      "fixture": "catalog.xml",
+      "kind": "common",
+      "inputBytes": 278,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 245,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "239 caracteres, 2 raíces"
+      }
+    },
+    {
+      "tool": "json-formatter",
+      "fixture": "large-100k.json",
+      "kind": "large",
+      "inputBytes": 15542611,
+      "outcome": "ok",
+      "ms": 261,
+      "outputBytes": 24342613,
+      "rssDeltaMb": 105.1,
+      "validation": {
+        "valid": true,
+        "detail": "24242613 caracteres"
+      }
+    },
+    {
+      "tool": "json-formatter-sorted",
+      "fixture": "large-100k.json",
+      "kind": "large",
+      "inputBytes": 15542611,
+      "outcome": "ok",
+      "ms": 522,
+      "outputBytes": 24342613,
+      "rssDeltaMb": 112.9,
+      "validation": {
+        "valid": true,
+        "detail": "24242613 caracteres"
+      }
+    },
+    {
+      "tool": "json-to-csv",
+      "fixture": "large-100k.json",
+      "kind": "large",
+      "inputBytes": 15542611,
+      "outcome": "ok",
+      "ms": 717,
+      "outputBytes": 7142677,
+      "rssDeltaMb": 112.6,
+      "validation": {
+        "valid": true,
+        "detail": "100000 filas, 9 columnas"
+      }
+    },
+    {
+      "tool": "json-to-yaml",
+      "fixture": "large-100k.json",
+      "kind": "large",
+      "inputBytes": 15542611,
+      "outcome": "ok",
+      "ms": 16091,
+      "outputBytes": 16242610,
+      "rssDeltaMb": 368.5,
+      "validation": {
+        "valid": true,
+        "detail": "16142610 caracteres"
+      }
+    },
+    {
+      "tool": "json-to-xml",
+      "fixture": "large-100k.json",
+      "kind": "large",
+      "inputBytes": 15542611,
+      "outcome": "ok",
+      "ms": 1272,
+      "outputBytes": 27742664,
+      "rssDeltaMb": 24.6,
+      "validation": {
+        "valid": true,
+        "detail": "27642664 caracteres"
+      }
+    },
+    {
+      "tool": "csv-to-json",
+      "fixture": "large-100k.csv",
+      "kind": "large",
+      "inputBytes": 4692629,
+      "outcome": "ok",
+      "ms": 171,
+      "outputBytes": 10992613,
+      "rssDeltaMb": 31.5,
+      "validation": {
+        "valid": true,
+        "detail": "100000 registros (el CSV tiene 100000 filas de datos)"
+      }
+    },
+    {
+      "tool": "json-formatter",
+      "fixture": "rare-nested.json",
+      "kind": "rare",
+      "inputBytes": 3302,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 73229,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "73224 caracteres"
+      }
+    },
+    {
+      "tool": "json-formatter-sorted",
+      "fixture": "rare-nested.json",
+      "kind": "rare",
+      "inputBytes": 3302,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 73229,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "73224 caracteres"
+      }
+    },
+    {
+      "tool": "json-to-csv",
+      "fixture": "rare-nested.json",
+      "kind": "rare",
+      "inputBytes": 3302,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "json-to-yaml",
+      "fixture": "rare-nested.json",
+      "kind": "rare",
+      "inputBytes": 3302,
+      "outcome": "ok",
+      "ms": 10,
+      "outputBytes": 48297,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "48292 caracteres"
+      }
+    },
+    {
+      "tool": "json-to-xml",
+      "fixture": "rare-nested.json",
+      "kind": "rare",
+      "inputBytes": 3302,
+      "outcome": "error",
+      "error": "Error: Maximum nested tags exceeded",
+      "cleanError": false,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "csv-to-json",
+      "fixture": "rare-quotes.csv",
+      "kind": "rare",
+      "inputBytes": 80,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 170,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 registros (el CSV tiene 2 filas de datos)"
+      }
+    },
+    {
+      "tool": "xml-formatter",
+      "fixture": "rare-utf16.xml",
+      "kind": "rare",
+      "inputBytes": 112,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 127,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "126 caracteres"
+      }
+    },
+    {
+      "tool": "xml-to-json",
+      "fixture": "rare-utf16.xml",
+      "kind": "rare",
+      "inputBytes": 112,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 173,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "172 caracteres, 2 raíces"
+      }
+    },
+    {
+      "tool": "json-formatter",
+      "fixture": "broken.json",
+      "kind": "broken",
+      "inputBytes": 45,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "json-formatter-sorted",
+      "fixture": "broken.json",
+      "kind": "broken",
+      "inputBytes": 45,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "json-to-csv",
+      "fixture": "broken.json",
+      "kind": "broken",
+      "inputBytes": 45,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "json-to-yaml",
+      "fixture": "broken.json",
+      "kind": "broken",
+      "inputBytes": 45,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "json-to-xml",
+      "fixture": "broken.json",
+      "kind": "broken",
+      "inputBytes": 45,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "csv-to-json",
+      "fixture": "bad-quotes.csv",
+      "kind": "broken",
+      "inputBytes": 38,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "toml-to-json",
+      "fixture": "broken.toml",
+      "kind": "broken",
+      "inputBytes": 25,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "xml-formatter",
+      "fixture": "broken.xml",
+      "kind": "broken",
+      "inputBytes": 44,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "xml-to-json",
+      "fixture": "broken.xml",
+      "kind": "broken",
+      "inputBytes": 44,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "yaml-formatter",
+      "fixture": "alias-bomb.yaml",
+      "kind": "broken",
+      "inputBytes": 396,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 414,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "414 caracteres, 1 documentos"
+      }
+    },
+    {
+      "tool": "yaml-to-json",
+      "fixture": "alias-bomb.yaml",
+      "kind": "broken",
+      "inputBytes": 396,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 2,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "xml-formatter",
+      "fixture": "xxe.xml",
+      "kind": "broken",
+      "inputBytes": 88,
+      "outcome": "error",
+      "error": "ConversionError: xmlEntitiesBlocked",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "xml-to-json",
+      "fixture": "xxe.xml",
+      "kind": "broken",
+      "inputBytes": 88,
+      "outcome": "error",
+      "error": "ConversionError: xmlEntitiesBlocked",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "markdown-to-html",
+      "fixture": "document.md",
+      "kind": "common",
+      "inputBytes": 340,
+      "outcome": "ok",
+      "ms": 39,
+      "outputBytes": 1315,
+      "rssDeltaMb": 0.8,
+      "validation": {
+        "valid": true,
+        "detail": "1309 caracteres"
+      }
+    },
+    {
+      "tool": "html-to-markdown",
+      "fixture": "page.html",
+      "kind": "common",
+      "inputBytes": 627,
+      "outcome": "ok",
+      "ms": 11,
+      "outputBytes": 209,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "203 caracteres"
+      }
+    },
+    {
+      "tool": "markdown-to-html",
+      "fixture": "large.md",
+      "kind": "large",
+      "inputBytes": 2826669,
+      "outcome": "ok",
+      "ms": 20172,
+      "outputBytes": 5827420,
+      "rssDeltaMb": 1301.5,
+      "validation": {
+        "valid": true,
+        "detail": "5807420 caracteres"
+      }
+    },
+    {
+      "tool": "markdown-to-html",
+      "fixture": "rare.md",
+      "kind": "rare",
+      "inputBytes": 129,
+      "outcome": "ok",
+      "ms": 11,
+      "outputBytes": 983,
+      "rssDeltaMb": 0.8,
+      "validation": {
+        "valid": true,
+        "detail": "980 caracteres"
+      }
+    },
+    {
+      "tool": "html-to-markdown",
+      "fixture": "rare.md",
+      "kind": "rare",
+      "inputBytes": 129,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 89,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "86 caracteres"
+      }
+    },
+    {
+      "tool": "markdown-to-html",
+      "fixture": "broken.md",
+      "kind": "broken",
+      "inputBytes": 49,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 828,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "827 caracteres"
+      }
+    },
+    {
+      "tool": "markdown-to-html",
+      "fixture": "empty.md",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 750,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "750 caracteres"
+      }
+    }
+  ]
+}

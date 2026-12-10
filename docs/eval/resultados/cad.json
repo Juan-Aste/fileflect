@@ -1,0 +1,169 @@
+{
+  "family": "cad",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "dxf-to-svg",
+      "fixture": "plan.dxf",
+      "kind": "common",
+      "inputBytes": 1815,
+      "outcome": "ok",
+      "ms": 9,
+      "outputBytes": 17218,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "23 trazos, 3 textos, omitidos {\"HATCH\":1}"
+      }
+    },
+    {
+      "tool": "dxf-to-pdf",
+      "fixture": "plan.dxf",
+      "kind": "common",
+      "inputBytes": 1815,
+      "outcome": "ok",
+      "ms": 81,
+      "outputBytes": 13006,
+      "rssDeltaMb": 118.4,
+      "validation": {
+        "valid": true,
+        "detail": "23 trazos, 97 operaciones, omitidos {\"HATCH\":1}"
+      }
+    },
+    {
+      "tool": "dxf-to-svg",
+      "fixture": "large-20k-lines.dxf",
+      "kind": "large",
+      "inputBytes": 774220,
+      "outcome": "ok",
+      "ms": 225,
+      "outputBytes": 979876,
+      "rssDeltaMb": 4.5,
+      "validation": {
+        "valid": true,
+        "detail": "20000 trazos, 0 textos, omitidos {}"
+      }
+    },
+    {
+      "tool": "dxf-to-pdf",
+      "fixture": "large-20k-lines.dxf",
+      "kind": "large",
+      "inputBytes": 774220,
+      "outcome": "error",
+      "error": "RangeError: Maximum call stack size exceeded",
+      "cleanError": false,
+      "ms": 218,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "dxf-to-svg",
+      "fixture": "hidden.dxf",
+      "kind": "broken",
+      "inputBytes": 358,
+      "outcome": "error",
+      "error": "ConversionError: dxfEmpty",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "dxf-to-pdf",
+      "fixture": "hidden.dxf",
+      "kind": "broken",
+      "inputBytes": 358,
+      "outcome": "error",
+      "error": "ConversionError: dxfEmpty",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "dxf-to-svg",
+      "fixture": "self-insert.dxf",
+      "kind": "broken",
+      "inputBytes": 292,
+      "outcome": "error",
+      "error": "ConversionError: dxfTooComplex",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "dxf-to-pdf",
+      "fixture": "self-insert.dxf",
+      "kind": "broken",
+      "inputBytes": 292,
+      "outcome": "error",
+      "error": "ConversionError: dxfTooComplex",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "dxf-to-svg",
+      "fixture": "binary.dxf",
+      "kind": "broken",
+      "inputBytes": 86,
+      "outcome": "error",
+      "error": "ConversionError: unsupportedFormat",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "dxf-to-pdf",
+      "fixture": "binary.dxf",
+      "kind": "broken",
+      "inputBytes": 86,
+      "outcome": "error",
+      "error": "ConversionError: unsupportedFormat",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "dxf-to-svg",
+      "fixture": "truncated.dxf",
+      "kind": "broken",
+      "inputBytes": 907,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "dxf-to-pdf",
+      "fixture": "truncated.dxf",
+      "kind": "broken",
+      "inputBytes": 907,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "dxf-to-svg",
+      "fixture": "not-a-dxf.dxf",
+      "kind": "broken",
+      "inputBytes": 520,
+      "outcome": "error",
+      "error": "ConversionError: unsupportedFormat",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "dxf-to-pdf",
+      "fixture": "not-a-dxf.dxf",
+      "kind": "broken",
+      "inputBytes": 520,
+      "outcome": "error",
+      "error": "ConversionError: unsupportedFormat",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    }
+  ]
+}

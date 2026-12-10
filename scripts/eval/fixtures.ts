@@ -7,17 +7,17 @@ import sharp from "sharp";
 import type { EvalFixture, FixtureKind } from "./lib";
 
 export const ROOT = join(import.meta.dirname, "..", "..");
-const SHARED = join(ROOT, "tests", "fixtures");
+export const SHARED = join(ROOT, "tests", "fixtures");
 const EVAL = join(ROOT, "tests", "fixtures", "eval");
 
 const rel = (path: string) => path.slice(ROOT.length + 1);
 
-function fromRepo(kind: FixtureKind, name: string, note: string, path: string): EvalFixture {
+export function fromRepo(kind: FixtureKind, name: string, note: string, path: string): EvalFixture {
   return { kind, name, note, bytes: new Uint8Array(readFileSync(path)), source: rel(path) };
 }
 
 /** Writes a small generated fixture to tests/fixtures/eval/<dir>/ once and reuses it afterwards. */
-async function committed(dir: string, file: string, make: () => Promise<Uint8Array> | Uint8Array) {
+export async function committed(dir: string, file: string, make: () => Promise<Uint8Array> | Uint8Array) {
   const path = join(EVAL, dir, file);
   if (!existsSync(path)) {
     mkdirSync(join(EVAL, dir), { recursive: true });
@@ -97,4 +97,9 @@ export async function imageFixtures(): Promise<EvalFixture[]> {
     fromRepo("rare", "photo-alpha.png", "PNG con transparencia", join(SHARED, "photo-alpha.png")),
     fromRepo("broken", "broken-truncated.jpg", "photo.jpg cortada a 2 KB", truncated),
   ];
+}
+
+/** A fixture made of text (generated or built in memory). */
+export function textFixture(kind: FixtureKind, name: string, note: string, text: string, source = "generated"): EvalFixture {
+  return { kind, name, note, bytes: new TextEncoder().encode(text), source };
 }

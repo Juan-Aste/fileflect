@@ -1,0 +1,792 @@
+{
+  "family": "subtitulos",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "subtitle-convert-to-srt",
+      "fixture": "subtitles.srt",
+      "kind": "common",
+      "inputBytes": 231,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 202,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "srt→srt, 3/3 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-vtt",
+      "fixture": "subtitles.srt",
+      "kind": "common",
+      "inputBytes": 231,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 208,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "srt→vtt, 3/3 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ass",
+      "fixture": "subtitles.srt",
+      "kind": "common",
+      "inputBytes": 231,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 804,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "srt→ass, 3/3 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ssa",
+      "fixture": "subtitles.srt",
+      "kind": "common",
+      "inputBytes": 231,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 748,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "srt→ssa, 3/3 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-sync-offset",
+      "fixture": "subtitles.srt",
+      "kind": "common",
+      "inputBytes": 231,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 231,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "formato srt intacto, corrimiento 1500 ms, 3 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-sync-fps",
+      "fixture": "subtitles.srt",
+      "kind": "common",
+      "inputBytes": 231,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 231,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "3 subtítulos, último inicio 62003→59463 ms"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-srt",
+      "fixture": "subtitles.vtt",
+      "kind": "common",
+      "inputBytes": 248,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 117,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "vtt→srt, 2/2 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-vtt",
+      "fixture": "subtitles.vtt",
+      "kind": "common",
+      "inputBytes": 248,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 128,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "vtt→vtt, 2/2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ass",
+      "fixture": "subtitles.vtt",
+      "kind": "common",
+      "inputBytes": 248,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 698,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "vtt→ass, 2/2 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ssa",
+      "fixture": "subtitles.vtt",
+      "kind": "common",
+      "inputBytes": 248,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 635,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "vtt→ssa, 2/2 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-sync-offset",
+      "fixture": "subtitles.vtt",
+      "kind": "common",
+      "inputBytes": 248,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 254,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "formato vtt intacto, corrimiento 1500 ms, 2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-sync-fps",
+      "fixture": "subtitles.vtt",
+      "kind": "common",
+      "inputBytes": 248,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 254,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 subtítulos, último inicio 4000→3836 ms"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-srt",
+      "fixture": "subtitles.ass",
+      "kind": "common",
+      "inputBytes": 848,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 117,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "ass→srt, 2/2 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-vtt",
+      "fixture": "subtitles.ass",
+      "kind": "common",
+      "inputBytes": 848,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 121,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "ass→vtt, 2/2 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ass",
+      "fixture": "subtitles.ass",
+      "kind": "common",
+      "inputBytes": 848,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 698,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "ass→ass, 2/2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ssa",
+      "fixture": "subtitles.ass",
+      "kind": "common",
+      "inputBytes": 848,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 635,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "ass→ssa, 2/2 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-sync-offset",
+      "fixture": "subtitles.ass",
+      "kind": "common",
+      "inputBytes": 848,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 848,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "formato ass intacto, corrimiento 1500 ms, 2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-sync-fps",
+      "fixture": "subtitles.ass",
+      "kind": "common",
+      "inputBytes": 848,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 848,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 subtítulos, último inicio 4000→3840 ms"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-srt",
+      "fixture": "subtitles.ssa",
+      "kind": "common",
+      "inputBytes": 754,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 117,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "ssa→srt, 2/2 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-vtt",
+      "fixture": "subtitles.ssa",
+      "kind": "common",
+      "inputBytes": 754,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 121,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "ssa→vtt, 2/2 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ass",
+      "fixture": "subtitles.ssa",
+      "kind": "common",
+      "inputBytes": 754,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 698,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "ssa→ass, 2/2 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ssa",
+      "fixture": "subtitles.ssa",
+      "kind": "common",
+      "inputBytes": 754,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 635,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "ssa→ssa, 2/2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-sync-offset",
+      "fixture": "subtitles.ssa",
+      "kind": "common",
+      "inputBytes": 754,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 754,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "formato ssa intacto, corrimiento 1500 ms, 2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-sync-fps",
+      "fixture": "subtitles.ssa",
+      "kind": "common",
+      "inputBytes": 754,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 754,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 subtítulos, último inicio 4000→3840 ms"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-srt",
+      "fixture": "large-50k-cues.srt",
+      "kind": "large",
+      "inputBytes": 4577787,
+      "outcome": "ok",
+      "ms": 345,
+      "outputBytes": 4577787,
+      "rssDeltaMb": 6.6,
+      "validation": {
+        "valid": true,
+        "detail": "srt→srt, 50000/50000 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-vtt",
+      "fixture": "large-50k-cues.srt",
+      "kind": "large",
+      "inputBytes": 4577787,
+      "outcome": "ok",
+      "ms": 353,
+      "outputBytes": 4288901,
+      "rssDeltaMb": 15.1,
+      "validation": {
+        "valid": true,
+        "detail": "srt→vtt, 50000/50000 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ass",
+      "fixture": "large-50k-cues.srt",
+      "kind": "large",
+      "inputBytes": 4577787,
+      "outcome": "ok",
+      "ms": 339,
+      "outputBytes": 5510636,
+      "rssDeltaMb": 17.5,
+      "validation": {
+        "valid": true,
+        "detail": "srt→ass, 50000/50000 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ssa",
+      "fixture": "large-50k-cues.srt",
+      "kind": "large",
+      "inputBytes": 4577787,
+      "outcome": "ok",
+      "ms": 342,
+      "outputBytes": 5860559,
+      "rssDeltaMb": 18,
+      "validation": {
+        "valid": true,
+        "detail": "srt→ssa, 50000/50000 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-sync-offset",
+      "fixture": "large-50k-cues.srt",
+      "kind": "large",
+      "inputBytes": 4577787,
+      "outcome": "ok",
+      "ms": 247,
+      "outputBytes": 4577787,
+      "rssDeltaMb": 11.2,
+      "validation": {
+        "valid": true,
+        "detail": "formato srt intacto, corrimiento 1500 ms, 50000 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-sync-fps",
+      "fixture": "large-50k-cues.srt",
+      "kind": "large",
+      "inputBytes": 4577787,
+      "outcome": "ok",
+      "ms": 298,
+      "outputBytes": 4577787,
+      "rssDeltaMb": 12.4,
+      "validation": {
+        "valid": true,
+        "detail": "50000 subtítulos, último inicio 124997500→119877602 ms"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-srt",
+      "fixture": "subtitles-latin1.srt",
+      "kind": "rare",
+      "inputBytes": 103,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 106,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "srt→srt, 2/2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-vtt",
+      "fixture": "subtitles-latin1.srt",
+      "kind": "rare",
+      "inputBytes": 103,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 110,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "srt→vtt, 2/2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ass",
+      "fixture": "subtitles-latin1.srt",
+      "kind": "rare",
+      "inputBytes": 103,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 683,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "srt→ass, 2/2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ssa",
+      "fixture": "subtitles-latin1.srt",
+      "kind": "rare",
+      "inputBytes": 103,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 620,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "srt→ssa, 2/2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-sync-offset",
+      "fixture": "subtitles-latin1.srt",
+      "kind": "rare",
+      "inputBytes": 103,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 106,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "formato srt intacto, corrimiento 1500 ms, 2 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-sync-fps",
+      "fixture": "subtitles-latin1.srt",
+      "kind": "rare",
+      "inputBytes": 103,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 106,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 subtítulos, último inicio 2500→2398 ms"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-srt",
+      "fixture": "rare-overlap.vtt",
+      "kind": "rare",
+      "inputBytes": 194,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 137,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "vtt→srt, 3/3 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-vtt",
+      "fixture": "rare-overlap.vtt",
+      "kind": "rare",
+      "inputBytes": 194,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 139,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "vtt→vtt, 3/3 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ass",
+      "fixture": "rare-overlap.vtt",
+      "kind": "rare",
+      "inputBytes": 194,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 736,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "vtt→ass, 3/3 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-ssa",
+      "fixture": "rare-overlap.vtt",
+      "kind": "rare",
+      "inputBytes": 194,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 680,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "vtt→ssa, 3/3 subtítulos, pierde estilos (avisa)"
+      }
+    },
+    {
+      "tool": "subtitle-sync-offset",
+      "fixture": "rare-overlap.vtt",
+      "kind": "rare",
+      "inputBytes": 194,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 194,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "formato vtt intacto, corrimiento 1500 ms, 3 subtítulos"
+      }
+    },
+    {
+      "tool": "subtitle-sync-fps",
+      "fixture": "rare-overlap.vtt",
+      "kind": "rare",
+      "inputBytes": 194,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 192,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "3 subtítulos, último inicio 360000000→345254400 ms"
+      }
+    },
+    {
+      "tool": "subtitle-convert-to-srt",
+      "fixture": "broken.srt",
+      "kind": "broken",
+      "inputBytes": 62,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-vtt",
+      "fixture": "broken.srt",
+      "kind": "broken",
+      "inputBytes": 62,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-ass",
+      "fixture": "broken.srt",
+      "kind": "broken",
+      "inputBytes": 62,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-ssa",
+      "fixture": "broken.srt",
+      "kind": "broken",
+      "inputBytes": 62,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-sync-offset",
+      "fixture": "broken.srt",
+      "kind": "broken",
+      "inputBytes": 62,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-sync-fps",
+      "fixture": "broken.srt",
+      "kind": "broken",
+      "inputBytes": 62,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-srt",
+      "fixture": "garbage.srt",
+      "kind": "broken",
+      "inputBytes": 22,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-vtt",
+      "fixture": "garbage.srt",
+      "kind": "broken",
+      "inputBytes": 22,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-ass",
+      "fixture": "garbage.srt",
+      "kind": "broken",
+      "inputBytes": 22,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-ssa",
+      "fixture": "garbage.srt",
+      "kind": "broken",
+      "inputBytes": 22,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-sync-offset",
+      "fixture": "garbage.srt",
+      "kind": "broken",
+      "inputBytes": 22,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-sync-fps",
+      "fixture": "garbage.srt",
+      "kind": "broken",
+      "inputBytes": 22,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-srt",
+      "fixture": "empty.srt",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-vtt",
+      "fixture": "empty.srt",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-ass",
+      "fixture": "empty.srt",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-convert-to-ssa",
+      "fixture": "empty.srt",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-sync-offset",
+      "fixture": "empty.srt",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "subtitle-sync-fps",
+      "fixture": "empty.srt",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    }
+  ]
+}

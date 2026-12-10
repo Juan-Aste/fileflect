@@ -43,7 +43,8 @@ export interface EvalResult {
 
 export interface Case {
   tool: string;
-  /** Fixture kinds this case applies to (default: all). */
+  /** Which fixtures the case runs on (default: all of the group). */
+  applies?(fixture: EvalFixture): boolean;
   run(fixture: EvalFixture): Promise<{ output: Uint8Array | Uint8Array[]; validate(): Promise<Validation> }>;
 }
 
