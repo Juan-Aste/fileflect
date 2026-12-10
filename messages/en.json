@@ -2042,7 +2042,14 @@
     "unitSeconds": "Seconds",
     "unitMilliseconds": "Milliseconds",
     "timeZone": "Time zone",
-    "timeZoneHint": "Used to show the local time and to read dates without a zone."
+    "timeZoneHint": "Used to show the local time and to read dates without a zone.",
+    "pair": "Formats",
+    "pairFrom": "From",
+    "pairTo": "To",
+    "swap": "Swap",
+    "swapPair": "Swap: from {to} to {from}",
+    "viaJson": "{from} → {to} goes through JSON with the same converters.",
+    "convertTo": "Convert to {format}"
   },
   "Email": {
     "subject": "Your Fileflect sign-in link",

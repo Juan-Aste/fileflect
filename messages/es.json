@@ -2042,7 +2042,14 @@
     "unitSeconds": "Segundos",
     "unitMilliseconds": "Milisegundos",
     "timeZone": "Zona horaria",
-    "timeZoneHint": "Se usa para mostrar la hora local y para leer fechas sin zona."
+    "timeZoneHint": "Se usa para mostrar la hora local y para leer fechas sin zona.",
+    "pair": "Formatos",
+    "pairFrom": "De",
+    "pairTo": "A",
+    "swap": "Invertir",
+    "swapPair": "Invertir: de {to} a {from}",
+    "viaJson": "{from} → {to} pasa por JSON con los mismos conversores.",
+    "convertTo": "Convertir a {format}"
   },
   "Email": {
     "subject": "Tu enlace para entrar a Fileflect",

@@ -20,5 +20,12 @@ describe("unified tools", () => {
   it("give each mode its siblings, and nothing to a tool that is not unified", () => {
     expect(modeSiblings("rotate-pdf")).toEqual(["organize-pdf", "delete-pdf-pages", "extract-pdf-pages"]);
     expect(modeSiblings("merge-pdf")).toEqual([]);
+    expect(modeSiblings("yaml-to-json")).toEqual(["json-to-csv", "csv-to-json", "json-to-yaml", "json-to-toml", "toml-to-json", "json-to-xml", "xml-to-json"]);
+  });
+
+  it("put every data conversion page in the data converter", () => {
+    expect([...unifiedTools["data-convert"]].sort()).toEqual(
+      ["json-to-csv", "csv-to-json", "json-to-yaml", "yaml-to-json", "json-to-toml", "toml-to-json", "json-to-xml", "xml-to-json"].sort(),
+    );
   });
 });

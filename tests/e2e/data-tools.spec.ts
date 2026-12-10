@@ -9,6 +9,9 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { parse as parseToml } from "smol-toml";
 import YAML from "yaml";
+import { axeViolations } from "./axe";
+import { tools } from "../../src/config/tools";
+import { locales } from "../../src/i18n/routing";
 import { expect, fileOf, fixturePath, readCsv, readJson, readText, runTool, test, toolAlert, waitForResult } from "./support";
 
 const open = async (page: Page, path: string, files: string[] = []) => {
@@ -232,6 +235,99 @@ test.describe("tool: xml-to-json", () => {
   test("malformed XML shows an error", async ({ page }) => {
     await open(page, "/es/xml-a-json", ["corrupt/broken.xml"]);
     expect((await runTool(page, "Convertir a JSON")).error).toContain("No pudimos leer el contenido");
+  });
+});
+
+test.describe("data converter: from and to", () => {
+  const pairs = {
+    "json-to-csv": ["json", "csv"],
+    "csv-to-json": ["csv", "json"],
+    "json-to-yaml": ["json", "yaml"],
+    "yaml-to-json": ["yaml", "json"],
+    "json-to-toml": ["json", "toml"],
+    "toml-to-json": ["toml", "json"],
+    "json-to-xml": ["json", "xml"],
+    "xml-to-json": ["xml", "json"],
+  } as const;
+  const fromSelect = (page: Page) => page.locator("main select").nth(0);
+  const toSelect = (page: Page) => page.locator("main select").nth(1);
+
+  test("each page opens its pair, in every language", async ({ page }) => {
+    test.setTimeout(180_000);
+    for (const locale of locales) {
+      for (const [id, [from, to]] of Object.entries(pairs) as [keyof typeof pairs, readonly [string, string]][]) {
+        await page.goto(`/${locale}/${tools[id].slugs[locale]}`, { waitUntil: "networkidle" });
+        await expect(fromSelect(page), `${locale} ${id}`).toHaveValue(from);
+        await expect(toSelect(page), `${locale} ${id}`).toHaveValue(to);
+      }
+    }
+  });
+
+  test("switching the pair keeps the file: CSV → XML, then CSV → YAML", { tag: "@xb" }, async ({ page }) => {
+    await open(page, "/es/csv-a-json", ["table.csv"]);
+    expect(await axeViolations(page)).toEqual([]);
+    await page.getByLabel("A", { exact: true }).selectOption("xml");
+    await expect(page.getByText("CSV → XML pasa por JSON con los mismos conversores.")).toBeVisible();
+    const xml = fileOf(await runTool(page, "Convertir a XML"));
+    expect(xml.name).toBe("table.xml");
+    expect(await domXml(page, readText(xml.buf))).toEqual({
+      name: "root",
+      attrs: {},
+      children: [
+        { name: "item", attrs: {}, children: [{ name: "name", attrs: {}, children: "alpha" }, { name: "qty", attrs: {}, children: "1" }, { name: "price", attrs: {}, children: "9.5" }] },
+        { name: "item", attrs: {}, children: [{ name: "name", attrs: {}, children: "beta, with comma" }, { name: "qty", attrs: {}, children: "2" }, { name: "price", attrs: {}, children: "3.25" }] },
+        { name: "item", attrs: {}, children: [{ name: "name", attrs: {}, children: "gamma" }, { name: "qty", attrs: {}, children: "3" }, { name: "price", attrs: {}, children: "0" }] },
+      ],
+    });
+    // Another pair after the result: back to the form with the same file.
+    await page.getByLabel("A", { exact: true }).selectOption("yaml");
+    await expect(page.getByText("table.csv")).toBeVisible();
+    await page.emulateMedia({ colorScheme: "dark" });
+    expect(await axeViolations(page)).toEqual([]);
+    await page.emulateMedia({ colorScheme: "light" });
+    const yaml = fileOf(await runTool(page, "Convertir a YAML"));
+    expect(yaml.name).toBe("table.yaml");
+    expect(YAML.parse(readText(yaml.buf))).toEqual([
+      { name: "alpha", qty: 1, price: 9.5 },
+      { name: "beta, with comma", qty: 2, price: 3.25 },
+      { name: "gamma", qty: 3, price: 0 },
+    ]);
+  });
+
+  test("pasted YAML → CSV with the CSV options", async ({ page }) => {
+    await open(page, "/es/yaml-a-json");
+    await page.getByLabel("A", { exact: true }).selectOption("csv");
+    await page.getByRole("textbox", { name: "O pega tu YAML" }).fill("- name: Ana\n  address:\n    city: Lima\n- name: Zoë\n  address:\n    city: Quito\n");
+    await choose(page, "Punto y coma (;)");
+    const out = fileOf(await runTool(page, "Convertir a CSV"));
+    expect(out.name).toBe("data.csv");
+    expect([...out.buf.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    expect(readCsv(out.buf, ";").filter((r) => r.some(Boolean))).toEqual([["name", "address.city"], ["Ana", "Lima"], ["Zoë", "Quito"]]);
+  });
+
+  test("swap and the source format of a picked file, with the keyboard", async ({ page }) => {
+    await open(page, "/es/json-a-csv");
+    await fromSelect(page).focus();
+    await page.keyboard.press("Tab");
+    const swap = page.getByRole("button", { name: "Invertir: de CSV a JSON" });
+    await expect(swap).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(fromSelect(page)).toHaveValue("csv");
+    await expect(toSelect(page)).toHaveValue("json");
+    await page.keyboard.press("Tab");
+    await expect(toSelect(page)).toBeFocused();
+    // A YAML file sets the source; the target stays.
+    await page.locator('input[type="file"]').first().setInputFiles(fixturePath("config.yaml"));
+    await expect(fromSelect(page)).toHaveValue("yaml");
+    await expect(toSelect(page)).toHaveValue("json");
+    const out = fileOf(await runTool(page, "Convertir a JSON"));
+    expect(out.name).toBe("config.json");
+  });
+
+  test("CSV → TOML explains why TOML can't hold a list", async ({ page }) => {
+    await open(page, "/es/csv-a-json", ["table.csv"]);
+    await page.getByLabel("A", { exact: true }).selectOption("toml");
+    expect((await runTool(page, "Convertir a TOML")).error).toContain("TOML no puede representar este contenido");
   });
 });
 

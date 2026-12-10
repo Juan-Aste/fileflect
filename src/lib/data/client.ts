@@ -2,7 +2,7 @@ import { ConversionError, TextPositionError } from "@/lib/convert-error";
 import { createJobPool, type JobOptions } from "@/lib/jobs";
 import type { Decoded, EncodeOptions } from "./base64";
 import type { HashAlgorithm } from "./hash";
-import type { CsvToJsonOptions, JsonToCsvOptions } from "./csv";
+import { convertPair, type DataFormat, type PairOptions } from "./convert-pair";
 import type { SubtitleFormat, SubtitleResult, SyncOptions } from "@/lib/subtitle/subtitle";
 import type { FontContainer, FontFlavor } from "@/lib/font/font";
 import type { MergeOptions, SheetFile, SheetOptions, SheetSummary, SplitOptions, TablePreview, TableWriteOptions } from "@/lib/sheet/sheet";
@@ -23,16 +23,12 @@ type Input = Blob | string;
 const call = <T = string>(method: string, args: unknown, options: JobOptions) =>
   pool.run<T>(method, args, { timeoutMs: DATA_JOB_TIMEOUT_MS, ...options });
 
-export const convertJsonToCsv = (input: Input, options: JsonToCsvOptions, job: JobOptions = {}) =>
-  call("jsonToCsv", { input, options }, job);
-
-export const convertCsvToJson = (input: Input, options: CsvToJsonOptions, job: JobOptions = {}) =>
-  call("csvToJson", { input, options }, job);
-
-/** Conversions without options. */
-export type TextConversion = "jsonToYaml" | "yamlToJson" | "jsonToToml" | "tomlToJson" | "jsonToXml" | "xmlToJson";
-
-export const convertText = (method: TextConversion, input: Input, job: JobOptions = {}) => call(method, { input }, job);
+/**
+ * Any pair of JSON, CSV, YAML, TOML and XML: one engine call for the pairs
+ * with their own page, two (through JSON) for the rest.
+ */
+export const convertDataPair = (from: DataFormat, to: DataFormat, input: Input, options: PairOptions, job: JobOptions = {}) =>
+  convertPair(from, to, input, options, (step, current, stepOptions) => call(step, { input: current, options: stepOptions }, job), job.signal);
 
 type FormatCall =
   | { method: "formatJson"; options: JsonFormatOptions }

@@ -83,6 +83,8 @@ interface Props {
   players?: boolean;
   /** Tools that upload to our server get the plan's server limits. */
   engine?: Engine;
+  /** When it changes (e.g. the user picks another pair of formats), a shown result or error goes away; the picked files stay. */
+  resultKey?: string;
 }
 
 interface Picked {
@@ -124,7 +126,7 @@ const MAX_PLAYERS = 4;
  * cancel, then the outputs with individual downloads or one ZIP. Limits shown
  * to the user are the ones enforced (plan limits, or the tool's own).
  */
-export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, textPreviews = false, imageGrid = false, players = false, pdfPreviews = false, engine = "browser" }: Props) {
+export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, textPreviews = false, imageGrid = false, players = false, pdfPreviews = false, engine = "browser", resultKey }: Props) {
   const t = useTranslations("ToolUi");
   const tc = useTranslations("Common");
   const tconv = useTranslations("Converter");
@@ -155,6 +157,17 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
     filesListener.current = onFilesChange;
   });
   useEffect(() => filesListener.current?.(files.map((f) => f.file)), [files]);
+
+  // Other settings than the ones the result was made with: back to the form, keeping the files.
+  const shownKey = useRef(resultKey);
+  useEffect(() => {
+    if (shownKey.current === resultKey) return;
+    shownKey.current = resultKey;
+    controller.current?.abort();
+    controller.current = null;
+    urls.revokeAll();
+    dispatch({ type: "reset" });
+  }, [resultKey, urls]);
 
   // Leaving the page stops the work and frees the result URLs.
   useEffect(() => () => {

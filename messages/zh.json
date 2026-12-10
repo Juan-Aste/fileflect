@@ -2042,7 +2042,14 @@
     "unitSeconds": "秒",
     "unitMilliseconds": "毫秒",
     "timeZone": "时区",
-    "timeZoneHint": "用于显示本地时间以及解析没有时区的日期。"
+    "timeZoneHint": "用于显示本地时间以及解析没有时区的日期。",
+    "pair": "格式",
+    "pairFrom": "从",
+    "pairTo": "到",
+    "swap": "互换",
+    "swapPair": "互换：从 {to} 到 {from}",
+    "viaJson": "{from} → {to} 会先转为 JSON，使用相同的转换器。",
+    "convertTo": "转换为 {format}"
   },
   "Email": {
     "subject": "你的 Fileflect 登录链接",
