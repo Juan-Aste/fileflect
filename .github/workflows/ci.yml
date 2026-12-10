@@ -1,6 +1,7 @@
 name: CI
 
-# GitHub Actions minutes are limited on this private repo, so:
+# The repo is public (standard runners are free), but the owner wants as few
+# runs as possible, so:
 # - pushes run only the quick `check` job, and not at all when a commit only
 #   touches the agent lock or docs;
 # - the heavy browser jobs (other engines, AI voice model) run on pull
@@ -13,8 +14,13 @@ on:
       - ".agent-lock"
       - "**/*.md"
       - "docs/**"
+  # Pull requests to main run the full suite only when they are opened,
+  # reopened or marked "Ready for review", never on each new push (the
+  # scheduled agent pushes several times a day and opens its PR as a draft).
+  # The owner clicks "Ready for review" when he wants to merge.
   pull_request:
     branches: [main]
+    types: [opened, reopened, ready_for_review]
   workflow_dispatch:
 
 # A newer commit on the same branch or PR cancels the run still in progress.
@@ -26,6 +32,7 @@ jobs:
   # ubuntu-24.04, not ubuntu-latest: ubuntu-latest moved to 26.04 in Nov 2026
   # and Playwright cannot install its browsers there yet.
   check:
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -66,7 +73,7 @@ jobs:
   # with ffprobe/ffmpeg. The model (~400 MB, from Hugging Face) lives in a
   # cached browser profile, so it is downloaded once per model version.
   e2e-ai-voice:
-    if: github.event_name != 'push'
+    if: github.event_name != 'push' && github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -117,7 +124,7 @@ jobs:
   # outputs with poppler (pdftotext, pdfinfo, pdftoppm), patch and ffmpeg,
   # which that image lacks and can't install as its non-root user.
   e2e-browsers:
-    if: github.event_name != 'push'
+    if: github.event_name != 'push' && github.event.pull_request.draft != true
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
