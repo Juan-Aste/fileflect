@@ -13,9 +13,12 @@ import { trackTool } from "@/lib/stats-client";
 import Checkbox from "../Checkbox";
 import ChoiceGroup from "../ChoiceGroup";
 import ToolShell from "../shell/ToolShell";
-import { renameExtension, type ShellOutput } from "../shell/state";
+import { isBrowserImage, renameExtension, type ShellOutput } from "../shell/state";
 
 const info = tools["resize-image"];
+/** The before/after slider overlays both pictures, so it is offered only when the proportions did not change. */
+const sameShape = (a: { width: number; height: number }, b: { width: number; height: number }) =>
+  Math.abs(a.width / a.height - b.width / b.height) < 0.01;
 const extensions = info.inputs.flatMap((f) => formats[f].extensions);
 
 type Mode = "pixels" | "percent" | "social";
@@ -116,6 +119,7 @@ export default function ResizeImageTool() {
             after: `${out.width} × ${out.height}`,
           }),
         },
+        ...(isBrowserImage(file.name) && sameShape(out.before, out) ? { compare: { before: file } } : {}),
       };
     });
   }

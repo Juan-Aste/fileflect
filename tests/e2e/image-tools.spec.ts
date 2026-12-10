@@ -11,6 +11,7 @@ import { expect, fileOf, fixturePath, inspectImage, runTool, test, toolAlert, un
 
 const choose = (page: Page, label: string) => page.locator("label").filter({ hasText: new RegExp(`^${label}$`) }).first().click();
 const pick = (page: Page, files: string[]) => page.locator('input[type="file"]').setInputFiles(files);
+const SLIDER = /Comparar/;
 const photo = readFileSync(fixturePath("photo.jpg"));
 const alphaPng = readFileSync(fixturePath("photo-alpha.png"));
 const visible = (px: Buffer) => {
@@ -35,6 +36,8 @@ test.describe("tool: compress-image", () => {
     expect(out.buf.length).toBeLessThan(photo.length * 0.5);
     await expect(page.getByText(/photo\.jpg: .* → .* menos\)/)).toBeVisible();
     await expect(page.locator("main img[alt='photo.jpg']")).toBeVisible();
+    // Before/after: the slider is offered, and the result still downloads untouched.
+    await expect(page.getByRole("slider", { name: SLIDER })).toBeVisible();
   });
 
   test("exact size: a 50 KB preset fits and keeps the best quality under it", async ({ page }) => {
@@ -141,6 +144,16 @@ test.describe("tool: resize-image", () => {
     expect(out.name).toBe("photo.jpg");
     expect(await inspectImage(out.buf)).toMatchObject({ format: "jpg", width: 400, height: 300 });
     await expect(page.getByText("photo.jpg: 1000 × 750 → 400 × 300 px")).toBeVisible();
+    await expect(page.getByRole("slider", { name: SLIDER })).toBeVisible();
+  });
+
+  test("a HEIC photo has no before/after (the browser can't draw it), a JPG does", async ({ page }) => {
+    await page.goto("/es/redimensionar-imagen", { waitUntil: "networkidle" });
+    await pick(page, [fixturePath("photo.heic")]);
+    await page.getByRole("textbox", { name: "Ancho (px)" }).fill("200");
+    const out = fileOf(await runTool(page, "Redimensionar imágenes"));
+    expect(out.name).toBe("photo.jpg");
+    await expect(page.getByRole("slider", { name: SLIDER })).toHaveCount(0);
   });
 
   test("percentage over a batch keeps each format (TIFF stays TIFF, HEIC becomes JPG)", async ({ page }) => {
@@ -215,6 +228,8 @@ test.describe("tool: rotate-image", () => {
     expect(px[(5 * 120 + 114) * 4 + 3]).toBe(0); // top right: the old top-left corner
     expect(px[(5 * 120 + 5) * 4 + 3]).toBe(255);
     await expect(page.getByText("image.png: 120 × 160 px")).toBeVisible();
+    // A quarter turn changes the proportions: no before/after overlay.
+    await expect(page.getByRole("slider", { name: SLIDER })).toHaveCount(0);
 
     await page.getByRole("button", { name: "Empezar de nuevo" }).click();
     await pick(page, [fixturePath("image.png")]);
@@ -222,6 +237,7 @@ test.describe("tool: rotate-image", () => {
     await page.getByText("Voltear horizontalmente (espejo)").click();
     const mirrored = fileOf(await runTool(page, "Rotar imágenes"));
     expect(await inspectImage(mirrored.buf)).toMatchObject({ width: 160, height: 120 });
+    await expect(page.getByRole("slider", { name: SLIDER })).toBeVisible();
     px = await rawPixels(mirrored.buf);
     expect(px[(5 * 160 + 154) * 4 + 3]).toBe(0);
     expect(px[(5 * 160 + 5) * 4 + 3]).toBe(255);

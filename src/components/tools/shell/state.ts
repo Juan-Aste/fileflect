@@ -127,3 +127,8 @@ export function renameExtension(name: string, extension: string): string {
   const dot = name.lastIndexOf(".");
   return `${dot > 0 ? name.slice(0, dot) : name || "file"}.${extension}`;
 }
+
+/** Image formats every browser can draw: the others (HEIC, TIFF…) are not offered as a "before" picture. */
+export function isBrowserImage(name: string): boolean {
+  return /\.(jpe?g|jfif|png|webp|gif|avif|bmp)$/i.test(name);
+}

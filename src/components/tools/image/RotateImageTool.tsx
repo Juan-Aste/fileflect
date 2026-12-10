@@ -11,7 +11,7 @@ import { trackTool } from "@/lib/stats-client";
 import Checkbox from "../Checkbox";
 import ChoiceGroup from "../ChoiceGroup";
 import ToolShell from "../shell/ToolShell";
-import { renameExtension, type ShellOutput } from "../shell/state";
+import { isBrowserImage, renameExtension, type ShellOutput } from "../shell/state";
 
 const info = tools["rotate-image"];
 const extensions = info.inputs.flatMap((f) => formats[f].extensions);
@@ -62,6 +62,7 @@ export default function RotateImageTool() {
         name,
         blob: new Blob([out.buffer], { type: formats[out.to].mime }),
         message: { ok: true, text: t("rotatedTo", { name, size: `${out.width} × ${out.height}` }) },
+        ...(isBrowserImage(file.name) && rotate % 180 === 0 ? { compare: { before: file } } : {}),
       };
     });
   }
