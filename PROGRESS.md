@@ -4338,3 +4338,9 @@ Descartadas:
 - Nuevo: miniatura de la primera página al elegir el PDF (`filePreview`) en las tres; `OutputGallery` (grilla, máx. 48, con aviso «primeras N de M» y carga diferida) para las diapositivas generadas (miniaturas chicas, hasta 48 por PDF) y las imágenes extraídas (`imageGrid`). Texto nuevo `ToolUi.galleryMore` en 5 idiomas.
 - Tests: e2e ajustados (miniatura, diapositivas, imágenes), 22 e2e Chromium + CLS/families/clickable/a11y (salvo login por email del entorno). Revisión Opus: 5 puntos (aviso que no salía con >48, alt con nombre en varios PDF, carga diferida, aria-label, comentario) corregidos. CI verde sobre fde10f3. Duración ~1 h 10 min.
 - Para el dueño: nada. Siguiente: 20.3a4 (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.3a4 (PDF → texto: vista previa), hecha por Sonnet
+- Opciones conservadas: varios PDF por lote, «Marcar el comienzo de cada página», salida `<nombre>.txt` o ZIP `fileflect-text.zip`, error por archivo (escaneo/dañado); sin cambios de salida.
+- Nuevo: miniatura de la primera página al elegir el PDF; el texto ya se veía y copiaba con un solo PDF (límite 100.000 caracteres con aviso); ahora con varios PDF cada uno tiene su vista previa (máx. 5, `textPreviews` en `ToolShell`); `useId` en lugar del id fijo `tool-preview`.
+- Tests: e2e nuevo (2 PDF) + pdf-to-text y crop-pdf en Chromium, layout-shift/a11y de unir y firmar, `src/config`. Revisión Opus: key duplicada (corregida) y aviso de más de 5 (anotado, sin texto nuevo). CI verde sobre 3ada607. Duración ~40 min.
+- Para el dueño: nada. Siguiente: 20.3b (Sonnet).
