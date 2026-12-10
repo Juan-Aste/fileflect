@@ -3004,6 +3004,10 @@
     "cropLoading": "Préparation de l’aperçu…",
     "cropArea": "Zone de recadrage : {width} × {height} px à partir de ({x}, {y})",
     "cropKeyboardHint": "Faites glisser le cadre ou ses coins. Au clavier : flèches pour déplacer, Maj + flèches pour redimensionner.",
+    "cropOrientation": "Faire pivoter et retourner",
+    "cropRotateLeft": "Pivoter de 90° vers la gauche",
+    "cropRotateRight": "Pivoter de 90° vers la droite",
+    "cropOrientationState": "{turn, select, none {Non pivotée} right {Pivotée de 90° vers la droite} half {Pivotée de 180°} left {Pivotée de 90° vers la gauche} other {}}{mirrored, select, yes {, en miroir} other {}}",
     "crop": {
       "x": "X (px)",
       "y": "Y (px)",

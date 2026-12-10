@@ -7,6 +7,8 @@ import type { Page } from "@playwright/test";
 import exifr from "exifr";
 import jsQR from "jsqr";
 import sharp from "sharp";
+import { tools } from "../../src/config/tools";
+import { axeViolations } from "./axe";
 import { expect, fileOf, fixturePath, inspectImage, runTool, test, toolAlert, unzipEntries, waitForResult } from "./support";
 
 const choose = (page: Page, label: string) => page.locator("label").filter({ hasText: new RegExp(`^${label}$`) }).first().click();
@@ -351,6 +353,82 @@ test.describe("tool: crop-image", () => {
     expect(await inspectImage(out.buf)).toMatchObject({ format: "png", width: 300, height: 220 });
     const expected = await sharp(fixturePath("photo.jpg")).extract({ left: 30, top: 10, width: 300, height: 220 }).ensureAlpha().raw().toBuffer();
     expect(meanDiff(await rawPixels(out.buf), expected)).toBeLessThan(2); // only JPEG decoder rounding differs
+  });
+
+  test("turn right with the keyboard, then 1:1: the square is cut from the turned photo", { tag: "@xb" }, async ({ page }) => {
+    await page.goto("/es/recortar-imagen", { waitUntil: "networkidle" });
+    await pick(page, [fixturePath("photo.jpg")]);
+    await expect(page.getByText("Sin girar", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Girar 90° a la derecha", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Girada 90° a la derecha", { exact: true })).toBeVisible();
+    // Free ratio: the box follows the photo and still covers all of it.
+    await expect(page.getByText("Recorte de 750 × 1000 px (la imagen mide 750 × 1000 px)")).toBeVisible();
+    await expect(page.getByRole("group", { name: /Área de recorte: 750 × 1000 px desde \(0, 0\)/ })).toBeVisible();
+    expect(await axeViolations(page)).toEqual([]);
+    await choose(page, "1:1");
+    await expect(page.getByText("Recorte de 750 × 750 px (la imagen mide 750 × 1000 px)")).toBeVisible();
+    const out = fileOf(await runTool(page, "Recortar imagen"));
+    expect(out.name).toBe("photo.jpg");
+    expect(await inspectImage(out.buf)).toMatchObject({ format: "jpg", width: 750, height: 750 });
+    const px = await rawPixels(out.buf);
+    // The sun, at (860, 220) in the original, is at (749 - 220, 860 - 125) once turned and cut.
+    expect(px[(735 * 750 + 529) * 4]).toBeGreaterThan(230);
+    expect(px[(220 * 750 + 735) * 4]).toBeLessThan(200); // and no longer where it was before turning
+    await expect(page.getByText("photo.jpg: recortada a 750 × 750 px")).toBeVisible();
+  });
+
+  test("turn left and mirror, then a typed box, saved as PNG: same pixels as turning and cropping apart", async ({ page }) => {
+    await page.goto("/en/crop-image", { waitUntil: "networkidle" });
+    await pick(page, [fixturePath("photo.jpg")]);
+    const left = page.getByRole("button", { name: "Rotate 90° counterclockwise", exact: true });
+    await left.focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Tab"); // clockwise
+    await page.keyboard.press("Tab"); // flip horizontally
+    await expect(page.getByRole("button", { name: "Flip horizontally (mirror)", exact: true })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Rotated 90° counterclockwise, mirrored", { exact: true })).toBeVisible();
+    await expect(page.getByText("Crop of 750 × 1000 px (the image is 750 × 1000 px)")).toBeVisible();
+    // Flip vertically twice: back to the same orientation.
+    await page.getByRole("button", { name: "Flip vertically", exact: true }).click();
+    await expect(page.getByText("Rotated 90° clockwise", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Flip vertically", exact: true }).click();
+    await expect(page.getByText("Rotated 90° counterclockwise, mirrored", { exact: true })).toBeVisible();
+    await expect(page.getByRole("group", { name: /Crop area: 750 × 1000 px/ })).toBeVisible();
+    for (const [name, value] of [["Width (px)", "400"], ["Height (px)", "500"], ["X (px)", "100"], ["Y (px)", "200"]]) {
+      await page.getByRole("textbox", { name }).fill(value);
+      await page.getByRole("textbox", { name }).press("Enter");
+    }
+    await expect(page.getByRole("group", { name: "Crop area: 400 × 500 px from (100, 200)" })).toBeVisible();
+    await choose(page, "PNG");
+    const out = fileOf(await runTool(page, "Crop image"));
+    expect(out.name).toBe("photo.png");
+    expect(await inspectImage(out.buf)).toMatchObject({ format: "png", width: 400, height: 500 });
+    // Turned left then mirrored = mirrored then turned right (sharp flips before rotating).
+    const turned = await sharp(fixturePath("photo.jpg")).flop().rotate(90).png().toBuffer();
+    const expected = await sharp(turned).extract({ left: 100, top: 200, width: 400, height: 500 }).ensureAlpha().raw().toBuffer();
+    expect(meanDiff(await rawPixels(out.buf), expected)).toBeLessThan(2);
+  });
+
+  test("the turn buttons in every language, and axe in dark mode", async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ colorScheme: "dark" });
+    const labels = {
+      es: ["Girar 90° a la derecha", "Girada 90° a la derecha"],
+      en: ["Rotate 90° clockwise", "Rotated 90° clockwise"],
+      pt: ["Girar 90° para a direita", "Girada 90° para a direita"],
+      fr: ["Pivoter de 90° vers la droite", "Pivotée de 90° vers la droite"],
+      zh: ["顺时针旋转 90°", "已顺时针旋转 90°"],
+    } as const;
+    for (const [locale, [button, state]] of Object.entries(labels)) {
+      await page.goto(`/${locale}/${tools["crop-image"].slugs[locale as keyof typeof labels]}`, { waitUntil: "networkidle" });
+      await pick(page, [fixturePath("photo.jpg")]);
+      await page.getByRole("button", { name: button, exact: true }).click();
+      await expect(page.getByText(state, { exact: true }), locale).toBeVisible();
+      await expect(page.getByRole("group", { name: /750 × 1000/ }), locale).toBeVisible();
+      if (locale === "zh") expect(await axeViolations(page)).toEqual([]);
+    }
   });
 
   test("works on the image as shown (EXIF orientation) and on HEIC; a damaged file can't be cropped", async ({ page }) => {

@@ -3004,6 +3004,10 @@
     "cropLoading": "Preparando a prévia…",
     "cropArea": "Área de corte: {width} × {height} px a partir de ({x}, {y})",
     "cropKeyboardHint": "Arraste o quadro ou seus cantos. Com o teclado: setas para mover, Shift + setas para mudar o tamanho.",
+    "cropOrientation": "Girar e virar",
+    "cropRotateLeft": "Girar 90° para a esquerda",
+    "cropRotateRight": "Girar 90° para a direita",
+    "cropOrientationState": "{turn, select, none {Sem girar} right {Girada 90° para a direita} half {Girada 180°} left {Girada 90° para a esquerda} other {}}{mirrored, select, yes {, espelhada} other {}}",
     "crop": {
       "x": "X (px)",
       "y": "Y (px)",

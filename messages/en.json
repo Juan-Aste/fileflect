@@ -3004,6 +3004,10 @@
     "cropLoading": "Preparing the preview…",
     "cropArea": "Crop area: {width} × {height} px from ({x}, {y})",
     "cropKeyboardHint": "Drag the box or its corners. With the keyboard: arrows to move, Shift + arrows to resize.",
+    "cropOrientation": "Rotate and flip",
+    "cropRotateLeft": "Rotate 90° counterclockwise",
+    "cropRotateRight": "Rotate 90° clockwise",
+    "cropOrientationState": "{turn, select, none {Not rotated} right {Rotated 90° clockwise} half {Rotated 180°} left {Rotated 90° counterclockwise} other {}}{mirrored, select, yes {, mirrored} other {}}",
     "crop": {
       "x": "X (px)",
       "y": "Y (px)",

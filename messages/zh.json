@@ -3004,6 +3004,10 @@
     "cropLoading": "正在准备预览…",
     "cropArea": "裁剪区域：{width} × {height} 像素，起点 ({x}, {y})",
     "cropKeyboardHint": "拖动裁剪框或其四角。键盘：方向键移动，Shift + 方向键调整大小。",
+    "cropOrientation": "旋转和翻转",
+    "cropRotateLeft": "逆时针旋转 90°",
+    "cropRotateRight": "顺时针旋转 90°",
+    "cropOrientationState": "{turn, select, none {未旋转} right {已顺时针旋转 90°} half {已旋转 180°} left {已逆时针旋转 90°} other {}}{mirrored, select, yes {，已镜像} other {}}",
     "crop": {
       "x": "X（像素）",
       "y": "Y（像素）",
