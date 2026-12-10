@@ -1,5 +1,7 @@
 # Voz IA: modelo más liviano (fase 11.3)
 
+> **Obsoleto (tarea 21.1, 2026-12-10):** el «Modo privado» con Supertonic se quitó del sitio (nadie va a descargar ~200 MB para escuchar un texto). Este documento queda como historia de la decisión; el código que describe ya no existe.
+
 Medido el 2026-10-29 (tarea 11.3a). Objetivo: bajar los ~398 MB de Supertonic 3 (desde Hugging Face llegan a ~0,4 MB/s en Latinoamérica) sin empeorar la voz: como máximo +10 % relativo de WER y sin una diferencia audible evidente.
 
 ## Versiones oficiales

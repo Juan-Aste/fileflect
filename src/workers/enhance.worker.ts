@@ -6,7 +6,7 @@ import { autoEnhance, type AutoEnhanceReport } from "@/lib/enhance/auto";
 import { TILE, UPSCALE_CACHE_NAME, UPSCALE_MODEL } from "@/lib/enhance/model";
 import type { TileRunner } from "@/lib/enhance/tiles";
 import { upscaleImage, type UpscaleFactor } from "@/lib/enhance/upscale";
-import { fetchModelFile, openModelStore } from "@/lib/tts/model-cache";
+import { fetchModelFile, openModelStore } from "@/lib/models/cache";
 import { ENHANCE_QUALITY, enhanceOutputFormat, megapixels, type EnhanceOutput } from "@/lib/enhance/output";
 import { encoders } from "@/lib/image/codecs";
 import { decodeImage } from "@/lib/image/decode";

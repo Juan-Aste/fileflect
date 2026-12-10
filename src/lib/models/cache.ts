@@ -1,12 +1,11 @@
-// Download of the AI voice files: from Hugging Face at the pinned commit (or
+// Download of the AI model files (Whisper, Real-ESRGAN): from Hugging Face at the pinned commit (or
 // our own copy first, src/lib/models/sources.ts), with byte progress, a size
 // and SHA-256 check, and the browser's Cache API so the hundreds of MB are
 // fetched once. Works in a worker or the page (both have `caches`).
-// The transcription models (Whisper) use the same code with their own URLs and cache.
+// Each model passes its own URLs and cache name.
 
 import { ConversionError } from "@/lib/convert-error";
-import type { ModelSource } from "@/lib/models/sources";
-import { SUPERTONIC_REVISION, supertonicUrl, type ModelFile } from "./model";
+import type { ModelFile, ModelSource } from "./sources";
 
 /** The Cache API subset used here, so tests can pass a Map-backed fake. */
 export interface FileStore {
@@ -15,11 +14,8 @@ export interface FileStore {
   delete(url: string): Promise<boolean>;
 }
 
-/** One cache per pinned commit: a new model version never reads old files. */
-export const MODEL_CACHE_NAME = `fileflect-tts-supertonic3-${SUPERTONIC_REVISION.slice(0, 12)}`;
-
 /** The model cache, or null where the Cache API is missing or blocked (private mode, insecure origin). */
-export async function openModelStore(name = MODEL_CACHE_NAME): Promise<FileStore | null> {
+export async function openModelStore(name: string): Promise<FileStore | null> {
   try {
     if (typeof caches === "undefined") return null;
     return await caches.open(name);
@@ -41,7 +37,7 @@ async function verified(file: ModelFile, data: Uint8Array) {
 export async function cachedBytes(
   files: readonly ModelFile[],
   store: FileStore | null,
-  urlOf: (file: ModelFile) => string = (file) => supertonicUrl(file.path),
+  urlOf: (file: ModelFile) => string,
 ): Promise<number> {
   if (!store) return 0;
   let total = 0;
@@ -72,8 +68,8 @@ export interface FetchModelOptions {
   /** Bytes of this file received so far (a cached file reports its full size at once). */
   onBytes?: (received: number) => void;
   signal?: AbortSignal;
-  /** Where the file is downloaded from (and its cache key); the AI voice's URL by default. */
-  url?: string;
+  /** Where the file is downloaded from (and its cache key). */
+  url: string;
 }
 
 /** A verified cached copy, or null (a damaged entry is deleted). */
@@ -93,7 +89,7 @@ async function readCached(file: ModelFile, url: string, store: FileStore | null)
 }
 
 /** The verified bytes of one model file, from the cache or the network (then cached). */
-export async function fetchModelFile(file: ModelFile, { store, fetchFn = fetch, onBytes, signal, url = supertonicUrl(file.path) }: FetchModelOptions): Promise<Uint8Array> {
+export async function fetchModelFile(file: ModelFile, { store, fetchFn = fetch, onBytes, signal, url }: FetchModelOptions): Promise<Uint8Array> {
   const hit = await readCached(file, url, store);
   if (hit) {
     onBytes?.(file.bytes);

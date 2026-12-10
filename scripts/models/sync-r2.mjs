@@ -2,8 +2,8 @@
 // owner in docs/modelos-r2.md). The site then downloads them from
 // NEXT_PUBLIC_MODELS_BASE_URL (src/lib/models/sources.ts), with the same layout
 // as Hugging Face:
-//   <repo>/<commit>/<path>          Supertonic 3 JSON files and voices, Whisper tiny and base
-//   <repo>/<commit>-fp16/onnx/…     Supertonic's four ONNX with float16 weights (onnx-light.mjs)
+//   <repo>/<commit>/<path>          Whisper tiny and base
+//   <repo>/<commit>-fp16/…            entries with `convert` (float16 weights made by onnx-light.mjs); none are listed today
 // Every file is downloaded from Hugging Face at its pinned commit and checked
 // against the size and SHA-256 the site expects (the float16 files are made
 // here and checked against theirs) before anything is uploaded. Files already
@@ -87,28 +87,9 @@ export function bucketClient({ endpoint, bucket, accessKeyId, secretAccessKey, f
 export async function manifest() {
   const { createJiti } = await import("jiti");
   const jiti = createJiti(import.meta.url);
-  const tts = await jiti.import(join(root, "src/lib/tts/model.ts"));
   const whisper = await jiti.import(join(root, "src/lib/transcribe/model.ts"));
   const hub = (repo, rev, path) => `https://huggingface.co/${repo}/resolve/${rev}/${path}`;
   const list = [];
-  const repo = tts.SUPERTONIC_REPO, rev = tts.SUPERTONIC_REVISION;
-  for (const f of [...tts.supertonicFiles, ...Object.values(tts.supertonicVoiceFiles)]) {
-    const light = tts.supertonicLightFiles.find((l) => l.path === f.path);
-    const source = { url: hub(repo, rev, f.path), bytes: f.bytes, sha256: f.sha256 };
-    if (light) list.push({ key: `${repo}/${tts.SUPERTONIC_LIGHT_REVISION}/${f.path}`, bytes: light.bytes, sha256: light.sha256, source, convert: "fp16w" });
-    else list.push({ key: `${repo}/${rev}/${f.path}`, bytes: f.bytes, sha256: f.sha256, source });
-  }
-  // The weights' license travels with them (OpenRAIL-M 4.b), and a note says the float16 copy is modified (4.c).
-  const license = { url: hub(repo, rev, "LICENSE"), bytes: 15_007, sha256: "0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f" };
-  list.push({ key: `${repo}/${rev}/LICENSE`, ...license, source: license });
-  list.push({ key: `${repo}/${tts.SUPERTONIC_LIGHT_REVISION}/LICENSE`, ...license, source: license });
-  const notice = Buffer.from(
-    `Supertonic 3 by Supertone Inc. (https://huggingface.co/${repo}/tree/${rev}), BigScience OpenRAIL-M (LICENSE).\n` +
-      "MODIFIED FILES: onnx/*.onnx in this folder are a copy made by Fileflect with the weights stored as float16\n" +
-      "(converted back to float32 when loaded), made with scripts/models/onnx-light.mjs from the original files.\n" +
-      "The use restrictions of the license (Attachment A) apply to them.\n",
-  );
-  list.push({ key: `${repo}/${tts.SUPERTONIC_LIGHT_REVISION}/NOTICE.txt`, bytes: notice.length, sha256: sha256(notice), data: notice });
   for (const model of Object.values(whisper.whisperModels)) {
     for (const f of model.files) list.push({ key: `${model.repo}/${model.revision}/${f.path}`, bytes: f.bytes, sha256: f.sha256, source: { url: hub(model.repo, model.revision, f.path), bytes: f.bytes, sha256: f.sha256 } });
   }

@@ -70,7 +70,7 @@ Si los subtítulos quedan adelantados o atrasados respecto del video, [Sincroniz
 
 ## El camino inverso: de texto a voz
 
-Si lo que necesitas es lo contrario, que la computadora te lea un texto o un documento, [Leer texto en voz alta](tool:text-to-speech) lo hace con las voces de tu sistema o con una voz de IA, también en tu navegador. La guía [Cómo hacer que la computadora te lea un texto o un PDF](guide:read-aloud) lo explica en detalle.
+Si lo que necesitas es lo contrario, que la computadora te lea un texto o un documento, [Leer texto en voz alta](tool:text-to-speech) lo hace con las voces de tu sistema, también en tu navegador. La guía [Cómo hacer que la computadora te lea un texto o un PDF](guide:read-aloud) lo explica en detalle.
 
 ## Resumen
 

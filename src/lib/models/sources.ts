@@ -6,7 +6,14 @@
 // e.g. <base>/onnx-community/whisper-base/1846881b…/onnx/encoder_model_quantized.onnx.
 // Every file is still checked against its pinned size and SHA-256, and a failed
 // download or check falls back to Hugging Face.
-import type { ModelFile } from "@/lib/tts/model";
+
+/** A model file pinned to its size and SHA-256. */
+export interface ModelFile {
+  path: string;
+  bytes: number;
+  /** SHA-256 of the content, checked before the file is used or cached. */
+  sha256: string;
+}
 
 /** One place a file can come from: the expected bytes there and the URL. */
 export interface ModelSource {

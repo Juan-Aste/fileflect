@@ -6,7 +6,7 @@
 // and kept in the Cache API. Origin, conversion and checks:
 // docs/mejorar-foto-modelo.md. Training data (DIV2K, Flickr2K): exception
 // approved by the owner on 2026-11-03, only for this tool.
-import type { ModelFile } from "@/lib/tts/model";
+import type { ModelFile } from "@/lib/models/sources";
 
 export const UPSCALE_MODEL: ModelFile = {
   path: "/models/realesr-general-x4v3.onnx",

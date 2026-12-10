@@ -261,8 +261,8 @@
     "modelFbxVersion": "Este FBX é de uma versão anterior à 7.0 (2011), que não conseguimos ler. Exporte-o novamente como FBX 7.x (binário ou ASCII).",
     "dxfEmpty": "Este DXF não tem nada visível para desenhar no espaço do modelo: pode estar vazio, ter todas as camadas desligadas ou usar só entidades que não desenhamos.",
     "dxfTooComplex": "Este DXF é complexo demais para desenhar no navegador: passa de 5 milhões de pontos, aninha blocos em mais de 16 níveis (ou um bloco insere a si mesmo) ou repete um bloco mais de 10 000 vezes.",
-    "ttsDailyLimit": "Você atingiu o limite diário da voz IA na nuvem. Você pode continuar com as vozes do dispositivo ou com o modo privado.",
-    "ttsMonthlyLimit": "A voz IA na nuvem não está disponível neste mês. Você pode continuar com as vozes do dispositivo ou com o modo privado.",
+    "ttsDailyLimit": "Você atingiu o limite diário da voz IA na nuvem. Você pode continuar com as vozes do dispositivo.",
+    "ttsMonthlyLimit": "A voz IA na nuvem não está disponível neste mês. Você pode continuar com as vozes do dispositivo.",
     "ttsTokenExpired": "A página ficou aberta por muito tempo. Tente de novo."
   },
   "Tools": {
@@ -1863,23 +1863,23 @@
     },
     "text-to-speech": {
       "title": "Ler texto em voz alta",
-      "description": "Cole um texto ou abra um arquivo e ouça com pausa e a velocidade que quiser, ou baixe como MP3 com uma voz IA, no seu navegador.",
+      "description": "Cole um texto ou abra um arquivo e ouça com pausa e a velocidade que quiser, no seu navegador.",
       "searchTerms": "TTS texto para voz leitor narrador ler em voz alta voz IA",
       "action": "Ler em voz alta",
-      "about": "Digite ou cole um texto, ou abra um arquivo TXT, Markdown, HTML, PDF com texto, Word (DOCX), EPUB ou a foto de um documento, e ouça em voz alta. Você pode pausar, voltar à frase anterior, pular para a próxima e escolher a velocidade, de 0,5× a 2×. A frase que está sendo lida fica destacada para você acompanhar. Por padrão lê na hora com a melhor voz do seu dispositivo. Quando disponível, a \"Voz IA (nuvem)\" soa mais natural, também em chinês, e permite baixar MP3: o texto é enviado ao Google para gerar a voz e não o guardamos. E o \"Modo privado\" usa uma voz IA (Supertonic 3) que funciona no navegador: o texto não sai do seu dispositivo. O arquivo é sempre lido no navegador: não é enviado a nenhum servidor.",
+      "about": "Digite ou cole um texto, ou abra um arquivo TXT, Markdown, HTML, PDF com texto, Word (DOCX), EPUB ou a foto de um documento, e ouça em voz alta. Você pode pausar, voltar à frase anterior, pular para a próxima e escolher a velocidade, de 0,5× a 2×. A frase que está sendo lida fica destacada para você acompanhar. Por padrão lê na hora com a melhor voz do seu dispositivo. Quando disponível, a \"Voz IA (nuvem)\" soa mais natural, também em chinês, e permite baixar MP3: o texto é enviado ao Google para gerar a voz e não o guardamos. O arquivo é sempre lido no navegador: não é enviado a nenhum servidor.",
       "faq": {
         "q1": "Meu texto é enviado a algum servidor?",
-        "a1": "O arquivo não: ele é lido e o texto extraído no seu navegador. O texto depende da voz escolhida. Com \"Ouvir\" (vozes do dispositivo) é lido no seu aparelho; só as vozes marcadas como \"on-line\" (por exemplo, as do Google ou da Microsoft no Chrome e no Edge) enviam o texto a esse provedor. Com \"Voz IA (nuvem)\", cada frase passa pelo nosso servidor até o Google Cloud para gerar o áudio: não guardamos nem registramos o texto nem o áudio, só contamos quantos caracteres são usados. No \"Modo privado\" a voz IA gera o áudio no seu dispositivo e o texto não sai dele: o único download são os arquivos do modelo, na primeira vez.",
+        "a1": "O arquivo não: ele é lido e o texto extraído no seu navegador. O texto depende da voz escolhida. Com \"Ouvir\" (vozes do dispositivo) é lido no seu aparelho; só as vozes marcadas como \"on-line\" (por exemplo, as do Google ou da Microsoft no Chrome e no Edge) enviam o texto a esse provedor. Com \"Voz IA (nuvem)\", cada frase passa pelo nosso servidor até o Google Cloud para gerar o áudio: não guardamos nem registramos o texto nem o áudio, só contamos quantos caracteres são usados.",
         "q2": "Quais arquivos posso abrir?",
         "a2": "TXT, Markdown, HTML, PDF com texto, Word (DOCX), EPUB e fotos ou digitalizações (JPG, PNG, WEBP, TIFF, HEIC…), cujo texto é reconhecido com OCR. Até 50.000 caracteres por leitura; se o texto for maior, ele é cortado e avisamos.",
         "q3": "Em quais idiomas lê?",
-        "a3": "Detectamos o idioma do texto (espanhol, inglês, português, francês ou chinês) e escolhemos a voz nesse idioma; você pode mudar o idioma e a voz. A \"Voz IA (nuvem)\" tem vozes nos cinco idiomas, inclusive chinês. O \"Modo privado\" está disponível em espanhol, inglês, português e francês. As vozes do dispositivo dependem do seu sistema e navegador.",
-        "q4": "Qual a diferença entre \"Ouvir\", \"Voz IA (nuvem)\" e \"Modo privado\"?",
-        "a4": "\"Ouvir\" usa as vozes do sistema ou do navegador: começa na hora e não baixa nada; escolhemos a mais natural que você tiver (por exemplo, as \"Natural\" do Edge), mas a qualidade varia e não podem ser salvas como arquivo. A \"Voz IA (nuvem)\", quando disponível, usa as vozes WaveNet do Google: soa mais natural, começa em um ou dois segundos e permite baixar MP3; tem um limite diário de caracteres e o texto é enviado ao Google. O \"Modo privado\" usa a voz IA Supertonic 3 no navegador: o texto não sai do seu dispositivo, mas na primeira vez baixa o modelo, de 200 a 400 MB conforme o servidor (a ferramenta mostra o tamanho antes de começar; depois fica salvo) e gera o áudio com o processador do seu aparelho, mais devagar no celular. Antes de baixar, você pode ouvir uma amostra de cada voz.",
+        "a3": "Detectamos o idioma do texto (espanhol, inglês, português, francês ou chinês) e escolhemos a voz nesse idioma; você pode mudar o idioma e a voz. A \"Voz IA (nuvem)\", quando disponível, tem vozes nos cinco idiomas, inclusive chinês. As vozes do dispositivo dependem do seu sistema e navegador.",
+        "q4": "Qual a diferença entre \"Ouvir\" e \"Voz IA (nuvem)\"?",
+        "a4": "\"Ouvir\" usa as vozes do sistema ou do navegador: começa na hora e não baixa nada; escolhemos a mais natural que você tiver (por exemplo, as \"Natural\" do Edge), mas a qualidade varia e não podem ser salvas como arquivo. A \"Voz IA (nuvem)\", quando disponível, usa as vozes WaveNet do Google: soa mais natural, começa em um ou dois segundos e permite baixar MP3; tem um limite diário de caracteres e o texto é enviado ao Google. Sem a voz na nuvem, o botão \"Baixar MP3\" não aparece: o download em MP3 chega em breve.",
         "q5": "Como baixo a leitura em MP3?",
-        "a5": "Toque em \"Baixar MP3\". Se a \"Voz IA (nuvem)\" estiver disponível, o MP3 é montado no navegador com as frases que ela devolve; se não, ou se você escolheu o \"Modo privado\", é gerado frase por frase no seu dispositivo com a voz IA Supertonic 3 (no celular, até 3.000 caracteres, cerca de 4 minutos de áudio). Há barra de progresso e opção de cancelar, e o arquivo recebe o título do documento ou as primeiras palavras do texto.",
+        "a5": "Toque em \"Baixar MP3\" (aparece quando a \"Voz IA (nuvem)\" está disponível): o MP3 é montado no navegador com as frases que a voz na nuvem devolve. Há barra de progresso e opção de cancelar, e o arquivo recebe o título do documento ou as primeiras palavras do texto. Se o botão não aparece, o download em MP3 chega em breve.",
         "q6": "Posso publicar o áudio gerado com a voz IA?",
-        "a6": "Sim, mas a licença do modelo (OpenRAIL-M) exige informar que é uma voz gerada por IA e proíbe usá-lo, entre outras coisas, para se passar por outras pessoas, difamar, assediar ou espalhar informação falsa para prejudicar outros. As restrições completas estão nos nossos Termos e na licença do modelo, com link ao lado do botão de download."
+        "a6": "O áudio que você gera é seu e você é responsável pelo uso. Se publicá-lo, informe que é uma voz gerada por IA, e não o use para se passar por outras pessoas, difamar, assediar ou espalhar informação falsa."
       }
     },
     "audio-to-text": {
@@ -2208,7 +2208,7 @@
             "Os arquivos processados no nosso servidor são excluídos em no máximo 1 hora. Não olhamos nem guardamos esses arquivos.",
             "Não vendemos seus dados.",
             "Nunca guardamos o nome nem o conteúdo dos seus arquivos.",
-            "\"Ler texto em voz alta\" processa o texto no seu dispositivo com as vozes do dispositivo e o modo privado. Se você escolher \"Voz IA (nuvem)\", o texto é enviado ao Google para gerar a voz e não o guardamos. As vozes do navegador marcadas \"on-line\" também o enviam ao seu provedor."
+            "\"Ler texto em voz alta\" processa o texto no seu dispositivo com as vozes do dispositivo. Se você escolher \"Voz IA (nuvem)\", o texto é enviado ao Google para gerar a voz e não o guardamos. As vozes do navegador marcadas \"on-line\" também o enviam ao seu provedor."
           ]
         },
         {
@@ -2275,8 +2275,8 @@
             "Resend (EUA): envia o e-mail com o seu link para entrar.",
             "Google (EUA): login com o Google, se você escolher; e Google AdSense, que exibe anúncios (veja a seção 6).",
             "Google Cloud (EUA): se você escolher \"Voz IA (nuvem)\" em \"Ler texto em voz alta\" (ou baixar o MP3 com ela), o Google Cloud Text-to-Speech recebe o texto de cada frase, a voz e a velocidade, e devolve o áudio. O pedido sai do nosso servidor, então o Google não recebe seu IP nem sua conta. Nós não guardamos o texto nem o áudio.",
-            "Hugging Face (EUA): se você escolher a voz IA de \"Ler texto em voz alta\" ou usar \"Transcrever áudio para texto\", o navegador baixa os arquivos do modelo (uma vez por modelo) do nosso armazenamento no Cloudflare R2 (Cloudflare, EUA) ou, se não estiver disponível, do Hugging Face. Como em qualquer download, quem serve o arquivo recebe seu endereço IP e dados técnicos do navegador; seu texto e seu áudio não são enviados.",
-            "Vozes \"on-line\" do navegador (por exemplo, Google no Chrome ou Microsoft no Edge): se uma delas for usada em \"Ler texto em voz alta\" (o leitor a escolhe primeiro quando é a voz mais natural disponível; você pode trocá-la por outra), o navegador envia o texto a esse provedor para gerar o áudio, conforme a política de privacidade dele. Quem as oferece é o navegador, não nós, e as marcamos como \"on-line\"; as demais vozes e a voz IA leem no seu dispositivo."
+            "Hugging Face (EUA): se você usar \"Transcrever áudio para texto\", o navegador baixa os arquivos do modelo (uma vez por modelo) do nosso armazenamento no Cloudflare R2 (Cloudflare, EUA) ou, se não estiver disponível, do Hugging Face. Como em qualquer download, quem serve o arquivo recebe seu endereço IP e dados técnicos do navegador; seu áudio não é enviado.",
+            "Vozes \"on-line\" do navegador (por exemplo, Google no Chrome ou Microsoft no Edge): se uma delas for usada em \"Ler texto em voz alta\" (o leitor a escolhe primeiro quando é a voz mais natural disponível; você pode trocá-la por outra), o navegador envia o texto a esse provedor para gerar o áudio, conforme a política de privacidade dele. Quem as oferece é o navegador, não nós, e as marcamos como \"on-line\"; as demais vozes leem no seu dispositivo."
           ],
           "proItems": [
             "Mercado Pago (Argentina e região): processa os pagamentos do plano Pro. Recebe seus dados de pagamento diretamente; nós não."
@@ -2306,7 +2306,7 @@
             "Cookies de sessão do Auth.js: mantêm você logado.",
             "Armazenamento local do navegador: lembra o tema claro ou escuro.",
             "Armazenamento local do navegador: em \"Ler texto em voz alta\", a velocidade, o tipo de voz e a voz escolhidos.",
-            "Cache do navegador: os arquivos do modelo da voz IA (de 200 a 400 MB), para não baixá-los de novo. Você pode apagá-los limpando os dados deste site no navegador."
+            "Cache do navegador: os arquivos dos modelos de \"Transcrever áudio para texto\" e \"Melhorar foto\", para não baixá-los de novo. Você pode apagá-los limpando os dados deste site no navegador."
           ],
           "proItems": [
             "Cookie de país: lembra o país escolhido para os preços (1 ano)."
@@ -2412,30 +2412,6 @@
           ],
           "after": [
             "Podemos limitar, suspender ou encerrar o acesso de quem descumprir estas regras e colaborar com as autoridades quando a lei exigir."
-          ]
-        },
-        {
-          "heading": "Voz IA do leitor em voz alta",
-          "body": [
-            "A voz IA de \"Ler texto em voz alta\" usa o modelo Supertonic 3 da Supertone Inc., que o seu navegador baixa e executa no seu dispositivo. O modelo é distribuído sob a licença BigScience OpenRAIL-M (cópia em https://fileflect.com/licenses/BigScience-OpenRAIL-M.txt) e está sujeito às suas restrições de uso. Ao usar a voz IA, você concorda em cumpri-las: você não pode usar o modelo nem seus derivados:"
-          ],
-          "items": [
-            "de qualquer forma que viole leis ou normas nacionais, federais, estaduais, locais ou internacionais aplicáveis;",
-            "para explorar, prejudicar ou tentar explorar ou prejudicar menores de qualquer forma;",
-            "para gerar ou divulgar informação comprovadamente falsa ou conteúdo com o propósito de prejudicar outros;",
-            "para gerar ou divulgar informação de identificação pessoal que possa ser usada para prejudicar alguém;",
-            "para gerar ou divulgar informação ou conteúdo e colocá-lo em qualquer contexto (por exemplo, um bot que publica mensagens) sem informar de forma expressa e compreensível que foi gerado por máquina;",
-            "para difamar, depreciar ou assediar outros;",
-            "para se passar ou tentar se passar por outras pessoas (por exemplo, deepfakes) sem o consentimento delas;",
-            "para decisões totalmente automatizadas que afetem negativamente os direitos de uma pessoa ou criem ou modifiquem uma obrigação vinculante;",
-            "para qualquer uso que vise ou tenha o efeito de discriminar ou prejudicar pessoas ou grupos com base no seu comportamento social ou em características pessoais conhecidas ou previstas;",
-            "para explorar vulnerabilidades de um grupo de pessoas por idade ou características sociais, físicas ou mentais, a fim de distorcer o comportamento de alguém desse grupo de forma que cause ou possa causar dano físico ou psicológico;",
-            "para qualquer uso que vise ou tenha o efeito de discriminar pessoas ou grupos por características ou categorias protegidas por lei;",
-            "para dar conselho médico ou interpretar resultados médicos;",
-            "para gerar ou divulgar informação destinada à administração da justiça, à aplicação da lei ou a processos de imigração ou asilo, como prever que alguém cometerá fraude ou crime."
-          ],
-          "after": [
-            "Em especial, se publicar ou compartilhar o áudio, informe que é uma voz gerada por IA. O áudio que você gera é seu e você é responsável pelo seu uso; nem a Supertone nem nós reivindicamos direitos sobre ele. Em caso de diferença com esta tradução, prevalece o texto em inglês da licença. Podemos limitar o acesso à voz IA de quem descumprir estas restrições."
           ]
         },
         {
@@ -3712,7 +3688,7 @@
     "gplHeading": "Componentes sob GPL e AGPL",
     "gplIntro": "Estes componentes são usados sob a Licença Pública Geral GNU (GPL) ou a Licença Pública Geral Affero GNU (AGPL). O Fileflect como um todo é distribuído sob a AGPL-3.0 ou posterior. Em cada um você encontra o código-fonte exato da versão que usamos e como ele é compilado.",
     "enginesHeading": "Motores e dados incluídos",
-    "enginesIntro": "Bibliotecas compiladas para WebAssembly que vêm dentro dos pacotes abaixo, a nossa própria compilação do libarchive, os modelos que servimos do nosso domínio e a voz IA de \"Ler texto em voz alta\" (código portado do SDK do Supertonic, MIT, e o modelo Supertonic 3, que o seu navegador baixa do Hugging Face, ou uma cópia com os pesos em float16 do nosso servidor de modelos, só se você escolher essa voz; a licença OpenRAIL-M tem link).",
+    "enginesIntro": "Bibliotecas compiladas para WebAssembly que vêm dentro dos pacotes abaixo, a nossa própria compilação do libarchive e os modelos que servimos do nosso domínio.",
     "servicesHeading": "Serviços do servidor",
     "servicesIntro": "Programas que rodam à parte no nosso servidor (não são distribuídos com o Fileflect): convertem documentos de escritório e guardam os dados das contas.",
     "packagesHeading": "Pacotes JavaScript ({count})",
@@ -3784,37 +3760,19 @@
     "noTextInFile": "Não encontramos texto para ler neste arquivo.",
     "engine": "Tipo de voz",
     "engineDevice": "Ouvir (vozes do dispositivo)",
-    "engineAi": "Modo privado (voz IA no seu dispositivo)",
     "engineCloud": "Voz IA (nuvem)",
-    "engineAiHint": "Modo privado: o texto não sai do seu dispositivo. A voz IA (Supertonic 3) é baixada uma vez (cerca de {size}) e gera o áudio no seu aparelho; também permite baixar MP3.",
-    "aiNoChinese": "A voz IA não está disponível em chinês: o texto é lido com as vozes do dispositivo.",
     "aiVoiceFemale": "Mulher {n}",
     "aiVoiceMale": "Homem {n}",
-    "aiSamplesTitle": "Ouvir as vozes IA antes de baixar",
-    "aiSamplesNote": "São gravações curtas de cada voz. Todas as vozes usam o mesmo modelo: o download é o mesmo para qualquer uma (cerca de {size}) e acontece uma só vez, quando você reproduz o texto ou baixa o MP3 com a voz IA.",
     "aiSamplePlay": "Ouvir amostra: {voice}",
-    "aiSampleStop": "Parar amostra: {voice}",
-    "aiSampleError": "Não foi possível reproduzir a amostra. Tente de novo.",
     "aiRecommended": "Recomendada",
-    "aiVoiceChoose": "Escolher",
-    "aiVoiceChosen": "Escolhida",
-    "aiConfirm": "A voz IA precisa baixar cerca de {size} {source, select, own {do nosso servidor de modelos} other {do Hugging Face}}. Só na primeira vez: fica salva no seu navegador. Seu texto não é enviado: só os arquivos do modelo são baixados.",
-    "aiConfirmPhone": "No celular, prefira o Wi-Fi; a geração é mais lenta e usa muita memória.",
-    "aiDownload": "Baixar a voz IA",
-    "aiDownloading": "Baixando a voz IA…",
     "aiGenerating": "Gerando a voz…",
-    "aiSpeechError": "Não foi possível gerar a voz IA. Tente de novo ou use as vozes do dispositivo.",
     "downloadMp3": "Baixar MP3",
     "mp3Generating": "Gerando o MP3: frase {current} de {total}",
-    "mp3Hint": "O MP3 é gerado com a voz IA (Supertonic 3) no seu dispositivo. Se publicar o áudio, informe que é uma voz gerada por IA.",
-    "mp3NoChinese": "O download em MP3 usa a voz IA, que não está disponível em chinês.",
-    "aiLicense": "Licença do modelo (OpenRAIL-M)",
-    "mp3TooLongMobile": "No celular o MP3 aceita até {max} caracteres. Encurte o texto ou gere o MP3 em um computador.",
     "mp3Done": "MP3 pronto: {name}",
     "cloudNotice": "Voz IA (nuvem): seu texto é enviado ao Google para gerar a voz e não o guardamos.",
-    "cloudUnavailable": "A voz IA na nuvem não está disponível neste mês. Você pode usar as vozes do dispositivo ou o modo privado.",
-    "aiNoChineseCloud": "O modo privado não está disponível em chinês: use as vozes do dispositivo ou a voz IA na nuvem.",
-    "mp3HintCloud": "O MP3 é gerado com a voz IA na nuvem (Google Cloud): seu texto é enviado ao Google e não o guardamos. Se publicar o áudio, indique que é uma voz gerada por IA."
+    "cloudUnavailable": "A voz IA na nuvem não está disponível neste mês. Você pode usar as vozes do dispositivo.",
+    "mp3HintCloud": "O MP3 é gerado com a voz IA na nuvem (Google Cloud): seu texto é enviado ao Google e não o guardamos. Se publicar o áudio, indique que é uma voz gerada por IA.",
+    "mp3Soon": "O download em MP3 chega em breve."
   },
   "PdfExcelTool": {
     "reading": "Procurando tabelas no PDF…",

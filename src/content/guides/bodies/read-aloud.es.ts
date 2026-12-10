@@ -21,33 +21,29 @@ Estas funciones son prácticas para leer un párrafo suelto, pero tienen límite
 - **Resalta la frase** que se está leyendo, para que sigas la lectura con la vista.
 - Puedes **pausar**, volver a la frase anterior, saltar a la siguiente y elegir la **velocidad**, de 0,5× a 2×.
 - Detecta el **idioma** del texto (español, inglés, portugués, francés o chino) y elige una voz en ese idioma.
-- Con la **voz IA**, puedes **descargar la lectura como MP3**.
+- Si está disponible la **voz IA (nube)**, puedes **descargar la lectura como MP3**.
 
 ### Paso a paso
 
 1. Abre [Leer texto en voz alta](tool:text-to-speech).
 2. Pega el texto en el recuadro, o pulsa **Abrir archivo** y elige un PDF, un Word, un EPUB o una foto.
-3. Elige el **tipo de voz**: **Voces del dispositivo** o **Voz IA**.
+3. Elige el **tipo de voz**: **Escuchar** (voces del dispositivo) o, cuando aparece, **Voz IA (nube)**.
 4. Revisa el idioma, la voz y la velocidad.
 5. Pulsa **Reproducir**. Con la barra espaciadora pausas y reanudas.
 
-![La herramienta Leer texto en voz alta con un texto pegado y la voz IA elegida](shot:leer-en-voz-alta "Puedes leer con las voces de tu dispositivo o con una voz IA más natural que además permite descargar MP3.")
+![La herramienta Leer texto en voz alta con un texto pegado](shot:leer-en-voz-alta "Puedes leer con las voces de tu dispositivo; cuando está disponible, también con una voz IA en la nube que permite descargar MP3.")
 
 El texto se extrae y se lee en tu dispositivo: el archivo no se sube a ningún servidor. Admite hasta 50.000 caracteres por lectura, unas 15 a 20 páginas de texto corrido; si el texto es más largo, se recorta y te avisa.
 
-## Voces del dispositivo o voz IA
+## Voces del dispositivo o voz IA en la nube
 
 **Voces del dispositivo**: son las que trae tu sistema o tu navegador. Empiezan a leer al instante y no descargan nada. Su calidad depende mucho del equipo: en un Mac o un iPhone suelen sonar bien; en algunos Windows o Android, más robóticas. Si en tu idioma no hay ninguna voz instalada, la herramienta te lo avisa y puedes instalar voces desde la configuración de tu sistema.
 
 Un detalle de privacidad: algunas voces del navegador, marcadas como **«en línea»** (como las de Google o Microsoft en Chrome y Edge), envían el texto a ese proveedor para generar el audio. Si el texto es privado, elige una voz que no diga «en línea».
 
-**Voz IA**: es un modelo de síntesis de voz (Supertonic 3) que funciona dentro de tu navegador. Suena más natural, tiene 10 voces y permite **descargar MP3**. A cambio:
+**Voz IA (nube)**: cuando está disponible, usa voces de Google Cloud: suenan más naturales, empiezan en uno o dos segundos y permiten **descargar MP3**. A cambio, el texto se envía a Google para generar el audio (no lo guardamos) y hay un límite diario de caracteres. Si no aparece, la herramienta lee con las voces del dispositivo y la descarga en MP3 llega pronto.
 
-- La primera vez descarga unos 400 MB (después queda guardado en el navegador).
-- Genera el audio con el procesador de tu equipo: en una computadora tarda más o menos lo mismo que dura el audio; en un celular, bastante más.
-- Está disponible en español, inglés, portugués y francés. El chino se lee con las voces del dispositivo.
-
-Si vas a escuchar algo una vez, en el momento, las voces del dispositivo alcanzan. Si quieres un audio para escuchar después, en el auto o en el teléfono sin conexión, usa la voz IA y descarga el MP3.
+Si vas a escuchar algo una vez, en el momento, las voces del dispositivo alcanzan.
 
 ## Cómo escuchar un PDF
 
@@ -66,7 +62,7 @@ Abre el PDF con **Abrir archivo**. Si el PDF tiene texto digital, se extrae al i
 
 ## Si publicas el audio
 
-Puedes usar el MP3 generado con la voz IA, pero la licencia del modelo pide indicar que es una voz generada por inteligencia artificial y prohíbe usarlo para suplantar a personas, difamar, acosar o engañar. El enlace a la licencia completa está junto al botón de descarga.
+Puedes usar el MP3 generado con la voz IA: el audio es tuyo y eres responsable de su uso. Indica que es una voz generada por inteligencia artificial y no lo uses para suplantar a personas, difamar, acosar o engañar.
 
 ## El camino inverso
 
@@ -76,7 +72,7 @@ Si lo que necesitas es lo contrario, pasar a texto lo que alguien dijo en un aud
 
 - Tu sistema ya trae lectura en voz alta: Edge y Narrador en Windows, «Contenido leído» en Mac y iPhone, «Seleccionar para pronunciar» en Android.
 - [Leer texto en voz alta](tool:text-to-speech) lee texto, PDF, Word, EPUB y fotos, resalta la frase y deja elegir la velocidad, sin subir el archivo.
-- Las voces del dispositivo empiezan al instante; la voz IA suena más natural y permite descargar MP3.
+- Las voces del dispositivo empiezan al instante; la voz IA en la nube, cuando está disponible, suena más natural y permite descargar MP3.
 - Evita las voces «en línea» si el texto es privado.
 `;
 

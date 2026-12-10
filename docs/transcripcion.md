@@ -24,7 +24,7 @@ Agregar casi 450 MB de dependencias y una versión de desarrollo del motor por u
 
 ## Archivos fijados
 
-Todos los archivos están fijados a un commit de Hugging Face y se comprueban con su tamaño y SHA-256 antes de usarlos o guardarlos en caché (`src/lib/transcribe/model.ts`, igual que la voz IA en `src/lib/tts/model.ts`). Los SHA-256 de los `.onnx` son los `oid` de Git LFS que publica Hugging Face; se verificó uno descargándolo (`encoder_model_quantized.onnx` de `tiny`).
+Todos los archivos están fijados a un commit de Hugging Face y se comprueban con su tamaño y SHA-256 antes de usarlos o guardarlos en caché (`src/lib/transcribe/model.ts`). Los SHA-256 de los `.onnx` son los `oid` de Git LFS que publica Hugging Face; se verificó uno descargándolo (`encoder_model_quantized.onnx` de `tiny`).
 
 | Modelo | Repositorio y commit | Descarga | Uso |
 |---|---|---|---|

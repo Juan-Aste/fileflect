@@ -1,6 +1,6 @@
 import { createJobPool, type JobOptions } from "@/lib/jobs";
 import { modelsBaseUrl } from "@/lib/models/sources";
-import { bytesToDownload, openModelStore } from "@/lib/tts/model-cache";
+import { bytesToDownload, openModelStore } from "@/lib/models/cache";
 import { whisperCacheName, whisperModels, whisperSources, type WhisperModelId } from "./model";
 import type { Segment } from "./whisper";
 

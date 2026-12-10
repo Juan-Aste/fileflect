@@ -65,7 +65,7 @@ Todas están en [`.env.example`](.env.example) con comentarios, y la tabla compl
 
 El código de Fileflect es software libre bajo la [GNU Affero General Public License v3.0 o posterior](LICENSE) (AGPL-3.0-or-later). Si ofreces una versión modificada a otras personas a través de una red, la AGPL te obliga a ofrecerles su código fuente.
 
-Las dependencias y modelos de terceros conservan sus propias licencias (ver la página de créditos del sitio, `public/third-party-notices.txt` y [`docs/licencia-agpl.md`](docs/licencia-agpl.md)). En particular, el modelo de voz Supertonic 3 se distribuye bajo BigScience OpenRAIL-M, con restricciones de uso.
+Las dependencias y modelos de terceros conservan sus propias licencias (ver la página de créditos del sitio, `public/third-party-notices.txt` y [`docs/licencia-agpl.md`](docs/licencia-agpl.md)).
 
 #### Licencias de terceros aceptadas
 
@@ -119,7 +119,7 @@ They are all listed in [`.env.example`](.env.example) with comments (the variabl
 
 Fileflect's code is free software under the [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later). If you offer a modified version to other people over a network, the AGPL requires you to offer them its source code.
 
-Third-party dependencies and models keep their own licenses (see the site's credits page, `public/third-party-notices.txt` and [`docs/licencia-agpl.md`](docs/licencia-agpl.md)). In particular, the Supertonic 3 voice model is distributed under BigScience OpenRAIL-M, which has use restrictions.
+Third-party dependencies and models keep their own licenses (see the site's credits page, `public/third-party-notices.txt` and [`docs/licencia-agpl.md`](docs/licencia-agpl.md)).
 
 #### Accepted third-party licenses
 

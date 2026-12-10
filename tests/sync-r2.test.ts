@@ -8,7 +8,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { lighten } from "../scripts/models/onnx-light.mjs";
 import { bucketClient, contentType, manifest, signV4, sync } from "../scripts/models/sync-r2.mjs";
 import { whisperModels, whisperSources } from "@/lib/transcribe/model";
-import { supertonicFiles, supertonicSources, supertonicVoiceFiles } from "@/lib/tts/model";
 
 // scripts/models/sync-r2.mjs (task 11.4b): what it uploads must be exactly what
 // the site asks NEXT_PUBLIC_MODELS_BASE_URL for, signed as R2's S3 API expects.
@@ -40,21 +39,18 @@ describe("AWS Signature V4", () => {
 });
 
 describe("the bucket layout is the one the site reads", () => {
-  it("lists every Supertonic and Whisper file under the key the site requests", async () => {
+  it("lists every Whisper file under the key the site requests", async () => {
     const entries = (await manifest()) as { key: string; bytes: number; sha256: string; source?: { url: string } }[];
     const keys = new Set(entries.map((e) => e.key));
     const base = "https://m.example";
     const wanted = [
-      ...[...supertonicFiles, ...Object.values(supertonicVoiceFiles)].map((f) => supertonicSources(f, base)[0]),
       ...Object.values(whisperModels).flatMap((m) => m.files.map((f) => whisperSources(m, f, base)[0])),
     ];
     for (const source of wanted) {
       const entry = entries.find((e) => `${base}/${e.key}` === source.url);
       expect([entry?.bytes, entry?.sha256], source.url).toEqual([source.file.bytes, source.file.sha256]);
     }
-    // Plus the license next to the original and the float16 files, and the note on the modified copy.
-    expect(keys.size).toBe(wanted.length + 3);
-    expect([...keys].filter((k) => k.endsWith("LICENSE") || k.endsWith("NOTICE.txt"))).toHaveLength(3);
+    expect(keys.size).toBe(wanted.length);
     // Every source on Hugging Face is a pinned commit.
     for (const e of entries) if (e.source) expect(e.source.url).toMatch(/^https:\/\/huggingface\.co\/[^/]+\/[^/]+\/resolve\/[0-9a-f]{40}\//);
   });

@@ -1269,8 +1269,8 @@ export const tools: Record<ToolId, ToolInfo> = {
     outputs: ["mp3"],
     engine: "browser",
     // Text extracted on the page (pdf.js, tesseract for images, own DOCX/EPUB readers); read by the
-    // device's voices or the Supertonic 3 AI voice (onnxruntime-web), MP3 with mediabunny + LAME.
-    libraries: ["Web Speech API", "Supertonic 3 (OpenRAIL-M)", "onnxruntime-web", "pdfjs-dist", "tesseract.js", "fflate", "marked", "mediabunny", "@mediabunny/mp3-encoder (LAME)"],
+    // device's voices (or the cloud voice, /api/tts); the cloud MP3 is encoded with mediabunny + LAME.
+    libraries: ["Web Speech API", "pdfjs-dist", "tesseract.js", "fflate", "marked", "mediabunny", "@mediabunny/mp3-encoder (LAME)"],
     // TTS_MAX_CHARS (50,000 characters) per reading; files are read whole to extract their text.
     limits: { files: "single", timeoutMs: 10 * MINUTE, maxFileBytes: 50 * 1024 * 1024 },
     status: "verified",

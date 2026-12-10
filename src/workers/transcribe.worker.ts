@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
-import { fetchModelSources, openModelStore } from "@/lib/tts/model-cache";
-import type { ModelFile } from "@/lib/tts/model";
+import { fetchModelSources, openModelStore } from "@/lib/models/cache";
+import type { ModelFile } from "@/lib/models/sources";
 import { whisperCacheName, whisperModels, whisperSources, type WhisperModelId } from "@/lib/transcribe/model";
 import {
   parseGenerationConfig,

@@ -21,33 +21,29 @@ These features are handy for reading a single paragraph, but they have limits: n
 - It **highlights the sentence** being read, so you can follow along with your eyes.
 - You can **pause**, go back to the previous sentence, skip to the next one and choose the **speed**, from 0.5× to 2×.
 - It detects the text's **language** (English, Spanish, Portuguese, French or Chinese) and picks a voice in that language.
-- With the **AI voice**, you can **download the reading as an MP3**.
+- When the **AI voice (cloud)** is available, you can **download the reading as an MP3**.
 
 ### Step by step
 
 1. Open [Text to speech](tool:text-to-speech).
 2. Paste the text into the box, or press **Open file** and choose a PDF, a Word file, an EPUB or a photo.
-3. Choose the type of voice: **Device voices** or **AI voice**.
+3. Choose the type of voice: **Listen** (device voices) or, when it appears, **AI voice (cloud)**.
 4. Check the language, the voice and the speed.
 5. Press **Play**. The space bar pauses and resumes.
 
-![The Text to speech tool with pasted text and the AI voice selected](shot:leer-en-voz-alta "You can listen with your device's voices or with a more natural AI voice that also lets you download an MP3.")
+![The Text to speech tool with pasted text](shot:leer-en-voz-alta "You can listen with your device's voices; when available, also with a cloud AI voice that lets you download an MP3.")
 
 The text is extracted and read on your device: the file is never uploaded to a server. It accepts up to 50,000 characters per reading, about 15 to 20 pages of running text; if the text is longer, it's cut and you're told.
 
-## Device voices or AI voice
+## Device voices or the cloud AI voice
 
 **Device voices**: the ones that come with your system or browser. They start reading instantly and don't download anything. Their quality depends a lot on the device: on a Mac or an iPhone they usually sound good; on some Windows or Android devices, more robotic. If no voice is installed for your language, the tool tells you and you can install voices from your system settings.
 
 A privacy detail: some browser voices, marked **“online”** (such as Google's or Microsoft's in Chrome and Edge), send the text to that provider to generate the audio. If the text is private, choose a voice that isn't marked “online”.
 
-**AI voice**: a speech synthesis model (Supertonic 3) that runs inside your browser. It sounds more natural, has 10 voices and lets you **download an MP3**. In exchange:
+**AI voice (cloud)**: when available, it uses Google Cloud voices: they sound more natural, start in a second or two and let you **download an MP3**. In return, the text is sent to Google to generate the audio (we don't keep it) and there is a daily character limit. If it doesn't appear, the tool reads with the device voices and MP3 download is coming soon.
 
-- The first time, it downloads about 400 MB (after that it stays saved in the browser).
-- It generates the audio on your device's processor: on a computer it takes about as long as the audio lasts; on a phone, considerably longer.
-- It's available in English, Spanish, Portuguese and French. Chinese is read with the device voices.
-
-If you're going to listen to something once, right now, the device voices are enough. If you want audio to listen to later, in the car or on your phone offline, use the AI voice and download the MP3.
+If you're going to listen to something once, right now, the device voices are enough.
 
 ## How to listen to a PDF
 
@@ -66,7 +62,7 @@ Open the PDF with **Open file**. If the PDF has digital text, it's extracted ins
 
 ## If you publish the audio
 
-You can use the MP3 generated with the AI voice, but the model's license asks you to state that it's an AI-generated voice and forbids using it to impersonate people, defame, harass or deceive. The link to the full license is next to the download button.
+You can use the MP3 made with the AI voice: the audio is yours and you are responsible for how it is used. Say that it is an AI-generated voice and don't use it to impersonate people, defame, harass or deceive.
 
 ## The other way round
 
@@ -76,7 +72,7 @@ If what you need is the opposite, turning what someone said in a recording or a 
 
 - Your system already reads aloud: Edge and Narrator on Windows, “Spoken Content” on Mac and iPhone, “Select to Speak” on Android.
 - [Text to speech](tool:text-to-speech) reads text, PDF, Word, EPUB and photos, highlights the sentence and lets you choose the speed, without uploading the file.
-- Device voices start instantly; the AI voice sounds more natural and lets you download an MP3.
+- Device voices start instantly; the cloud AI voice, when available, sounds more natural and lets you download an MP3.
 - Avoid “online” voices if the text is private.
 `;
 

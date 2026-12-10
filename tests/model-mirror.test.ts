@@ -3,8 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mirrorUrl, modelsBaseUrl, type ModelSource } from "@/lib/models/sources";
 import { whisperModels, whisperSources, whisperUrl } from "@/lib/transcribe/model";
-import { supertonicFiles, supertonicLightFiles, supertonicSources, supertonicUrl, supertonicVoiceFiles, SUPERTONIC_REVISION } from "@/lib/tts/model";
-import { bytesToDownload, fetchModelSources, sha256Hex, type FileStore } from "@/lib/tts/model-cache";
+import { bytesToDownload, fetchModelSources, sha256Hex, type FileStore } from "@/lib/models/cache";
 
 // NEXT_PUBLIC_MODELS_BASE_URL (task 11.4a): our own copy of the models first,
 // Hugging Face when it fails. Two local HTTP servers stand in for the R2 bucket
@@ -24,15 +23,8 @@ describe("models base URL", () => {
     expect(modelsBaseUrl("javascript:alert(1)")).toBe("");
   });
 
-  it("lays out files like Hugging Face, with the float16 Supertonic models in their own folder", () => {
+  it("lays out files like Hugging Face", () => {
     const base = "https://m.example";
-    const vocoder = supertonicFiles.find((f) => f.path === "onnx/vocoder.onnx")!;
-    expect(supertonicSources(vocoder, "")).toEqual([{ file: vocoder, url: supertonicUrl(vocoder.path) }]);
-    const [own, hub] = supertonicSources(vocoder, base);
-    expect(own).toEqual({ file: supertonicLightFiles.find((f) => f.path === vocoder.path), url: `${base}/Supertone/supertonic-3/${SUPERTONIC_REVISION}-fp16/onnx/vocoder.onnx` });
-    expect(hub).toEqual({ file: vocoder, url: supertonicUrl(vocoder.path) });
-    const voice = supertonicVoiceFiles.F5;
-    expect(supertonicSources(voice, base)[0]).toEqual({ file: voice, url: `${base}/Supertone/supertonic-3/${SUPERTONIC_REVISION}/voice_styles/F5.json` });
     const model = whisperModels.base;
     const enc = model.files[0];
     expect(whisperSources(model, enc, base)).toEqual([
@@ -69,7 +61,7 @@ function memoryStore() {
 }
 
 describe("download from our storage with Hugging Face as fallback", () => {
-  const repo = "Supertone/supertonic-3";
+  const repo = "owner/model";
   const rev = "abc123";
   const path = "onnx/vocoder.onnx";
   let bucket: ReturnType<typeof serve>, hub: ReturnType<typeof serve>, bucketUrl: string, hubUrl: string;

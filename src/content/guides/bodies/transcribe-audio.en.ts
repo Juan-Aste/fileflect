@@ -70,7 +70,7 @@ If the subtitles run ahead of or behind the video, [Sync subtitles](tool:subtitl
 
 ## The other way round: text to speech
 
-If what you need is the opposite, having the computer read a text or a document to you, [Text to speech](tool:text-to-speech) does it with your system's voices or an AI voice, also in your browser. The guide [How to make your computer read a text or a PDF aloud](guide:read-aloud) explains it in detail.
+If what you need is the opposite, having the computer read a text or a document to you, [Text to speech](tool:text-to-speech) does it with your system's voices, also in your browser. The guide [How to make your computer read a text or a PDF aloud](guide:read-aloud) explains it in detail.
 
 ## Summary
 

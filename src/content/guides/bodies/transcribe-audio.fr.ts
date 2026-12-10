@@ -70,7 +70,7 @@ Si les sous-titres sont en avance ou en retard sur la vidéo, [Synchroniser des 
 
 ## Dans l’autre sens : du texte à la voix
 
-Si vous avez besoin de l’inverse, que l’ordinateur vous lise un texte ou un document, [Lire un texte à voix haute](tool:text-to-speech) le fait avec les voix de votre système ou une voix IA, là aussi dans votre navigateur. Le guide [Comment faire lire un texte ou un PDF à voix haute par l’ordinateur](guide:read-aloud) l’explique en détail.
+Si vous avez besoin de l’inverse, que l’ordinateur vous lise un texte ou un document, [Lire un texte à voix haute](tool:text-to-speech) le fait avec les voix de votre système, là aussi dans votre navigateur. Le guide [Comment faire lire un texte ou un PDF à voix haute par l’ordinateur](guide:read-aloud) l’explique en détail.
 
 ## En résumé
 
