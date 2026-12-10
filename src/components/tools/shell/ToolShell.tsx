@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, CheckCircle2, ChevronDown, ChevronUp, Copy, Download, FileText, RotateCcw, X, XCircle } from "lucide-react";
 import AdSlot from "@/components/ads/AdSlot";
@@ -17,6 +17,8 @@ import { formatBytes } from "@/lib/format";
 import { createUrlRegistry } from "@/lib/jobs";
 import { zipBlobs } from "@/lib/zip";
 import PdfFilePreview from "../PdfFilePreview";
+import PdfUnlockForm from "../PdfUnlockForm";
+import { openLockedPdf, usePdfLocks } from "../usePdfLocks";
 import PrimaryButton from "../PrimaryButton";
 import ProgressBar from "../ProgressBar";
 import ToolAlert from "../ToolAlert";
@@ -85,6 +87,8 @@ interface Props {
   engine?: Engine;
   /** When it changes (e.g. the user picks another pair of formats), a shown result or error goes away; the picked files stay. */
   resultKey?: string;
+  /** PDFs with an open password ask for it under their row and are decrypted in the browser before the tool sees them. */
+  unlockPdf?: boolean;
 }
 
 interface Picked {
@@ -126,7 +130,7 @@ const MAX_PLAYERS = 4;
  * cancel, then the outputs with individual downloads or one ZIP. Limits shown
  * to the user are the ones enforced (plan limits, or the tool's own).
  */
-export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, textPreviews = false, imageGrid = false, players = false, pdfPreviews = false, engine = "browser", resultKey }: Props) {
+export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, textPreviews = false, imageGrid = false, players = false, pdfPreviews = false, engine = "browser", resultKey, unlockPdf = false }: Props) {
   const t = useTranslations("ToolUi");
   const tc = useTranslations("Common");
   const tconv = useTranslations("Converter");
@@ -156,7 +160,10 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
   useEffect(() => {
     filesListener.current = onFilesChange;
   });
-  useEffect(() => filesListener.current?.(files.map((f) => f.file)), [files]);
+  const locks = usePdfLocks(files, unlockPdf);
+  const blocked = files.some((f) => locks.get(f.id) !== "ok");
+  // Tools that edit the picked files (previews, readers) only see the ones they can open.
+  useEffect(() => filesListener.current?.(files.filter((f) => locks.get(f.id) === "ok").map((f) => f.file)), [files, locks]);
 
   // Other settings than the ones the result was made with: back to the form, keeping the files.
   const shownKey = useRef(resultKey);
@@ -391,7 +398,7 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
   const hasText = text.trim().length > 0;
   const hasInput =
     input.kind === "files"
-      ? input.ready !== false && (files.length > 0 || (!!input.paste && hasText))
+      ? input.ready !== false && !blocked && (files.length > 0 || (!!input.paste && hasText))
       : input.kind === "text" ? hasText : input.ready !== false;
 
   return (
@@ -432,7 +439,8 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
           {files.length > 0 && (
             <ul className="flex flex-col gap-2">
               {files.map((f, i) => (
-                <li key={f.id} className="flex items-center gap-2 rounded-xl border border-border p-2.5 text-sm">
+                <Fragment key={f.id}>
+                <li className="flex items-center gap-2 rounded-xl border border-border p-2.5 text-sm">
                   {reorderable ? (
                     <span className="w-5 shrink-0 text-right text-muted tabular-nums">{i + 1}</span>
                   ) : filePreview ? (
@@ -468,6 +476,18 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
                     <X aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </li>
+                {locks.get(f.id) === "locked" && (
+                  <li>
+                    <PdfUnlockForm
+                      name={files.length > 1 ? f.file.name : undefined}
+                      onUnlock={async (password) => {
+                        const opened = await openLockedPdf(f.file, password);
+                        setFiles((prev) => prev.map((p) => (p.id === f.id ? { ...p, file: opened } : p)));
+                      }}
+                    />
+                  </li>
+                )}
+                </Fragment>
               ))}
             </ul>
           )}

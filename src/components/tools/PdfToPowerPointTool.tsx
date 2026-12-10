@@ -46,6 +46,7 @@ export default function PdfToPowerPointTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true }}
       actionLabel={tt("action")}
       zipName="fileflect-pptx.zip"

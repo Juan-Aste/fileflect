@@ -118,12 +118,16 @@ test.describe("PDF", () => {
     expect((await inspectPdf(out.buf)).pages).toBe(5);
   });
 
-  test("password PDF in merge → says to remove the password first (B-18)", async ({ page }) => {
+  test("password PDF in merge → asks for the password in the tool, then merges without it (B-18, 20.4d)", async ({ page }) => {
     await open(page, "/es/unir-pdf", [edge("password-abre123.pdf"), fixturePath("document-1page.pdf")]);
-    const result = await runTool(page, "Unir PDF");
-    expect(result.error).toBe(
-      "Este PDF tiene contraseña de apertura. Quítala primero con «Quitar contraseña de PDF» y vuelve a intentarlo.",
-    );
+    await expect(page.getByText(/Este PDF tiene contraseña de apertura\. Escríbela/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("button", { name: "Unir PDF", exact: true })).toBeDisabled();
+    await page.getByRole("textbox", { name: "Contraseña del PDF" }).fill("abre123");
+    await page.getByRole("button", { name: "Abrir PDF" }).click();
+    await expect(page.getByRole("textbox", { name: "Contraseña del PDF" })).toHaveCount(0, { timeout: 30_000 });
+    const out = fileOf(await runTool(page, "Unir PDF"));
+    expect(out.buf.toString("latin1")).not.toContain("/Encrypt");
+    expect((await inspectPdf(out.buf)).labels.at(-1)).toBe("1 of 1");
   });
 
   test("permissions-only PDF (no open password) → merged pages keep their content (B-18)", async ({ page }) => {
@@ -132,10 +136,15 @@ test.describe("PDF", () => {
     expect(pdf.labels).toEqual(["1 of 3", "2 of 3", "3 of 3", "1 of 1"]);
   });
 
-  test("password PDF in a pdf.js tool (PDF to text) → same message", async ({ page }) => {
+  test("password PDF in a pdf.js tool (PDF to text) → asks for the password, then extracts the text (20.4d)", async ({ page }) => {
     await open(page, "/es/pdf-a-texto", [edge("password-abre123.pdf")]);
-    await page.getByRole("button", { name: "Extraer texto", exact: true }).click();
-    await expect(page.locator("main")).toContainText("Este PDF tiene contraseña de apertura");
+    await expect(page.getByText(/Este PDF tiene contraseña de apertura\. Escríbela/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("button", { name: "Extraer texto", exact: true })).toBeDisabled();
+    await page.getByRole("textbox", { name: "Contraseña del PDF" }).fill("abre123");
+    await page.getByRole("button", { name: "Abrir PDF" }).click();
+    await expect(page.getByRole("textbox", { name: "Contraseña del PDF" })).toHaveCount(0, { timeout: 30_000 });
+    const out = fileOf(await runTool(page, "Extraer texto"));
+    expect(out.name).toMatch(/\.txt$/);
   });
 
   test("long and Chinese names → split download keeps a sensible name", async ({ page }) => {

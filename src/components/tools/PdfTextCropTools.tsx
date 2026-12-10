@@ -34,6 +34,7 @@ export function PdfToTextTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true }}
       actionLabel={tt("action")}
       zipName="fileflect-text.zip"
@@ -114,6 +115,7 @@ export function CropPdfTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true, ready: mode === "auto" || manualValid }}
       actionLabel={tt("action")}
       zipName="fileflect-cropped.zip"

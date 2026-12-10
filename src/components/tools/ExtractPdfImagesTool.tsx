@@ -37,6 +37,7 @@ export default function ExtractPdfImagesTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true }}
       actionLabel={tt("action")}
       zipName="fileflect-images.zip"

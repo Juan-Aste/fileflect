@@ -105,6 +105,19 @@ async function encrypted(user: string) {
   return qpdf.FS.readFile("/out.pdf");
 }
 
+describe("unlockPdf on a file pdf-lib cannot parse (phase 20.4d)", () => {
+  it("opens an encrypted scan with its password and refuses a wrong one", async () => {
+    const qpdf = await load();
+    qpdf.FS.writeFile("/in.pdf", fixture("scan-text.pdf"));
+    expect(qpdf.callMain(["--encrypt", "--user-password=clave", "--owner-password=dueño", "--bits=256", "--", "/in.pdf", "/out.pdf"])).toBe(0);
+    const locked = qpdf.FS.readFile("/out.pdf");
+    await expect(unlockPdf(locked, "otra", load)).rejects.toMatchObject({ code: "pdfWrongPassword" });
+    const opened = await unlockPdf(locked, "clave", load);
+    expect(mentionsEncrypt(opened)).toBe(false);
+    expect((await PDFDocument.load(opened)).getPageCount()).toBe(3);
+  });
+});
+
 describe("withoutEncryption (B-18)", () => {
   it("returns an unencrypted PDF as it is, without loading qpdf", async () => {
     const input = fixture("document.pdf");

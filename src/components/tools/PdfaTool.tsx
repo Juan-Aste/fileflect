@@ -19,6 +19,7 @@ export default function PdfaTool() {
   const [standard, setStandard] = useState<(typeof standards)[number]>("PDF/A-2b");
   return (
     <ToolShell
+      unlockPdf
       engine="server"
       input={{ kind: "files", extensions: ["pdf"], multiple: true }}
       actionLabel={tt("action")}

@@ -90,6 +90,7 @@ export function PdfPageNumbersTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true, ready: startNumber !== null }}
       actionLabel={tt("action")}
       zipName="fileflect-numbered.zip"
@@ -178,6 +179,7 @@ export function PdfWatermarkTool() {
 
   return (
     <ToolShell
+      unlockPdf
       input={{ kind: "files", extensions: ["pdf"], multiple: true, ready: text.trim() !== "" && rangesValid }}
       actionLabel={tt("action")}
       zipName="fileflect-watermarked.zip"

@@ -84,7 +84,16 @@ export async function protectPdf(
 /** Removes the encryption, given the open (or owner) password. */
 export async function unlockPdf(bytes: Uint8Array, password: string, load: QpdfFactory): Promise<Uint8Array> {
   validPassword(password);
-  if (!(await isEncrypted(bytes))) throw new ConversionError("pdfNotProtected");
+  let encrypted: boolean;
+  try {
+    encrypted = await isEncrypted(bytes);
+  } catch (error) {
+    // pdf-lib can't parse some encrypted files (encrypted object streams): the
+    // /Encrypt mention decides, and qpdf then tells a wrong password from damage.
+    if (!mentionsEncrypt(bytes)) throw error;
+    encrypted = true;
+  }
+  if (!encrypted) throw new ConversionError("pdfNotProtected");
   const qpdf = await load();
   qpdf.FS.writeFile(IN, bytes);
   const code = qpdf.callMain([`--password=${password}`, "--decrypt", IN, OUT]);

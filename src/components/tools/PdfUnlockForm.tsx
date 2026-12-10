@@ -10,10 +10,10 @@ import PasswordField, { ShowToggle } from "./PasswordField";
 import ToolAlert from "./ToolAlert";
 
 /**
- * Asks for the open password of a PDF inside the tool. The password lives only
+ * Asks for the open password of a PDF inside the tool (`name` tells which file when there are several). The password lives only
  * in this form's state (gone once the PDF opens) and goes to the PDF worker.
  */
-export default function PdfUnlockForm({ onUnlock }: { onUnlock: (password: string) => Promise<void> }) {
+export default function PdfUnlockForm({ onUnlock, name }: { onUnlock: (password: string) => Promise<void>; name?: string }) {
   const t = useTranslations("ToolUi");
   const tp = useTranslations("PdfTools");
   const te = useTranslations("ApiErrors");
@@ -41,7 +41,10 @@ export default function PdfUnlockForm({ onUnlock }: { onUnlock: (password: strin
     <form onSubmit={submit} className="mb-3 flex flex-col gap-3 rounded-xl border border-border bg-surface-2 p-3 sm:p-4">
       <p id={noteId} className="flex items-start gap-2 text-sm">
         <LockKeyhole aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-        <span>{t("lockedPdf")}</span>
+        <span>
+          {name && <strong className="block break-all">{name}</strong>}
+          {t("lockedPdf")}
+        </span>
       </p>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="sm:min-w-0 sm:flex-1">
