@@ -255,7 +255,7 @@ async function ToolView({ tool }: { tool: ToolInfo }) {
       ? []
       : [
           tool.limits.files === "single"
-            ? tp("limitSingle", { size: size(fileCap("free")) })
+            ? tp(tool.id === "trim-audio" ? "limitSingleTrimAudio" : "limitSingle", { size: size(fileCap("free")) })
             : tp("limitMultiple", { count: batch("free"), size: size(fileCap("free")) }),
           ...(!pro
             ? []

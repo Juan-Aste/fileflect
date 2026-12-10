@@ -1629,8 +1629,8 @@
         "q3": "Perde qualidade?",
         "a3": "Em WAV, FLAC ou AIFF, não: o trecho é salvo sem perda (em 16 bits). Em MP3, M4A ou OGG é comprimido de novo na qualidade escolhida; 192 kbps é praticamente indistinguível do original.",
         "q4": "Há um limite?",
-        "a4": "Um arquivo por vez, de até 200 MB no plano gratuito (500 MB com Pro) e 3 horas de duração. Lê os mesmos formatos que \"Converter áudio\"; o M4A/AAC depende de o seu navegador ter esse decodificador.",
-        "a4NoPro": "Um arquivo por vez, de até 200 MB e 3 horas de duração. Lê os mesmos formatos que \"Converter áudio\"; o M4A/AAC depende de o seu navegador ter esse decodificador."
+        "a4": "Um arquivo por vez para cortar, de até 200 MB no plano gratuito (500 MB com Pro) e 3 horas de duração. Lê os mesmos formatos que \"Converter áudio\"; o M4A/AAC depende de o seu navegador ter esse decodificador. Para converter vários arquivos de uma vez, use \"Converter áudio\".",
+        "a4NoPro": "Um arquivo por vez para cortar, de até 200 MB e 3 horas de duração. Lê os mesmos formatos que \"Converter áudio\"; o M4A/AAC depende de o seu navegador ter esse decodificador. Para converter vários arquivos de uma vez, use \"Converter áudio\"."
       }
     },
     "adjust-audio": {
@@ -2715,6 +2715,7 @@
     "aboutTitle": "O que {tool} faz",
     "limitsTitle": "Limites",
     "limitSingle": "Um arquivo por vez, de até {size}.",
+    "limitSingleTrimAudio": "Um arquivo por vez para cortar, de até {size}; para converter vários de uma vez, use Converter áudio.",
     "limitMultiple": "Até {count} arquivos por vez, de até {size} cada.",
     "limitPro": "Com o Pro: arquivos de até {size} e até {count} por lote.",
     "limitProBatch": "Com o Pro: até {count} arquivos por lote.",

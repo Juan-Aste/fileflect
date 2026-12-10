@@ -428,6 +428,18 @@ test.describe("audio tool: sections", () => {
   });
 });
 
+test.describe("trim-audio limits text", () => {
+  test("the limits box and FAQ say trimming is one file at a time and point to the converter (es, en)", async ({ page }) => {
+    await page.goto("/es/recortar-audio");
+    const limits = page.locator("main li").filter({ hasText: "para recortar" });
+    await expect(limits.first()).toContainText("usa Convertir audio");
+    await expect(page.locator("main")).toContainText("Para convertir varios archivos a la vez");
+    await page.goto("/en/trim-audio");
+    await expect(page.locator("main li").filter({ hasText: "for trimming" }).first()).toContainText("use Audio converter");
+    await expect(page.locator("main")).toContainText("To convert several files at once");
+  });
+});
+
 test.describe("tool: join-audio", () => {
   test.skip(!hasFfmpeg, "needs ffmpeg/ffprobe to check the output");
 

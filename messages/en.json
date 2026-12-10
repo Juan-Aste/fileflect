@@ -1629,8 +1629,8 @@
         "q3": "Does it lose quality?",
         "a3": "With WAV, FLAC or AIFF, no: the clip is saved losslessly (in 16 bits). MP3, M4A and OGG are compressed again at the quality you choose; 192 kbps is practically indistinguishable from the original.",
         "q4": "Is there a limit?",
-        "a4": "One file at a time, up to 200 MB on the free plan (500 MB with Pro) and 3 hours long. It reads the same formats as \"Audio converter\"; M4A/AAC depends on your browser having that decoder.",
-        "a4NoPro": "One file at a time, up to 200 MB and 3 hours long. It reads the same formats as \"Audio converter\"; M4A/AAC depends on your browser having that decoder."
+        "a4": "One file at a time for trimming, up to 200 MB on the free plan (500 MB with Pro) and 3 hours long. It reads the same formats as \"Audio converter\"; M4A/AAC depends on your browser having that decoder. To convert several files at once, use \"Audio converter\".",
+        "a4NoPro": "One file at a time for trimming, up to 200 MB and 3 hours long. It reads the same formats as \"Audio converter\"; M4A/AAC depends on your browser having that decoder. To convert several files at once, use \"Audio converter\"."
       }
     },
     "adjust-audio": {
@@ -2715,6 +2715,7 @@
     "aboutTitle": "About {tool}",
     "limitsTitle": "Limits",
     "limitSingle": "One file at a time, up to {size}.",
+    "limitSingleTrimAudio": "One file at a time for trimming, up to {size}; to convert several at once, use Audio converter.",
     "limitMultiple": "Up to {count} files at a time, up to {size} each.",
     "limitPro": "With Pro: files up to {size} and up to {count} per batch.",
     "limitProBatch": "With Pro: up to {count} files per batch.",

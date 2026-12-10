@@ -1629,8 +1629,8 @@
         "q3": "Y a-t-il une perte de qualité ?",
         "a3": "En WAV, FLAC ou AIFF, non : l’extrait est enregistré sans perte (en 16 bits). En MP3, M4A ou OGG il est recompressé à la qualité choisie ; 192 kbps est pratiquement indiscernable de l’original.",
         "q4": "Y a-t-il une limite ?",
-        "a4": "Un fichier à la fois, jusqu’à 200 Mo avec l’offre gratuite (500 Mo avec Pro) et 3 heures de durée. Il lit les mêmes formats que « Convertir un audio » ; le M4A/AAC dépend de la présence de ce décodeur dans votre navigateur.",
-        "a4NoPro": "Un fichier à la fois, jusqu’à 200 Mo et 3 heures de durée. Il lit les mêmes formats que « Convertir un audio » ; le M4A/AAC dépend de la présence de ce décodeur dans votre navigateur."
+        "a4": "Un fichier à la fois pour couper, jusqu’à 200 Mo avec l’offre gratuite (500 Mo avec Pro) et 3 heures de durée. Il lit les mêmes formats que « Convertir de l’audio » ; le M4A/AAC dépend de la présence de ce décodeur dans votre navigateur. Pour convertir plusieurs fichiers d’un coup, utilisez « Convertir de l’audio ».",
+        "a4NoPro": "Un fichier à la fois pour couper, jusqu’à 200 Mo et 3 heures de durée. Il lit les mêmes formats que « Convertir de l’audio » ; le M4A/AAC dépend de la présence de ce décodeur dans votre navigateur. Pour convertir plusieurs fichiers d’un coup, utilisez « Convertir de l’audio »."
       }
     },
     "adjust-audio": {
@@ -2715,6 +2715,7 @@
     "aboutTitle": "Ce que fait {tool}",
     "limitsTitle": "Limites",
     "limitSingle": "Un fichier à la fois, jusqu’à {size}.",
+    "limitSingleTrimAudio": "Un fichier à la fois pour couper, jusqu’à {size} ; pour en convertir plusieurs d’un coup, utilisez Convertir de l’audio.",
     "limitMultiple": "Jusqu’à {count} fichiers à la fois, jusqu’à {size} chacun.",
     "limitPro": "Avec Pro : fichiers jusqu’à {size} et jusqu’à {count} par lot.",
     "limitProBatch": "Avec Pro : jusqu’à {count} fichiers par lot.",
