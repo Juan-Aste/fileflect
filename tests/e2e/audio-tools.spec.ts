@@ -115,6 +115,24 @@ test.describe("tool: audio-converter", () => {
     }
   });
 
+  test("the original and the result get a player before the download; several files get one per result", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/en/audio-converter", ["audio.wav"]);
+    const out = fileOf(await runTool(page, "Convert audio"));
+    expect(out.name).toBe("audio.mp3");
+    await expect(page.locator("main figure", { hasText: "Original" }).locator("audio")).toHaveCount(1);
+    await expect(page.locator("main audio")).toHaveCount(2);
+    await expect(page.locator("main figure", { hasText: "Result" }).locator("audio")).toHaveCount(1);
+    await expect(page.locator("main audio").first()).toHaveAttribute("aria-label", "Original");
+    await page.getByRole("button", { name: "Start over" }).click();
+    await expect(page.locator("main audio")).toHaveCount(0);
+    await openWithFiles(page, "/en/audio-converter", ["audio.wav", "audio.flac"]);
+    await page.getByRole("button", { name: "Convert audio", exact: true }).click();
+    await expect(page.locator("main li a[download]")).toHaveCount(2, { timeout: 60_000 });
+    // Two results, no single original: one player each, named after the file.
+    await expect(page.locator("main audio")).toHaveCount(2);
+    await expect(page.locator("main figure figcaption").first()).toHaveText("audio.mp3");
+  });
+
   test("MP3 → WAV, FLAC, OGG (Opus) and M4A (AAC)", { tag: "@xb" }, async ({ page }) => {
     // FLAC in WebKit is the regression test of bug B-03 (docs/bug-audit.md).
     await openWithFiles(page, "/en/audio-converter", ["audio.mp3"]);
@@ -356,7 +374,7 @@ test.describe("tool: join-audio", () => {
     await openWithFiles(page, "/en/join-audio", ["audio.aiff", "audio-24.aif", "audio.mp3"]);
     // Move the MP3 up one place: AIFF, MP3, 24-bit AIFF.
     await page.getByRole("button", { name: "Move audio.mp3 up" }).click();
-    await expect(page.locator("main ul li").nth(1)).toContainText("audio.mp3");
+    await expect(page.locator("main li").filter({ hasText: /\.(aiff?|mp3)/ }).nth(1)).toContainText("audio.mp3");
     await page.getByText("1 s", { exact: true }).click();
     await page.getByText("WAV (lossless)", { exact: true }).click();
     const out = fileOf(await runTool(page, "Join audio"));

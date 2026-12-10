@@ -62,6 +62,7 @@ export default function JoinAudioTool() {
 
   return (
     <ToolShell
+      players
       input={{ kind: "files", extensions: AUDIO_EXTENSIONS, multiple: true, reorderable: true, maxFileBytes: tool.limits.maxFileBytes, ready: count >= 2 }}
       actionLabel={tt("action")}
       onFilesChange={(files) => setCount(files.length)}

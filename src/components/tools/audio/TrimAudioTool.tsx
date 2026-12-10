@@ -140,6 +140,7 @@ export default function TrimAudioTool() {
 
   return (
     <ToolShell
+      players
       input={{ kind: "files", extensions: AUDIO_EXTENSIONS, multiple: false, maxFileBytes: tool.limits.maxFileBytes, ready: rangeOk }}
       actionLabel={tt("action")}
       onFilesChange={(files) => setFile(files[0] ?? null)}

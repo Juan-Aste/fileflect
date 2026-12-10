@@ -38,6 +38,7 @@ export default function CompressVideoTool() {
 
   return (
     <ToolShell
+      players
       input={{ kind: "files", extensions: VIDEO_EXTENSIONS, multiple: true, maxFileBytes: tool.limits.maxFileBytes }}
       actionLabel={tt("action")}
       zipName="fileflect-video.zip"

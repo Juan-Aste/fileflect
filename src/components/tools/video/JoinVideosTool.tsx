@@ -59,6 +59,7 @@ export default function JoinVideosTool() {
 
   return (
     <ToolShell
+      players
       input={{ kind: "files", extensions: VIDEO_EXTENSIONS, multiple: true, reorderable: true, maxFileBytes: tool.limits.maxFileBytes, ready: count >= 2 }}
       actionLabel={tt("action")}
       onFilesChange={(files) => setCount(files.length)}

@@ -228,6 +228,8 @@ test.describe("tool: compress-video", () => {
     const out = fileOf(await runTool(page, "Comprimir video"));
     expect(out.name).toBe("video-640.mp4");
     await expect(page.locator("main")).toContainText("480 × 360 px.");
+    await expect(page.locator("main video")).toHaveCount(2);
+    await expect(page.locator("main figure", { hasText: "Original" }).locator("video")).toHaveCount(1);
     await expect(page.locator("main")).toContainText("menos");
     const p = probe(out.buf, out.name);
     expect(p.format).toContain("mp4");
@@ -335,6 +337,15 @@ test.describe("tool: video-to-gif", () => {
     const [first, second] = p.colors;
     expect(first![0] > 180 && first![2] < 80, `red at 0.5 s: ${first}`).toBe(true);
     expect(second![2] > 180 && second![0] < 80, `blue at 1.5 s: ${second}`).toBe(true);
+  });
+
+  test("the original video plays next to the GIF made from it", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/en/video-to-gif", ["video.webm"]);
+    await page.getByText("240 px", { exact: true }).click();
+    const out = fileOf(await runTool(page, "Create GIF"));
+    expect(out.name).toBe("video.gif");
+    await expect(page.locator("main figure", { hasText: "Original" }).locator("video")).toHaveCount(1);
+    await expect(page.locator("main img[alt='video.gif']")).toBeVisible();
   });
 
   test("a rotated phone video stays upright; no loop when unchecked; 5 fps", async ({ page }) => {
@@ -460,7 +471,7 @@ test.describe("tool: join-videos", () => {
   test("MKV and WebM, reordered, → one MP4 of 4 s: red, blue, red, blue, with sound throughout", async ({ page }) => {
     await openWithFiles(page, "/en/join-videos", ["video.webm", "video.mkv"]);
     await page.getByRole("button", { name: "Move video.mkv up" }).click();
-    await expect(page.locator("main ul li").nth(0)).toContainText("video.mkv");
+    await expect(page.locator("main li").filter({ hasText: /\.(webm|mkv)/ }).nth(0)).toContainText("video.mkv");
     const out = fileOf(await runTool(page, "Join videos"));
     expect(out.name).toBe("video-joined.mp4");
     await expect(page.locator("main")).toContainText("2 files joined: 0:04.0 in total. 320 × 240 px.");
