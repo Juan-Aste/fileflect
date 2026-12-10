@@ -7,6 +7,7 @@ import { tools } from "@/config/tools";
 import type { Locale } from "@/i18n/routing";
 import { formatTime } from "@/lib/audio/time";
 import { videoExtension, videoMime, videoSpeeds, type VideoSpeed, type VideoTarget } from "@/lib/video/options";
+import { ConversionError } from "@/lib/convert-error";
 import { runBatch } from "@/lib/jobs";
 import { trackTool } from "@/lib/stats-client";
 import ChoiceGroup from "../ChoiceGroup";
@@ -14,6 +15,7 @@ import ToolShell from "../shell/ToolShell";
 import { renameExtension, type ShellOutput } from "../shell/state";
 import { withTimeLimit } from "../audio/shared";
 import { VIDEO_EXTENSIONS, videoSupport, type VideoSupport } from "./shared";
+import { useVideoTrim } from "./TrimSection";
 
 const tool = tools["video-speed"];
 const engine = () => import("@/lib/video/convert");
@@ -35,6 +37,7 @@ export default function VideoSpeedTool() {
   const [speed, setSpeed] = useState<VideoSpeed>(2);
   const [sound, setSound] = useState<Sound>("keep");
   const [support, setSupport] = useState<VideoSupport>("checking");
+  const trim = useVideoTrim();
   useEffect(() => {
     void videoSupport().then(setSupport);
   }, []);
@@ -43,11 +46,14 @@ export default function VideoSpeedTool() {
   return (
     <ToolShell
       players
-      input={{ kind: "files", extensions: VIDEO_EXTENSIONS, multiple: true, maxFileBytes: tool.limits.maxFileBytes }}
+      input={{ kind: "files", extensions: VIDEO_EXTENSIONS, multiple: true, maxFileBytes: tool.limits.maxFileBytes, ready: trim.ready }}
+      onFilesChange={trim.setFiles}
+      resultKey={String(trim.open)}
       actionLabel={tt("action")}
       zipName="fileflect-video.zip"
       options={
         <div className="flex flex-col gap-4">
+          {trim.section}
           <ChoiceGroup legend={t("speed")} value={String(speed)} onChange={(v) => setSpeed(Number(v) as VideoSpeed)} options={videoSpeeds.map((s) => ({ value: String(s), label: label(s) }))} />
           <ChoiceGroup legend={t("sound")} value={sound} onChange={setSound} options={(["keep", "remove"] as const).map((s) => ({ value: s, label: t(`sounds.${s}`) }))} />
           <p className="text-sm text-muted">{t("note")}</p>
@@ -59,7 +65,8 @@ export default function VideoSpeedTool() {
         </div>
       }
       process={async ({ files }, { signal, onProgress }) => {
-        const edit = { speed, removeAudio: sound === "remove" };
+        if (trim.open && (files.length !== 1 || !trim.range)) throw new ConversionError("videoRangeInvalid");
+        const edit = { speed, removeAudio: sound === "remove", ...(trim.range ? { trim: trim.range, exact: true } : {}) };
         const results = await runBatch(
           files,
           (file, job) => {

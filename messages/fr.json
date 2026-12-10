@@ -3442,6 +3442,7 @@
   },
   "VideoTool": {
     "target": "Convertir en",
+    "trimOneFile": "Pour couper, gardez une seule vidéo dans la liste (retirez les autres) ou fermez cette section pour les traiter toutes.",
     "targets": {
       "mp4": "MP4",
       "webm": "WebM",
@@ -3456,6 +3457,7 @@
   },
   "ExtractAudioTool": {
     "original": "Original (sans réencodage)",
+    "trimNote": "Une piste coupée est encodée de nouveau, donc elle n’est pas copiée telle quelle : « Original » devient du MP3.",
     "originalNote": "Copie la piste audio telle qu’elle est dans la vidéo : rapide et sans perte. Traitement sur votre appareil.",
     "copied": "Audio copié sans réencodage ({codec}).",
     "converted": "Audio converti en {format}."

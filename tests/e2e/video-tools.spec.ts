@@ -7,6 +7,9 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
+import { tools } from "../../src/config/tools";
+import { locales } from "../../src/i18n/routing";
+import { axeViolations } from "./axe";
 import { expect, fileOf, openWithFiles, runTool, test, unzipEntries } from "./support";
 
 const hasFfmpeg = (() => {
@@ -519,5 +522,94 @@ test.describe("tool: join-videos", () => {
     await expect(alert).toBeVisible({ timeout: 60_000 });
     await expect(page.locator("main")).toContainText("can't be converted this way");
     await expect(page.getByRole("button", { name: /^Download/ })).toHaveCount(0);
+  });
+});
+
+// The "Trim" section of Compress, Convert, Speed and Extract audio (phase 20.4h):
+// a part of a video is processed in one pass, without downloading the cut first.
+test.describe("video tools: trim section", () => {
+  const isRed = (c: number[]) => c[0]! > 180 && c[2]! < 80;
+  const isBlue = (c: number[]) => c[2]! > 180 && c[0]! < 80;
+  const openTrim = async (page: import("@playwright/test").Page, path: string, files: string[] = ["video.webm"]) => {
+    await openWithFiles(page, path, files);
+    await page.getByRole("button", { name: "Trim", exact: true }).click();
+    if (files.length === 1) {
+      await expect(page.getByRole("textbox", { name: "End" })).toHaveValue("0:02.0", { timeout: 20_000 });
+      await page.getByRole("textbox", { name: "Start" }).fill("0:00.5");
+      await page.getByRole("textbox", { name: "End" }).fill("0:01.5");
+    }
+  };
+
+  test("every page has the closed section, in every language", async ({ page }) => {
+    test.setTimeout(240_000);
+    for (const locale of locales) {
+      for (const id of ["compress-video", "video-converter", "video-speed", "extract-audio"] as const) {
+        await openWithFiles(page, `/${locale}/${tools[id].slugs[locale]}`, ["video.webm"]);
+        const toggles = page.locator("main button[aria-expanded]");
+        await expect(toggles, `${locale} ${id}`).toHaveCount(1);
+        await expect(toggles.first(), `${locale} ${id}`).toHaveAttribute("aria-expanded", "false");
+      }
+    }
+  });
+
+  test("two videos: the open section asks for one and the action waits; closing it processes both", async ({ page }) => {
+    await openTrim(page, "/en/compress-video", ["video.webm", "video.mkv"]);
+    await expect(page.locator("main")).toContainText("To trim, keep a single video in the list");
+    await expect(page.getByRole("button", { name: "Compress video", exact: true })).toBeDisabled();
+    await page.getByRole("button", { name: "Trim", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Compress video", exact: true })).toBeEnabled();
+  });
+
+  test("compress: WebM 0:00.5–0:01.5 → 1 s of MP4, red then blue", { tag: "@xb" }, async ({ page }) => {
+    test.skip(!hasFfmpeg, "needs ffmpeg/ffprobe to check the output");
+    await openTrim(page, "/en/compress-video");
+    expect(await axeViolations(page)).toEqual([]);
+    const out = fileOf(await runTool(page, "Compress video"));
+    expect(out.name).toBe("video.mp4");
+    await expect(page.locator("main")).toContainText("Trimmed from 0:00.5 to 0:01.5.");
+    const p = probe(out.buf, out.name, [0.25, 0.75]);
+    expect(Math.abs(p.duration - 1), `lasts ${p.duration} s`).toBeLessThan(0.15);
+    expect(isRed(p.colors[0]!), `red: ${p.colors[0]}`).toBe(true);
+    expect(isBlue(p.colors[1]!), `blue: ${p.colors[1]}`).toBe(true);
+  });
+
+  test("convert: WebM 0:00.5–0:01.5 → MKV, exact cut, red then blue with sound", async ({ page }) => {
+    test.skip(!hasFfmpeg, "needs ffmpeg/ffprobe to check the output");
+    await openTrim(page, "/en/video-converter");
+    await page.getByText("MKV", { exact: true }).click();
+    const out = fileOf(await runTool(page, "Convert video"));
+    expect(out.name).toBe("video.mkv");
+    const p = probe(out.buf, out.name, [0.25, 0.75]);
+    expect(p.format).toContain("matroska");
+    expect(Math.abs(p.duration - 1), `lasts ${p.duration} s`).toBeLessThan(0.15);
+    expect(isRed(p.colors[0]!), `red: ${p.colors[0]}`).toBe(true);
+    expect(isBlue(p.colors[1]!), `blue: ${p.colors[1]}`).toBe(true);
+    expect(Math.abs(p.tones[0]! - 440)).toBeLessThan(15);
+  });
+
+  test("speed: 2× of the part 0:00.5–0:01.5 → 0.5 s, red then blue", async ({ page }) => {
+    test.skip(!hasFfmpeg, "needs ffmpeg/ffprobe to check the output");
+    await openTrim(page, "/en/change-video-speed");
+    const out = fileOf(await runTool(page, "Change speed"));
+    expect(out.name).toBe("video-2x.webm");
+    await expect(page.locator("main")).toContainText("Speed 2×: lasts 0:00.5.");
+    const p = probe(out.buf, out.name, [0.1, 0.4]);
+    expect(Math.abs(p.duration - 0.5), `lasts ${p.duration} s`).toBeLessThan(0.1);
+    expect(isRed(p.colors[0]!), `red: ${p.colors[0]}`).toBe(true);
+    expect(isBlue(p.colors[1]!), `blue: ${p.colors[1]}`).toBe(true);
+  });
+
+  test("extract audio: the trimmed part is converted (never copied): 1 s of MP3 at 440/660 Hz", async ({ page }) => {
+    test.skip(!hasFfmpeg, "needs ffmpeg/ffprobe to check the output");
+    await openTrim(page, "/en/extract-audio-from-video");
+    await expect(page.locator("main")).toContainText("A trimmed track is cut and encoded again");
+    const out = fileOf(await runTool(page, "Extract audio"));
+    expect(out.name).toBe("video.mp3");
+    await expect(page.locator("main")).toContainText("Trimmed from 0:00.5 to 0:01.5.");
+    const p = probe(out.buf, out.name);
+    expect(p.video).toBeUndefined();
+    expect(Math.abs(p.duration - 1), `lasts ${p.duration} s`).toBeLessThan(0.15);
+    expect(Math.abs(p.tones[0]! - 440)).toBeLessThan(15);
+    expect(Math.abs(p.tones[1]! - 660)).toBeLessThan(15);
   });
 });

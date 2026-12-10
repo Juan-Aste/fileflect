@@ -3442,6 +3442,7 @@
   },
   "VideoTool": {
     "target": "Convert to",
+    "trimOneFile": "To trim, keep a single video in the list (remove the others) or close this section to process them all.",
     "targets": {
       "mp4": "MP4",
       "webm": "WebM",
@@ -3456,6 +3457,7 @@
   },
   "ExtractAudioTool": {
     "original": "Original (no re-encoding)",
+    "trimNote": "A trimmed track is cut and encoded again, so it can't be copied as it is: “Original” becomes MP3.",
     "originalNote": "Copies the audio track as it is in the video: fast and lossless. Processed on your device.",
     "copied": "Audio copied without re-encoding ({codec}).",
     "converted": "Audio converted to {format}."

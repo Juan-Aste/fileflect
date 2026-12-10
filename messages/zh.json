@@ -3442,6 +3442,7 @@
   },
   "VideoTool": {
     "target": "转换为",
+    "trimOneFile": "剪切时列表中只能保留一个视频（移除其他视频），或关闭此部分以处理所有视频。",
     "targets": {
       "mp4": "MP4",
       "webm": "WebM",
@@ -3456,6 +3457,7 @@
   },
   "ExtractAudioTool": {
     "original": "原始（不重新编码）",
+    "trimNote": "剪切后的音轨会重新编码，因此不会原样复制：“原始”将输出为 MP3。",
     "originalNote": "按视频中的原样复制音轨：快速且无损。在你的设备上处理。",
     "copied": "音频已直接复制，未重新编码（{codec}）。",
     "converted": "音频已转换为 {format}。"

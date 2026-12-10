@@ -3442,6 +3442,7 @@
   },
   "VideoTool": {
     "target": "Converter para",
+    "trimOneFile": "Para cortar, deixe um só vídeo na lista (remova os outros) ou feche esta seção para processar todos.",
     "targets": {
       "mp4": "MP4",
       "webm": "WebM",
@@ -3456,6 +3457,7 @@
   },
   "ExtractAudioTool": {
     "original": "Original (sem recomprimir)",
+    "trimNote": "Com um corte a faixa é cortada e codificada de novo, então não é copiada como está: «Original» vira MP3.",
     "originalNote": "Copia a faixa de áudio como está no vídeo: rápido e sem perda. Processado no seu dispositivo.",
     "copied": "Áudio copiado sem recomprimir ({codec}).",
     "converted": "Áudio convertido para {format}."
