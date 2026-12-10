@@ -1967,6 +1967,7 @@
     "preview": "Aperçu",
     "copy": "Copier",
     "copied": "Copié",
+    "galleryMore": "Les {shown} premières sur {total} sont affichées ; le téléchargement les contient toutes.",
     "previewTruncated": "L’aperçu ne montre que le début ; le fichier téléchargé contient tout.",
     "errorAt": "(ligne {line}, colonne {column})",
     "pickDeleteHint": "Touchez les pages à supprimer ou tapez leurs numéros.",

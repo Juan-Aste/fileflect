@@ -20,6 +20,7 @@ import PrimaryButton from "../PrimaryButton";
 import ProgressBar from "../ProgressBar";
 import ToolAlert from "../ToolAlert";
 import BeforeAfter from "./BeforeAfter";
+import OutputGallery, { type GalleryItem } from "./OutputGallery";
 import {
   checkInputs,
   initialShellState,
@@ -69,6 +70,8 @@ interface Props {
   onFilesChange?: (files: File[]) => void;
   /** Drawn in each picked file's row instead of the file icon (e.g. a thumbnail of its first page). */
   filePreview?: (file: File) => ReactNode;
+  /** Image results are shown as a grid of pictures before the download (one picture per output file). */
+  imageGrid?: boolean;
   /** Tools that upload to our server get the plan's server limits. */
   engine?: Engine;
 }
@@ -97,7 +100,7 @@ const PREVIEW_CHARS = 100_000;
  * cancel, then the outputs with individual downloads or one ZIP. Limits shown
  * to the user are the ones enforced (plan limits, or the tool's own).
  */
-export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, engine = "browser" }: Props) {
+export default function ToolShell({ input, actionLabel, options, process, zipName = "fileflect.zip", onFilesChange, filePreview, imageGrid = false, engine = "browser" }: Props) {
   const t = useTranslations("ToolUi");
   const tc = useTranslations("Common");
   const tconv = useTranslations("Converter");
@@ -138,6 +141,15 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
     () => (state.status === "done" ? state.outputs.map((o) => (o.kind === "file" ? urls.create(o.blob) : "")) : []),
     [state, urls],
   );
+  // Pictures of what the results contain (a deck's slides, the images found in a PDF) and how many there are in all.
+  const gallery = useMemo(() => {
+    if (state.status !== "done") return { items: [] as GalleryItem[], total: 0 };
+    const items = state.outputs.flatMap((output): GalleryItem[] =>
+            output.kind !== "file" ? [] : (output.gallery ?? (imageGrid && output.blob.type.startsWith("image/") ? [{ blob: output.blob, alt: output.name }] : [])),
+          );
+    const total = state.outputs.reduce((sum, o) => sum + (o.kind === "file" ? (o.galleryTotal ?? o.gallery?.length ?? 0) : 0), 0);
+    return { items, total: Math.max(total, items.length) };
+  }, [state, imageGrid]);
   // The "before" picture of a single image result that offers a comparison.
   const beforeLink = useMemo(() => {
     const only = state.status === "done" && state.outputs.length === 1 ? state.outputs[0]! : null;
@@ -249,7 +261,8 @@ export default function ToolShell({ input, actionLabel, options, process, zipNam
           {beforeLink && state.outputs[0]!.kind === "file" && (
             <BeforeAfter before={beforeLink} after={links[0]!} alt={state.outputs[0]!.name} pixelated={state.outputs[0]!.compare?.pixelated} />
           )}
-          {!beforeLink && state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.blob.type.startsWith("image/") && (
+          {gallery.items.length > 0 && <OutputGallery items={gallery.items} total={gallery.total} />}
+          {!imageGrid && !beforeLink && state.outputs.length === 1 && state.outputs[0]!.kind === "file" && state.outputs[0]!.blob.type.startsWith("image/") && (
             // eslint-disable-next-line @next/next/no-img-element -- a local object URL, not an optimizable asset
             <img
               src={links[0]}

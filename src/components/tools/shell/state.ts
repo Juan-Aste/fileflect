@@ -69,6 +69,10 @@ export type ShellOutput =
       message?: { ok: boolean; text: string };
       /** An image result shown as a before/after comparison with this picture of the input. */
       compare?: { before: Blob; pixelated?: boolean };
+      /** Pictures of what the file contains (e.g. the slides of a deck), shown before the download. */
+      gallery?: { blob: Blob; alt: string }[];
+      /** How many pictures the file has in all, when `gallery` holds only the first ones. */
+      galleryTotal?: number;
     }
   | { kind: "error"; name: string; code: ApiErrorCode; position?: ErrorPosition };
 

@@ -555,9 +555,13 @@ test.describe("tool: extract-pdf-images", () => {
     const pdf = await samplePdf();
     await page.goto("/es/extraer-imagenes-pdf", { waitUntil: "networkidle" });
     await page.locator('input[type="file"]').first().setInputFiles(pdf);
+    await expect(page.getByAltText("Primera página de album.pdf")).toBeVisible();
     await page.getByRole("button", { name: "Extraer imágenes", exact: true }).click();
     const links = page.locator("main li a[download]");
     await expect(links).toHaveCount(2, { timeout: 45_000 });
+    // The pictures found are shown before the download (and the file has a first-page thumbnail while it is picked).
+    await expect(page.getByRole("img", { name: "album-p1-1.jpg", exact: true })).toBeVisible();
+    await expect(page.getByRole("img", { name: "album-p1-2.png", exact: true })).toBeVisible();
     const jpg = fileOf(await waitForResult(page, links.nth(0), toolAlert(page)));
     expect(jpg.name).toBe("album-p1-1.jpg");
     expect(jpg.buf.equals(readFileSync(fixturePath("photo.jpg")))).toBe(true);

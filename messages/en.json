@@ -1967,6 +1967,7 @@
     "preview": "Preview",
     "copy": "Copy",
     "copied": "Copied",
+    "galleryMore": "Showing the first {shown} of {total}; the download has them all.",
     "previewTruncated": "The preview only shows the beginning; the downloaded file has everything.",
     "errorAt": "(line {line}, column {column})",
     "pickDeleteHint": "Tap the pages you want to delete, or type their numbers.",
