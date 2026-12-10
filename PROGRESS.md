@@ -4435,3 +4435,9 @@ Leídas del código antes de tocar nada.
 - Un solo `AudioTool` para Convertir, Recortar, Ajustar y Normalizar, con secciones abribles (Recortar, Canales y frecuencia, Normalizar) en una sola llamada a `convertAudio`; cada URL abre su sección. Unir audio aparte. Opciones conservadas (lista previa arriba).
 - Cambios de comportamiento: «Mismo formato» en las 4 páginas; Recortar acepta varios archivos pero pide uno con la sección abierta. Para el dueño: el cuadro de límites de la página Recortar aún dice «Un archivo por vez».
 - Tests: unitarios 120/120, `audio-tools.spec.ts` 22/22 (con `@xb`), families/clickable/layout-shift/a11y 112 ok (solo axe de login por entorno). CI `check` verde, 1 corrida. Sin revisor aparte: el diff lo revisé tras el subagente. Duración ~50 min. Siguiente: 20.4h (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.4g2 hecha (Sonnet)
+- El cuadro de límites y la FAQ de Recortar audio dicen ahora «un archivo por vez para recortar» y mandan a Convertir audio para varios (5 idiomas; es con tuteo). Sin cambiar `limits.files` ni el comportamiento. Sin enlace en el cuadro (los límites son texto plano).
+- Tests: e2e nuevo (es y en) + trim 6/6 en Chromium; lint, typecheck, build y tests de `src/config` en verde. CI `check` verde sobre 3c2fe36, 1 corrida.
+- Revisión (Opus): sin bloqueantes; corregí el nombre de la herramienta en fr y zh para que coincida con su título. Para 20.4h: si Recortar video queda igual, repetir el mismo texto.
+- Duración ~35 min. Siguiente: 20.4h (Sonnet).
