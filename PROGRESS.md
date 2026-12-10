@@ -4332,3 +4332,9 @@ Descartadas:
 - Opciones conservadas: todas las de ambas herramientas (lista previa arriba). Texto nuevo: `PdfTools.stampPreview` en 5 idiomas. «Imagen» y «ángulo» de la tarea no aplican: la herramienta solo tiene marca de texto y el ángulo lo da la disposición.
 - Tests: `stamp-geometry.test.ts` (14), e2e nuevos `@xb` (Chromium y Pixel 7 pasan; Firefox/WebKit los cubre el CI completo), `families`, `clickable`, `layout-shift`, `a11y` (salvo login por email del entorno). `tables.test.ts` falla localmente por el entorno (xlsx), no relacionado. CI verde sobre c51c3c8.
 - Revisión: lo escribió Opus; revisé yo el diff de `stamp.ts`/worker (sin problemas). Duración ~45 min. Para el dueño: nada. Siguiente: 20.3a3 (Sonnet).
+
+## 2026-12-10 — Fase 20, tarea 20.3a3 (vista previa: PDF/A, PDF → PowerPoint, Extraer imágenes), hecha por Sonnet
+- Opciones conservadas (comprobadas en el código, sin tocar su lógica): PDF/A: PDF/A-1b/2b/3b con sus notas, lote con ZIP, sufijo `-pdfa.pdf`; PDF → PowerPoint: calidad 150/220 DPI, enlace a Word, lote, un PPTX por PDF; Extraer imágenes: «ignorar pequeñas», JPEG original, PNG con transparencia, ZIP.
+- Nuevo: miniatura de la primera página al elegir el PDF (`filePreview`) en las tres; `OutputGallery` (grilla, máx. 48, con aviso «primeras N de M» y carga diferida) para las diapositivas generadas (miniaturas chicas, hasta 48 por PDF) y las imágenes extraídas (`imageGrid`). Texto nuevo `ToolUi.galleryMore` en 5 idiomas.
+- Tests: e2e ajustados (miniatura, diapositivas, imágenes), 22 e2e Chromium + CLS/families/clickable/a11y (salvo login por email del entorno). Revisión Opus: 5 puntos (aviso que no salía con >48, alt con nombre en varios PDF, carga diferida, aria-label, comentario) corregidos. CI verde sobre fde10f3. Duración ~1 h 10 min.
+- Para el dueño: nada. Siguiente: 20.3a4 (Sonnet).
