@@ -298,7 +298,28 @@ test.describe("tool: pdf-page-numbers", () => {
     expect((await inspectPdf(one.buf)).pages).toBe(1);
   });
 
-  test("Chinese numbering is drawn as images with the device's fonts", async ({ page }) => {
+  test("live preview of the first numbered page follows the options", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/es/numerar-paginas-pdf", ["document.pdf"]);
+    const preview = page.getByRole("img", { name: "Vista previa: document.pdf, página 1" });
+    await expect(preview).toBeVisible();
+    const mark = preview.getByTestId("stamp-marks").locator("text");
+    await expect(mark).toHaveText("1");
+    const centerX = async () => {
+      const box = (await mark.boundingBox())!;
+      const svg = (await preview.boundingBox())!;
+      return (box.x + box.width / 2 - svg.x) / svg.width;
+    };
+    expect(await centerX()).toBeCloseTo(0.5, 1);
+    await choose(page, "Página 1 de 10");
+    await choose(page, "Abajo a la derecha");
+    await expect(mark).toHaveText("Página 1 de 3");
+    await expect.poll(centerX).toBeGreaterThan(0.6);
+    // Without a number on the cover, the preview moves to page 2.
+    await choose(page, "Sin número en la primera página (portada)");
+    await expect(page.getByRole("img", { name: "Vista previa: document.pdf, página 2" }).getByTestId("stamp-marks")).toHaveText("Página 1 de 2");
+  });
+
+    test("Chinese numbering is drawn as images with the device's fonts", async ({ page }) => {
     await openWithFiles(page, "/zh/add-page-numbers-to-pdf", ["document.pdf"]);
     await choose(page, "第 1 页，共 10 页");
     const pdf = await pdfOf(page, "添加页码");
@@ -336,7 +357,29 @@ test.describe("tool: pdf-watermark", () => {
     expect(result.error).toContain("Las páginas elegidas no existen");
   });
 
-  test("a Chinese watermark is embedded as an image", async ({ page }) => {
+  test("live preview of the mark follows text, layout, opacity and pages", { tag: "@xb" }, async ({ page }) => {
+    await openWithFiles(page, "/es/marca-de-agua-pdf", ["document.pdf"]);
+    const preview = page.getByTestId("stamp-preview");
+    const marks = preview.getByTestId("stamp-marks");
+    await expect(preview.getByRole("img", { name: "Vista previa: document.pdf, página 1" })).toBeVisible();
+    await expect(marks.locator("text")).toHaveText(["CONFIDENCIAL"]);
+    await expect(marks.locator("text")).toHaveAttribute("transform", /rotate\(-5\d\.\d+\)/);
+    await page.getByRole("textbox", { name: "Texto de la marca de agua" }).fill("BORRADOR");
+    await choose(page, "Horizontal");
+    await expect(marks.locator("text")).toHaveText(["BORRADOR"]);
+    await expect(marks.locator("text")).toHaveAttribute("transform", /rotate\(0\)/);
+    await choose(page, "Mosaico (repetida)");
+    expect(await marks.locator("text").count()).toBeGreaterThan(10);
+    await expect(marks).toHaveAttribute("fill-opacity", "0.3");
+    await page.getByRole("slider").fill("60");
+    await expect(marks).toHaveAttribute("fill-opacity", "0.6");
+    await choose(page, "Solo algunas");
+    await pagesBox(page).fill("2-3");
+    await expect(preview.getByRole("img", { name: "Vista previa: document.pdf, página 2" })).toBeVisible();
+    await expect(marks.locator("text").first()).toHaveText("BORRADOR");
+  });
+
+    test("a Chinese watermark is embedded as an image", async ({ page }) => {
     await openWithFiles(page, "/zh/watermark-pdf", ["document-1page.pdf"]);
     await expect(page.getByRole("textbox", { name: "水印文字" })).toHaveValue("机密");
     const pdf = await pdfOf(page, "添加水印");

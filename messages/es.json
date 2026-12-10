@@ -3127,6 +3127,7 @@
     "allPages": "Todas",
     "somePages": "Solo algunas",
     "rangesSyntax": "Escribe páginas o rangos separados por comas, por ejemplo 1-3, 5.",
+    "stampPreview": "Vista previa: {name}, página {page}",
     "pageHeadings": "Marcar el comienzo de cada página",
     "pageHeading": "--- Página {n} ---",
     "cropMode": "Cómo recortar",

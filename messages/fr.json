@@ -3127,6 +3127,7 @@
     "allPages": "Toutes",
     "somePages": "Seulement certaines",
     "rangesSyntax": "Tapez des pages ou des plages séparées par des virgules, par exemple 1-3, 5.",
+    "stampPreview": "Aperçu : {name}, page {page}",
     "pageHeadings": "Indiquer le début de chaque page",
     "pageHeading": "--- Page {n} ---",
     "cropMode": "Mode de rognage",

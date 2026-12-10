@@ -3127,6 +3127,7 @@
     "allPages": "全部",
     "somePages": "部分页面",
     "rangesSyntax": "请输入以逗号分隔的页码或范围，例如 1-3, 5。",
+    "stampPreview": "预览：{name}，第 {page} 页",
     "pageHeadings": "标出每页的开头",
     "pageHeading": "--- 第 {n} 页 ---",
     "cropMode": "裁剪方式",

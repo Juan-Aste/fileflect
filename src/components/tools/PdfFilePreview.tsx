@@ -16,25 +16,36 @@ const boxes = {
 
 export type ThumbSize = keyof typeof boxes;
 
+/** A page rendered as a thumbnail, with its visible size in points (after /Rotate). */
+export interface RenderedPdfPage {
+  url: string;
+  width: number;
+  height: number;
+  /** The page shown (the last one when the PDF has fewer pages than asked). */
+  index: number;
+  pageCount: number;
+}
+
 /**
- * A thumbnail URL of the first page of a PDF: undefined while rendering (or
- * without a file), null when it can't be drawn (an open password, a damaged
- * file). pdf.js loads only once there is a file.
+ * A thumbnail of one page of a PDF (0-based), `pixelWidth` pixels wide:
+ * undefined while rendering (or without a file), null when it can't be drawn
+ * (an open password, a damaged file). pdf.js loads only once there is a file.
  */
-export function usePdfFirstPage(file: Blob | null, size: ThumbSize = "sm") {
-  const width = boxes[size].width;
-  const [shown, setShown] = useState<{ file: Blob; url: string | null } | null>(null);
+export function usePdfPage(file: Blob | null, index: number, pixelWidth: number) {
+  const [shown, setShown] = useState<{ file: Blob; index: number; width: number; page: RenderedPdfPage | null } | null>(null);
 
   useEffect(() => {
     if (!file) return;
     let cancelled = false;
     let url: string | null = null;
-    enqueue(async () => {
+    enqueue(async (): Promise<RenderedPdfPage | null> => {
       if (cancelled) return null;
       const { openPdf, pageThumbnail } = await import("@/lib/pdf/render");
       const doc = await openPdf(file);
       try {
-        return await pageThumbnail(doc, 0, width);
+        const shownIndex = Math.max(0, Math.min(index, doc.numPages - 1));
+        const { width, height } = (await doc.getPage(shownIndex + 1)).getViewport({ scale: 1 });
+        return { url: await pageThumbnail(doc, shownIndex, pixelWidth), width, height, index: shownIndex, pageCount: doc.numPages };
       } finally {
         await doc.loadingTask.destroy();
       }
@@ -44,21 +55,31 @@ export function usePdfFirstPage(file: Blob | null, size: ThumbSize = "sm") {
         if (!(error instanceof ConversionError && error.code === "pdfPasswordRequired")) console.error(error);
         return null;
       })
-      .then((rendered) => {
+      .then((page) => {
         if (cancelled) {
-          if (rendered) URL.revokeObjectURL(rendered);
+          if (page) URL.revokeObjectURL(page.url);
           return;
         }
-        url = rendered;
-        setShown({ file, url: rendered });
+        url = page?.url ?? null;
+        setShown({ file, index, width: pixelWidth, page });
       });
     return () => {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [file, width]);
+  }, [file, index, pixelWidth]);
 
-  return file && shown?.file === file ? shown.url : undefined;
+  return file && shown?.file === file && shown.index === index && shown.width === pixelWidth ? shown.page : undefined;
+}
+
+/**
+ * A thumbnail URL of the first page of a PDF: undefined while rendering (or
+ * without a file), null when it can't be drawn (an open password, a damaged
+ * file). pdf.js loads only once there is a file.
+ */
+export function usePdfFirstPage(file: Blob | null, size: ThumbSize = "sm") {
+  const page = usePdfPage(file, 0, boxes[size].width);
+  return page === undefined ? undefined : (page?.url ?? null);
 }
 
 /**

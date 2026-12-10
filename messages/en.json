@@ -3127,6 +3127,7 @@
     "allPages": "All",
     "somePages": "Only some",
     "rangesSyntax": "Type pages or ranges separated by commas, for example 1-3, 5.",
+    "stampPreview": "Preview: {name}, page {page}",
     "pageHeadings": "Mark where each page starts",
     "pageHeading": "--- Page {n} ---",
     "cropMode": "How to crop",

@@ -6,10 +6,24 @@
 import { degrees, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { ConversionError } from "@/lib/convert-error";
 import type { Progress } from "./ops";
+import {
+  MAX_STAMP_TEXT,
+  NUMBER_COLOR,
+  pageNumberFontSize,
+  pageNumberOf,
+  pageNumberPlacement,
+  pageNumberText,
+  WATERMARK_MEASURE_SIZE,
+  watermarkFontSize,
+  watermarkOpacity,
+  watermarkPlacements,
+  type StampPosition,
+  type StampSize,
+  type WatermarkLayout,
+} from "./stamp-geometry";
 
-export type StampPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
-export type StampSize = "small" | "medium" | "large";
-export type WatermarkLayout = "diagonal" | "horizontal" | "tiled";
+export { MAX_STAMP_TEXT, pageNumberText };
+export type { StampPosition, StampSize, WatermarkLayout };
 
 /** Text drawn as an image: PNG bytes and its size in points. */
 export interface RenderedText {
@@ -41,11 +55,6 @@ export interface WatermarkOptions {
   /** 0-based pages to mark; all when omitted. */
   pages?: readonly number[];
 }
-
-export const MAX_STAMP_TEXT = 200;
-const NUMBER_SIZES: Record<StampSize, number> = { small: 9, medium: 11, large: 14 };
-/** Distance from the page edge to page numbers (about 1 cm). */
-const NUMBER_MARGIN = 28;
 
 async function load(bytes: Uint8Array) {
   try {
@@ -167,10 +176,6 @@ class Stamper {
 
 // --- Page numbers
 
-export function pageNumberText(template: string, n: number, total: number) {
-  return template.replace(/\{n\}/g, String(n)).replace(/\{total\}/g, String(total));
-}
-
 export const addPageNumbers = (bytes: Uint8Array, options: PageNumberOptions, render?: RenderText, onProgress?: Progress) =>
   guard(() => pageNumbers(bytes, options, render, onProgress));
 
@@ -180,18 +185,15 @@ async function pageNumbers(bytes: Uint8Array, options: PageNumberOptions, render
   const doc = await load(bytes);
   const stamper = new Stamper(doc, await doc.embedFont(StandardFonts.Helvetica), render);
   const pages = doc.getPages();
-  const first = options.skipFirst ? 1 : 0;
-  const total = options.start + pages.length - first - 1;
-  const size = NUMBER_SIZES[options.size];
-  const [vertical, horizontal] = options.position.split("-") as ["top" | "bottom", "left" | "center" | "right"];
-  for (let i = first; i < pages.length; i++) {
+  const size = pageNumberFontSize(options.size);
+  for (let i = 0; i < pages.length; i++) {
     const page = pages[i]!;
+    const number = pageNumberOf(i, pages.length, options);
+    if (!number) continue;
     const visual = visualPage(page);
-    const stamp = await stamper.stamp(pageNumberText(template, options.start + i - first, total), size, [0.15, 0.15, 0.15]);
-    const cx =
-      horizontal === "left" ? NUMBER_MARGIN + stamp.width / 2 : horizontal === "right" ? visual.width - NUMBER_MARGIN - stamp.width / 2 : visual.width / 2;
-    const cy = vertical === "bottom" ? NUMBER_MARGIN + stamp.height / 2 : visual.height - NUMBER_MARGIN - stamp.height / 2;
-    stamp.draw(page, placeBox(visual, stamp.width, stamp.height, cx, cy, 0), 1);
+    const stamp = await stamper.stamp(pageNumberText(template, number.n, number.total), size, NUMBER_COLOR);
+    const { cx, cy, angle } = pageNumberPlacement(visual, options.position, stamp.width, stamp.height);
+    stamp.draw(page, placeBox(visual, stamp.width, stamp.height, cx, cy, angle), 1);
     onProgress?.((i + 1) / pages.length);
   }
   return save(doc);
@@ -199,62 +201,28 @@ async function pageNumbers(bytes: Uint8Array, options: PageNumberOptions, render
 
 // --- Watermark
 
-/** Share of the page the text spans (diagonal / width), or its size against the short side when tiled. */
-const WATERMARK_SPAN: Record<StampSize, number> = { small: 0.45, medium: 0.65, large: 0.85 };
-const TILE_SIZE: Record<StampSize, number> = { small: 0.035, medium: 0.05, large: 0.075 };
-/** Tiled copies per page at most (tiny text on a huge page). */
-const MAX_TILES = 400;
-
 export const addWatermark = (bytes: Uint8Array, options: WatermarkOptions, render?: RenderText, onProgress?: Progress) =>
   guard(() => watermark(bytes, options, render, onProgress));
 
 async function watermark(bytes: Uint8Array, options: WatermarkOptions, render?: RenderText, onProgress?: Progress) {
   const text = options.text.trim().slice(0, MAX_STAMP_TEXT);
   if (!text) throw new ConversionError("invalidRequest");
-  const opacity = Math.min(1, Math.max(0.05, options.opacity));
+  const opacity = watermarkOpacity(options.opacity);
   const doc = await load(bytes);
   const stamper = new Stamper(doc, await doc.embedFont(StandardFonts.HelveticaBold), render);
   const pages = doc.getPages();
   const targets = options.pages ?? pages.map((_, i) => i);
-  // Measured once at 10 pt: the width scales with the size.
-  const unitWidth = await stamper.measure(text, 10);
+  // Measured once: the width scales with the size.
+  const unitWidth = await stamper.measure(text, WATERMARK_MEASURE_SIZE);
   for (const [done, index] of targets.entries()) {
     const page = pages[index];
     if (!page) continue;
     const visual = visualPage(page);
-    const short = Math.min(visual.width, visual.height);
-    if (options.layout === "tiled") {
-      const size = short * TILE_SIZE[options.size];
-      const stamp = await stamper.stamp(text, size, options.color);
-      const stepX = stamp.width + size * 2;
-      const stepY = size * 4;
-      // Cover the page's diagonal so the turned rows reach every corner.
-      const reach = Math.hypot(visual.width, visual.height);
-      const cols = Math.ceil(reach / stepX) + 1;
-      const rows = Math.ceil(reach / stepY) + 1;
-      if (cols * rows > MAX_TILES * 4) throw new ConversionError("invalidRequest");
-      const a = (30 * Math.PI) / 180;
-      let drawn = 0;
-      for (let r = -rows; r <= rows && drawn < MAX_TILES; r++) {
-        for (let c = -cols; c <= cols && drawn < MAX_TILES; c++) {
-          // Rows offset like bricks, laid along the 30° direction.
-          const u = (c + (r % 2 ? 0.5 : 0)) * stepX;
-          const v = r * stepY;
-          const cx = visual.width / 2 + u * Math.cos(a) - v * Math.sin(a);
-          const cy = visual.height / 2 + u * Math.sin(a) + v * Math.cos(a);
-          const margin = Math.max(stamp.width, stamp.height) / 2;
-          if (cx < -margin || cy < -margin || cx > visual.width + margin || cy > visual.height + margin) continue;
-          stamp.draw(page, placeBox(visual, stamp.width, stamp.height, cx, cy, 30), opacity);
-          drawn++;
-        }
-      }
-    } else {
-      const angle = options.layout === "diagonal" ? (Math.atan2(visual.height, visual.width) * 180) / Math.PI : 0;
-      const span = options.layout === "diagonal" ? Math.hypot(visual.width, visual.height) : visual.width;
-      const size = Math.min((span * WATERMARK_SPAN[options.size] * 10) / unitWidth, short * 0.4);
-      const stamp = await stamper.stamp(text, size, options.color);
-      stamp.draw(page, placeBox(visual, stamp.width, stamp.height, visual.width / 2, visual.height / 2, angle), opacity);
-    }
+    const size = watermarkFontSize(visual, options.layout, options.size, unitWidth);
+    const stamp = await stamper.stamp(text, size, options.color);
+    const placements = watermarkPlacements(visual, options.layout, size, stamp.width, stamp.height);
+    if (!placements) throw new ConversionError("invalidRequest");
+    for (const { cx, cy, angle } of placements) stamp.draw(page, placeBox(visual, stamp.width, stamp.height, cx, cy, angle), opacity);
     onProgress?.((done + 1) / targets.length);
   }
   return save(doc);

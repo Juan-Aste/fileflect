@@ -3127,6 +3127,7 @@
     "allPages": "Todas",
     "somePages": "Só algumas",
     "rangesSyntax": "Digite páginas ou intervalos separados por vírgulas, por exemplo 1-3, 5.",
+    "stampPreview": "Pré-visualização: {name}, página {page}",
     "pageHeadings": "Marcar o começo de cada página",
     "pageHeading": "--- Página {n} ---",
     "cropMode": "Como cortar",
