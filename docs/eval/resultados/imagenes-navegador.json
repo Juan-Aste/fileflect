@@ -1,0 +1,715 @@
+{
+  "family": "imagenes-navegador",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "compress-image",
+      "fixture": "photo.jpg",
+      "kind": "common",
+      "inputBytes": 176800,
+      "outcome": "ok",
+      "ms": 820,
+      "outputBytes": 13826,
+      "rssDeltaMb": 74.2,
+      "validation": {
+        "valid": true,
+        "detail": "1000×750 jpeg, 92% menos (176800 → 13826 B)"
+      }
+    },
+    {
+      "tool": "resize-image",
+      "fixture": "photo.jpg",
+      "kind": "common",
+      "inputBytes": 176800,
+      "outcome": "ok",
+      "ms": 681,
+      "outputBytes": 6036,
+      "rssDeltaMb": 59.9,
+      "validation": {
+        "valid": true,
+        "detail": "1000×750 → 400×300 (esperado 400×300), 6036 B"
+      }
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "photo.jpg",
+      "kind": "common",
+      "inputBytes": 176800,
+      "outcome": "ok",
+      "ms": 912,
+      "outputBytes": 20384,
+      "rssDeltaMb": 94.9,
+      "validation": {
+        "valid": true,
+        "detail": "1000×750 webp, 20384 B (entrada 176800 B)"
+      }
+    },
+    {
+      "tool": "convert-image→png",
+      "fixture": "photo.jpg",
+      "kind": "common",
+      "inputBytes": 176800,
+      "outcome": "ok",
+      "ms": 813,
+      "outputBytes": 1386436,
+      "rssDeltaMb": 102.9,
+      "validation": {
+        "valid": true,
+        "detail": "1000×750 png con alfa, 1386436 B (entrada 176800 B)"
+      }
+    },
+    {
+      "tool": "convert-image→avif",
+      "fixture": "photo.jpg",
+      "kind": "common",
+      "inputBytes": 176800,
+      "outcome": "ok",
+      "ms": 1361,
+      "outputBytes": 4583,
+      "rssDeltaMb": 122.9,
+      "validation": {
+        "valid": true,
+        "detail": "1000×750 heif, 4583 B (entrada 176800 B)"
+      }
+    },
+    {
+      "tool": "compress-image",
+      "fixture": "image.png",
+      "kind": "common",
+      "inputBytes": 22283,
+      "outcome": "ok",
+      "ms": 770,
+      "outputBytes": 1205,
+      "rssDeltaMb": 45.2,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 png, 95% menos (22283 → 1205 B)"
+      }
+    },
+    {
+      "tool": "resize-image",
+      "fixture": "image.png",
+      "kind": "common",
+      "inputBytes": 22283,
+      "outcome": "ok",
+      "ms": 656,
+      "outputBytes": 20158,
+      "rssDeltaMb": 39.2,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 → 160×120 (esperado 160×120, no amplía imágenes más chicas), 20158 B"
+      }
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "image.png",
+      "kind": "common",
+      "inputBytes": 22283,
+      "outcome": "ok",
+      "ms": 705,
+      "outputBytes": 1068,
+      "rssDeltaMb": 57.9,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 webp con alfa, 1068 B (entrada 22283 B)"
+      }
+    },
+    {
+      "tool": "convert-image→jpg",
+      "fixture": "image.png",
+      "kind": "common",
+      "inputBytes": 22283,
+      "outcome": "ok",
+      "ms": 615,
+      "outputBytes": 2051,
+      "rssDeltaMb": 50.5,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 jpeg, 2051 B (entrada 22283 B)"
+      }
+    },
+    {
+      "tool": "convert-image→avif",
+      "fixture": "image.png",
+      "kind": "common",
+      "inputBytes": 22283,
+      "outcome": "ok",
+      "ms": 1037,
+      "outputBytes": 1117,
+      "rssDeltaMb": 85.1,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 heif con alfa, 1117 B (entrada 22283 B)"
+      }
+    },
+    {
+      "tool": "compress-image",
+      "fixture": "image.webp",
+      "kind": "common",
+      "inputBytes": 998,
+      "outcome": "ok",
+      "ms": 612,
+      "outputBytes": 854,
+      "rssDeltaMb": 39.7,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 webp, 14% menos (998 → 854 B)"
+      }
+    },
+    {
+      "tool": "resize-image",
+      "fixture": "image.webp",
+      "kind": "common",
+      "inputBytes": 998,
+      "outcome": "ok",
+      "ms": 624,
+      "outputBytes": 1114,
+      "rssDeltaMb": 46.1,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 → 160×120 (esperado 160×120, no amplía imágenes más chicas), 1114 B"
+      }
+    },
+    {
+      "tool": "convert-image→png",
+      "fixture": "image.webp",
+      "kind": "common",
+      "inputBytes": 998,
+      "outcome": "ok",
+      "ms": 668,
+      "outputBytes": 25294,
+      "rssDeltaMb": 54.2,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 png con alfa, 25294 B (entrada 998 B)"
+      }
+    },
+    {
+      "tool": "convert-image→jpg",
+      "fixture": "image.webp",
+      "kind": "common",
+      "inputBytes": 998,
+      "outcome": "ok",
+      "ms": 570,
+      "outputBytes": 2115,
+      "rssDeltaMb": 52.2,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 jpeg, 2115 B (entrada 998 B)"
+      }
+    },
+    {
+      "tool": "convert-image→avif",
+      "fixture": "image.webp",
+      "kind": "common",
+      "inputBytes": 998,
+      "outcome": "ok",
+      "ms": 934,
+      "outputBytes": 1176,
+      "rssDeltaMb": 97.9,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 heif con alfa, 1176 B (entrada 998 B)"
+      }
+    },
+    {
+      "tool": "compress-image",
+      "fixture": "large-12mp.jpg",
+      "kind": "large",
+      "inputBytes": 8831017,
+      "outcome": "ok",
+      "ms": 6141,
+      "outputBytes": 3751395,
+      "rssDeltaMb": 717.6,
+      "validation": {
+        "valid": true,
+        "detail": "4000×3000 jpeg, 58% menos (8831017 → 3751395 B)"
+      }
+    },
+    {
+      "tool": "resize-image",
+      "fixture": "large-12mp.jpg",
+      "kind": "large",
+      "inputBytes": 8831017,
+      "outcome": "ok",
+      "ms": 1973,
+      "outputBytes": 1279,
+      "rssDeltaMb": 368.3,
+      "validation": {
+        "valid": true,
+        "detail": "4000×3000 → 400×300 (esperado 400×300), 1279 B"
+      }
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "large-12mp.jpg",
+      "kind": "large",
+      "inputBytes": 8831017,
+      "outcome": "ok",
+      "ms": 5064,
+      "outputBytes": 7436166,
+      "rssDeltaMb": 854.2,
+      "validation": {
+        "valid": true,
+        "detail": "4000×3000 webp, 7436166 B (entrada 8831017 B)"
+      }
+    },
+    {
+      "tool": "convert-image→png",
+      "fixture": "large-12mp.jpg",
+      "kind": "large",
+      "inputBytes": 8831017,
+      "outcome": "ok",
+      "ms": 5304,
+      "outputBytes": 48006728,
+      "rssDeltaMb": 1171.7,
+      "validation": {
+        "valid": true,
+        "detail": "4000×3000 png con alfa, 48006728 B (entrada 8831017 B)"
+      }
+    },
+    {
+      "tool": "compress-image",
+      "fixture": "photo-alpha.png",
+      "kind": "rare",
+      "inputBytes": 158242,
+      "outcome": "ok",
+      "ms": 938,
+      "outputBytes": 4589,
+      "rssDeltaMb": 44.3,
+      "validation": {
+        "valid": true,
+        "detail": "360×270 png, 97% menos (158242 → 4589 B)"
+      }
+    },
+    {
+      "tool": "resize-image",
+      "fixture": "photo-alpha.png",
+      "kind": "rare",
+      "inputBytes": 158242,
+      "outcome": "ok",
+      "ms": 640,
+      "outputBytes": 57295,
+      "rssDeltaMb": 47.7,
+      "validation": {
+        "valid": true,
+        "detail": "360×270 → 360×270 (esperado 360×270, no amplía imágenes más chicas), 57295 B"
+      }
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "photo-alpha.png",
+      "kind": "rare",
+      "inputBytes": 158242,
+      "outcome": "ok",
+      "ms": 776,
+      "outputBytes": 2666,
+      "rssDeltaMb": 68.4,
+      "validation": {
+        "valid": true,
+        "detail": "360×270 webp con alfa, 2666 B (entrada 158242 B)"
+      }
+    },
+    {
+      "tool": "convert-image→jpg",
+      "fixture": "photo-alpha.png",
+      "kind": "rare",
+      "inputBytes": 158242,
+      "outcome": "ok",
+      "ms": 595,
+      "outputBytes": 6787,
+      "rssDeltaMb": 65.7,
+      "validation": {
+        "valid": true,
+        "detail": "360×270 jpeg, 6787 B (entrada 158242 B)"
+      }
+    },
+    {
+      "tool": "convert-image→avif",
+      "fixture": "photo-alpha.png",
+      "kind": "rare",
+      "inputBytes": 158242,
+      "outcome": "ok",
+      "ms": 1272,
+      "outputBytes": 2762,
+      "rssDeltaMb": 101.3,
+      "validation": {
+        "valid": true,
+        "detail": "360×270 heif con alfa, 2762 B (entrada 158242 B)"
+      }
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "image.avif",
+      "kind": "rare",
+      "inputBytes": 1162,
+      "outcome": "ok",
+      "ms": 606,
+      "outputBytes": 1108,
+      "rssDeltaMb": 62.8,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 webp con alfa, 1108 B (entrada 1162 B)"
+      }
+    },
+    {
+      "tool": "convert-image→png",
+      "fixture": "image.avif",
+      "kind": "rare",
+      "inputBytes": 1162,
+      "outcome": "ok",
+      "ms": 602,
+      "outputBytes": 23906,
+      "rssDeltaMb": 54.4,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 png con alfa, 23906 B (entrada 1162 B)"
+      }
+    },
+    {
+      "tool": "convert-image→jpg",
+      "fixture": "image.avif",
+      "kind": "rare",
+      "inputBytes": 1162,
+      "outcome": "ok",
+      "ms": 548,
+      "outputBytes": 2107,
+      "rssDeltaMb": 59.6,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 jpeg, 2107 B (entrada 1162 B)"
+      }
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "photo.heic",
+      "kind": "rare",
+      "inputBytes": 590,
+      "outcome": "ok",
+      "ms": 829,
+      "outputBytes": 148,
+      "rssDeltaMb": 80.2,
+      "validation": {
+        "valid": true,
+        "detail": "120×80 webp, 148 B (entrada 590 B)"
+      }
+    },
+    {
+      "tool": "convert-image→png",
+      "fixture": "photo.heic",
+      "kind": "rare",
+      "inputBytes": 590,
+      "outcome": "ok",
+      "ms": 780,
+      "outputBytes": 1355,
+      "rssDeltaMb": 79.2,
+      "validation": {
+        "valid": true,
+        "detail": "120×80 png con alfa, 1355 B (entrada 590 B)"
+      }
+    },
+    {
+      "tool": "convert-image→jpg",
+      "fixture": "photo.heic",
+      "kind": "rare",
+      "inputBytes": 590,
+      "outcome": "ok",
+      "ms": 690,
+      "outputBytes": 626,
+      "rssDeltaMb": 78.4,
+      "validation": {
+        "valid": true,
+        "detail": "120×80 jpeg, 626 B (entrada 590 B)"
+      }
+    },
+    {
+      "tool": "convert-image→avif",
+      "fixture": "photo.heic",
+      "kind": "rare",
+      "inputBytes": 590,
+      "outcome": "ok",
+      "ms": 1070,
+      "outputBytes": 361,
+      "rssDeltaMb": 108.7,
+      "validation": {
+        "valid": true,
+        "detail": "120×80 heif, 361 B (entrada 590 B)"
+      }
+    },
+    {
+      "tool": "compress-image",
+      "fixture": "truncated.jpg",
+      "kind": "broken",
+      "inputBytes": 910,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 247,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "resize-image",
+      "fixture": "truncated.jpg",
+      "kind": "broken",
+      "inputBytes": 910,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 277,
+      "rssDeltaMb": 38.4
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "truncated.jpg",
+      "kind": "broken",
+      "inputBytes": 910,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 444,
+      "rssDeltaMb": 43
+    },
+    {
+      "tool": "convert-image→png",
+      "fixture": "truncated.jpg",
+      "kind": "broken",
+      "inputBytes": 910,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 320,
+      "rssDeltaMb": 46.9
+    },
+    {
+      "tool": "convert-image→avif",
+      "fixture": "truncated.jpg",
+      "kind": "broken",
+      "inputBytes": 910,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 242,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "compress-image",
+      "fixture": "truncated.png",
+      "kind": "broken",
+      "inputBytes": 11141,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 285,
+      "rssDeltaMb": 31.6
+    },
+    {
+      "tool": "resize-image",
+      "fixture": "truncated.png",
+      "kind": "broken",
+      "inputBytes": 11141,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 341,
+      "rssDeltaMb": 36.3
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "truncated.png",
+      "kind": "broken",
+      "inputBytes": 11141,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 361,
+      "rssDeltaMb": 56.1
+    },
+    {
+      "tool": "convert-image→jpg",
+      "fixture": "truncated.png",
+      "kind": "broken",
+      "inputBytes": 11141,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 330,
+      "rssDeltaMb": 54.6
+    },
+    {
+      "tool": "convert-image→avif",
+      "fixture": "truncated.png",
+      "kind": "broken",
+      "inputBytes": 11141,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 378,
+      "rssDeltaMb": 52.2
+    },
+    {
+      "tool": "compress-image",
+      "fixture": "garbage.png",
+      "kind": "broken",
+      "inputBytes": 528,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 310,
+      "rssDeltaMb": 31.9
+    },
+    {
+      "tool": "resize-image",
+      "fixture": "garbage.png",
+      "kind": "broken",
+      "inputBytes": 528,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 308,
+      "rssDeltaMb": 37.9
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "garbage.png",
+      "kind": "broken",
+      "inputBytes": 528,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 382,
+      "rssDeltaMb": 55.8
+    },
+    {
+      "tool": "convert-image→jpg",
+      "fixture": "garbage.png",
+      "kind": "broken",
+      "inputBytes": 528,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 314,
+      "rssDeltaMb": 46.2
+    },
+    {
+      "tool": "convert-image→avif",
+      "fixture": "garbage.png",
+      "kind": "broken",
+      "inputBytes": 528,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 344,
+      "rssDeltaMb": 47.4
+    },
+    {
+      "tool": "compress-image",
+      "fixture": "text-as.jpg",
+      "kind": "broken",
+      "inputBytes": 31,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 287,
+      "rssDeltaMb": 33
+    },
+    {
+      "tool": "resize-image",
+      "fixture": "text-as.jpg",
+      "kind": "broken",
+      "inputBytes": 31,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 331,
+      "rssDeltaMb": 37.6
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "text-as.jpg",
+      "kind": "broken",
+      "inputBytes": 31,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: webp no se ofrece para este archivo: text-as.jpg TXT 31 B",
+      "cleanError": true,
+      "ms": 76,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "convert-image→png",
+      "fixture": "text-as.jpg",
+      "kind": "broken",
+      "inputBytes": 31,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: png no se ofrece para este archivo: text-as.jpg TXT 31 B",
+      "cleanError": true,
+      "ms": 70,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "convert-image→avif",
+      "fixture": "text-as.jpg",
+      "kind": "broken",
+      "inputBytes": 31,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: avif no se ofrece para este archivo: text-as.jpg TXT 31 B",
+      "cleanError": true,
+      "ms": 76,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "compress-image",
+      "fixture": "empty.png",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: la página no ofrece el botón «Comprimir imágenes»: Comprimir imagen Reduce el peso de fotos JPG, PNG, WEBP y AVIF, o ajústalas a un peso exacto para un trámite. Se procesa",
+      "cleanError": true,
+      "ms": 5035,
+      "rssDeltaMb": 8.2
+    },
+    {
+      "tool": "resize-image",
+      "fixture": "empty.png",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: la página no muestra el campo de ancho: Redimensionar imagen Cambia el tamaño de tus imágenes en píxeles, en porcentaje o a las medidas de cada red social. Se p",
+      "cleanError": true,
+      "ms": 5032,
+      "rssDeltaMb": 8
+    },
+    {
+      "tool": "convert-image→webp",
+      "fixture": "empty.png",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: webp no se ofrece para este archivo: empty.png ? El archivo está vacío.",
+      "cleanError": true,
+      "ms": 75,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "convert-image→jpg",
+      "fixture": "empty.png",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: jpg no se ofrece para este archivo: empty.png ? El archivo está vacío.",
+      "cleanError": true,
+      "ms": 85,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "convert-image→avif",
+      "fixture": "empty.png",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: avif no se ofrece para este archivo: empty.png ? El archivo está vacío.",
+      "cleanError": true,
+      "ms": 79,
+      "rssDeltaMb": 0
+    }
+  ]
+}
