@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-12-11T11:25:25.080Z",
+  "node": "v22.23.5",
+  "fixture": "rare-nested.json generado con profundidad variable (families/datos.ts)",
+  "rows": [
+    {
+      "variant": "sitio (jsonToXml)",
+      "maxDepthOk": 98,
+      "errorAt150": "Error: Maximum nested tags exceeded"
+    },
+    {
+      "variant": "fast-xml-builder con maxNestedTags: 210",
+      "maxDepthOk": 208,
+      "msAtLimit": 23.2,
+      "outputValid": true
+    },
+    {
+      "variant": "fast-xml-builder con maxNestedTags: 1000",
+      "maxDepthOk": 998,
+      "msAtLimit": 2666.2,
+      "outputValid": true
+    },
+    {
+      "variant": "sitio (xmlToJson), vuelta",
+      "maxDepthOk": 99,
+      "note": "falla con invalidData (error limpio)"
+    },
+    {
+      "variant": "XMLParser con maxNestedTags: 1000",
+      "maxDepthOk": 999
+    },
+    {
+      "variant": "xmlbuilder2 5.1.1",
+      "maxDepthOk": 1561,
+      "msAtDepth1000": 101.3,
+      "msAt150": 2.9,
+      "outputValid": true
+    }
+  ]
+}

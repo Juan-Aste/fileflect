@@ -1,0 +1,487 @@
+{
+  "generatedAt": "2026-12-11T11:41:21.824Z",
+  "node": "v22.23.5",
+  "note": "percent = salida / entrada; pagesAndTextKept = pdf.js abre la salida con las mismas páginas y texto en la pág. 1 si el original tenía",
+  "rows": [
+    {
+      "fixture": "document.pdf",
+      "note": "3 páginas de texto (pdf-lib)",
+      "engine": "site",
+      "inputKb": 2,
+      "outputKb": 1,
+      "percent": 65,
+      "ms": 4,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "document.pdf",
+      "note": "3 páginas de texto (pdf-lib)",
+      "engine": "qpdf",
+      "inputKb": 2,
+      "outputKb": 2,
+      "percent": 68,
+      "ms": 50,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "document.pdf",
+      "note": "3 páginas de texto (pdf-lib)",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 2,
+      "outputKb": 2,
+      "percent": 92,
+      "ms": 73,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "document.pdf",
+      "note": "3 páginas de texto (pdf-lib)",
+      "engine": "ghostscript /ebook",
+      "inputKb": 2,
+      "outputKb": 6,
+      "percent": 273,
+      "ms": 356,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "document-images.pdf",
+      "note": "2 páginas con una foto JPG de 640×480",
+      "engine": "site",
+      "inputKb": 28,
+      "outputKb": 9,
+      "percent": 31,
+      "ms": 9,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "document-images.pdf",
+      "note": "2 páginas con una foto JPG de 640×480",
+      "engine": "qpdf",
+      "inputKb": 28,
+      "outputKb": 28,
+      "percent": 98,
+      "ms": 25,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "document-images.pdf",
+      "note": "2 páginas con una foto JPG de 640×480",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 28,
+      "outputKb": 28,
+      "percent": 100,
+      "ms": 3,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "document-images.pdf",
+      "note": "2 páginas con una foto JPG de 640×480",
+      "engine": "ghostscript /ebook",
+      "inputKb": 28,
+      "outputKb": 32,
+      "percent": 114,
+      "ms": 264,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "note": "300 páginas de texto denso",
+      "engine": "site",
+      "inputKb": 404,
+      "outputKb": 404,
+      "percent": 100,
+      "ms": 235,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "note": "300 páginas de texto denso",
+      "engine": "qpdf",
+      "inputKb": 404,
+      "outputKb": 396,
+      "percent": 98,
+      "ms": 244,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "note": "300 páginas de texto denso",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 404,
+      "outputKb": 770,
+      "percent": 190,
+      "ms": 355,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "note": "300 páginas de texto denso",
+      "engine": "ghostscript /ebook",
+      "inputKb": 404,
+      "outputKb": 198,
+      "percent": 49,
+      "ms": 3117,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "note": "12 fotos JPG de 3000×2000 (varios MB)",
+      "engine": "site",
+      "inputKb": 54707,
+      "outputKb": 3019,
+      "percent": 6,
+      "ms": 1660,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "note": "12 fotos JPG de 3000×2000 (varios MB)",
+      "engine": "qpdf",
+      "inputKb": 54707,
+      "outputKb": 54707,
+      "percent": 100,
+      "ms": 456,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "note": "12 fotos JPG de 3000×2000 (varios MB)",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 54707,
+      "outputKb": 54709,
+      "percent": 100,
+      "ms": 366,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "note": "12 fotos JPG de 3000×2000 (varios MB)",
+      "engine": "ghostscript /ebook",
+      "inputKb": 54707,
+      "outputKb": 4240,
+      "percent": 8,
+      "ms": 4922,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "scan.pdf",
+      "note": "una página que es solo una imagen, sin texto (escaneo)",
+      "engine": "site",
+      "inputKb": 5,
+      "outputKb": 4,
+      "percent": 78,
+      "ms": 11,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "scan.pdf",
+      "note": "una página que es solo una imagen, sin texto (escaneo)",
+      "engine": "qpdf",
+      "inputKb": 5,
+      "outputKb": 5,
+      "percent": 98,
+      "ms": 51,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "scan.pdf",
+      "note": "una página que es solo una imagen, sin texto (escaneo)",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 5,
+      "outputKb": 5,
+      "percent": 99,
+      "ms": 1,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "scan.pdf",
+      "note": "una página que es solo una imagen, sin texto (escaneo)",
+      "engine": "ghostscript /ebook",
+      "inputKb": 5,
+      "outputKb": 6,
+      "percent": 128,
+      "ms": 220,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "form-xfa.pdf",
+      "note": "formulario con XFA (variante poco común)",
+      "engine": "site",
+      "inputKb": 2,
+      "outputKb": 1,
+      "percent": 70,
+      "ms": 5,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "form-xfa.pdf",
+      "note": "formulario con XFA (variante poco común)",
+      "engine": "qpdf",
+      "inputKb": 2,
+      "outputKb": 1,
+      "percent": 75,
+      "ms": 43,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "form-xfa.pdf",
+      "note": "formulario con XFA (variante poco común)",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 2,
+      "outputKb": 2,
+      "percent": 96,
+      "ms": 2,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "form-xfa.pdf",
+      "note": "formulario con XFA (variante poco común)",
+      "engine": "ghostscript /ebook",
+      "inputKb": 2,
+      "outputKb": 5,
+      "percent": 293,
+      "ms": 199,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "form-sample.pdf",
+      "note": "formulario AcroForm de 2 páginas con todos los campos",
+      "engine": "site",
+      "inputKb": 13,
+      "outputKb": 8,
+      "percent": 63,
+      "ms": 28,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "form-sample.pdf",
+      "note": "formulario AcroForm de 2 páginas con todos los campos",
+      "engine": "qpdf",
+      "inputKb": 13,
+      "outputKb": 8,
+      "percent": 63,
+      "ms": 48,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "form-sample.pdf",
+      "note": "formulario AcroForm de 2 páginas con todos los campos",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 13,
+      "outputKb": 11,
+      "percent": 91,
+      "ms": 7,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "form-sample.pdf",
+      "note": "formulario AcroForm de 2 páginas con todos los campos",
+      "engine": "ghostscript /ebook",
+      "inputKb": 13,
+      "outputKb": 6,
+      "percent": 49,
+      "ms": 248,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "cmyk-photo.pdf",
+      "note": "foto 2400×1800 JPEG CMYK",
+      "engine": "site",
+      "inputKb": 1507,
+      "outputKb": 1507,
+      "percent": 100,
+      "ms": 11,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "cmyk-photo.pdf",
+      "note": "foto 2400×1800 JPEG CMYK",
+      "engine": "qpdf",
+      "inputKb": 1507,
+      "outputKb": 1507,
+      "percent": 100,
+      "ms": 36,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "cmyk-photo.pdf",
+      "note": "foto 2400×1800 JPEG CMYK",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 1507,
+      "outputKb": 1508,
+      "percent": 100,
+      "ms": 2,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "cmyk-photo.pdf",
+      "note": "foto 2400×1800 JPEG CMYK",
+      "engine": "ghostscript /ebook",
+      "inputKb": 1507,
+      "outputKb": 41,
+      "percent": 3,
+      "ms": 2740,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "predictor-photo.pdf",
+      "note": "foto 2400×1800 Flate con predictor PNG",
+      "engine": "site",
+      "inputKb": 2501,
+      "outputKb": 2501,
+      "percent": 100,
+      "ms": 10,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "predictor-photo.pdf",
+      "note": "foto 2400×1800 Flate con predictor PNG",
+      "engine": "qpdf",
+      "inputKb": 2501,
+      "outputKb": 4182,
+      "percent": 167,
+      "ms": 3529,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "predictor-photo.pdf",
+      "note": "foto 2400×1800 Flate con predictor PNG",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 2501,
+      "outputKb": 2501,
+      "percent": 100,
+      "ms": 3,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "predictor-photo.pdf",
+      "note": "foto 2400×1800 Flate con predictor PNG",
+      "engine": "ghostscript /ebook",
+      "inputKb": 2501,
+      "outputKb": 38,
+      "percent": 2,
+      "ms": 457,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "bilevel-scan.pdf",
+      "note": "escaneo A4 300 DPI de 1 bit, Flate",
+      "engine": "site",
+      "inputKb": 78,
+      "outputKb": 78,
+      "percent": 100,
+      "ms": 3,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "bilevel-scan.pdf",
+      "note": "escaneo A4 300 DPI de 1 bit, Flate",
+      "engine": "qpdf",
+      "inputKb": 78,
+      "outputKb": 78,
+      "percent": 99,
+      "ms": 127,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "bilevel-scan.pdf",
+      "note": "escaneo A4 300 DPI de 1 bit, Flate",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 78,
+      "outputKb": 79,
+      "percent": 100,
+      "ms": 1,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "bilevel-scan.pdf",
+      "note": "escaneo A4 300 DPI de 1 bit, Flate",
+      "engine": "ghostscript /ebook",
+      "inputKb": 78,
+      "outputKb": 67,
+      "percent": 85,
+      "ms": 224,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "merged-10x.pdf",
+      "note": "document-images.pdf unido 10 veces (imágenes repetidas)",
+      "engine": "site",
+      "inputKb": 268,
+      "outputKb": 80,
+      "percent": 30,
+      "ms": 77,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "merged-10x.pdf",
+      "note": "document-images.pdf unido 10 veces (imágenes repetidas)",
+      "engine": "qpdf",
+      "inputKb": 268,
+      "outputKb": 268,
+      "percent": 100,
+      "ms": 45,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "merged-10x.pdf",
+      "note": "document-images.pdf unido 10 veces (imágenes repetidas)",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 268,
+      "outputKb": 273,
+      "percent": 102,
+      "ms": 17,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "merged-10x.pdf",
+      "note": "document-images.pdf unido 10 veces (imágenes repetidas)",
+      "engine": "ghostscript /ebook",
+      "inputKb": 268,
+      "outputKb": 42,
+      "percent": 16,
+      "ms": 505,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "office-docx.pdf",
+      "note": "document.docx exportado con LibreOffice",
+      "engine": "site",
+      "inputKb": 19,
+      "outputKb": 17,
+      "percent": 91,
+      "ms": 24,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "office-docx.pdf",
+      "note": "document.docx exportado con LibreOffice",
+      "engine": "qpdf",
+      "inputKb": 19,
+      "outputKb": 17,
+      "percent": 89,
+      "ms": 51,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "office-docx.pdf",
+      "note": "document.docx exportado con LibreOffice",
+      "engine": "mupdf (sin pérdida)",
+      "inputKb": 19,
+      "outputKb": 19,
+      "percent": 97,
+      "ms": 8,
+      "pagesAndTextKept": true
+    },
+    {
+      "fixture": "office-docx.pdf",
+      "note": "document.docx exportado con LibreOffice",
+      "engine": "ghostscript /ebook",
+      "inputKb": 19,
+      "outputKb": 19,
+      "percent": 100,
+      "ms": 217,
+      "pagesAndTextKept": true
+    }
+  ]
+}

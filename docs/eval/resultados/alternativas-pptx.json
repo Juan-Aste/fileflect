@@ -1,0 +1,322 @@
+{
+  "generatedAt": "2026-12-11T11:46:36.954Z",
+  "node": "v22.23.5",
+  "note": "Muestra de 12 páginas repartidas; estimatedDeckMb = promedio × páginas (sin el XML del .pptx, que suma poco). El sitio midió 129,2 MB con large-300-pages.pdf a 150 DPI (pdf-imagenes.json).",
+  "rows": [
+    {
+      "fixture": "document-images.pdf",
+      "pages": 2,
+      "dpi": 150,
+      "encoder": "jpeg q90 (sitio)",
+      "sampledPages": 2,
+      "avgKbPerSlide": 67,
+      "estimatedDeckMb": 0.1
+    },
+    {
+      "fixture": "document-images.pdf",
+      "pages": 2,
+      "dpi": 150,
+      "encoder": "jpeg q75",
+      "sampledPages": 2,
+      "avgKbPerSlide": 31,
+      "estimatedDeckMb": 0.1
+    },
+    {
+      "fixture": "document-images.pdf",
+      "pages": 2,
+      "dpi": 150,
+      "encoder": "png gris sin pérdida",
+      "sampledPages": 2,
+      "avgKbPerSlide": 101,
+      "estimatedDeckMb": 0.2
+    },
+    {
+      "fixture": "document-images.pdf",
+      "pages": 2,
+      "dpi": 150,
+      "encoder": "png paleta 16 colores",
+      "sampledPages": 2,
+      "avgKbPerSlide": 77,
+      "estimatedDeckMb": 0.1
+    },
+    {
+      "fixture": "document-images.pdf",
+      "pages": 2,
+      "dpi": 110,
+      "encoder": "jpeg q90 (sitio)",
+      "sampledPages": 2,
+      "avgKbPerSlide": 41,
+      "estimatedDeckMb": 0.1
+    },
+    {
+      "fixture": "document-images.pdf",
+      "pages": 2,
+      "dpi": 110,
+      "encoder": "jpeg q75",
+      "sampledPages": 2,
+      "avgKbPerSlide": 21,
+      "estimatedDeckMb": 0
+    },
+    {
+      "fixture": "document-images.pdf",
+      "pages": 2,
+      "dpi": 110,
+      "encoder": "png gris sin pérdida",
+      "sampledPages": 2,
+      "avgKbPerSlide": 95,
+      "estimatedDeckMb": 0.2
+    },
+    {
+      "fixture": "document-images.pdf",
+      "pages": 2,
+      "dpi": 110,
+      "encoder": "png paleta 16 colores",
+      "sampledPages": 2,
+      "avgKbPerSlide": 43,
+      "estimatedDeckMb": 0.1
+    },
+    {
+      "fixture": "document-images.pdf",
+      "encoder": "LibreOffice impress_pdf_import → pptx",
+      "ms": 471,
+      "outputKb": 28,
+      "slides": 2,
+      "editableTextRuns": 4,
+      "mediaFiles": 1
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "pages": 300,
+      "dpi": 150,
+      "encoder": "jpeg q90 (sitio)",
+      "sampledPages": 12,
+      "avgKbPerSlide": 424,
+      "estimatedDeckMb": 124.3
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "pages": 300,
+      "dpi": 150,
+      "encoder": "jpeg q75",
+      "sampledPages": 12,
+      "avgKbPerSlide": 221,
+      "estimatedDeckMb": 64.8
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "pages": 300,
+      "dpi": 150,
+      "encoder": "png gris sin pérdida",
+      "sampledPages": 12,
+      "avgKbPerSlide": 305,
+      "estimatedDeckMb": 89.4
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "pages": 300,
+      "dpi": 150,
+      "encoder": "png paleta 16 colores",
+      "sampledPages": 12,
+      "avgKbPerSlide": 13,
+      "estimatedDeckMb": 3.9
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "pages": 300,
+      "dpi": 110,
+      "encoder": "jpeg q90 (sitio)",
+      "sampledPages": 12,
+      "avgKbPerSlide": 283,
+      "estimatedDeckMb": 82.8
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "pages": 300,
+      "dpi": 110,
+      "encoder": "jpeg q75",
+      "sampledPages": 12,
+      "avgKbPerSlide": 151,
+      "estimatedDeckMb": 44.2
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "pages": 300,
+      "dpi": 110,
+      "encoder": "png gris sin pérdida",
+      "sampledPages": 12,
+      "avgKbPerSlide": 214,
+      "estimatedDeckMb": 62.8
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "pages": 300,
+      "dpi": 110,
+      "encoder": "png paleta 16 colores",
+      "sampledPages": 12,
+      "avgKbPerSlide": 8,
+      "estimatedDeckMb": 2.4
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "encoder": "LibreOffice impress_pdf_import → pptx",
+      "ms": 18930,
+      "outputKb": 642,
+      "slides": 300,
+      "editableTextRuns": 16500,
+      "mediaFiles": 0
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "pages": 12,
+      "dpi": 150,
+      "encoder": "jpeg q90 (sitio)",
+      "sampledPages": 12,
+      "avgKbPerSlide": 914,
+      "estimatedDeckMb": 10.7
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "pages": 12,
+      "dpi": 150,
+      "encoder": "jpeg q75",
+      "sampledPages": 12,
+      "avgKbPerSlide": 457,
+      "estimatedDeckMb": 5.4
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "pages": 12,
+      "dpi": 150,
+      "encoder": "png gris sin pérdida",
+      "sampledPages": 12,
+      "avgKbPerSlide": 1908,
+      "estimatedDeckMb": 22.4
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "pages": 12,
+      "dpi": 150,
+      "encoder": "png paleta 16 colores",
+      "sampledPages": 12,
+      "avgKbPerSlide": 448,
+      "estimatedDeckMb": 5.2
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "pages": 12,
+      "dpi": 110,
+      "encoder": "jpeg q90 (sitio)",
+      "sampledPages": 12,
+      "avgKbPerSlide": 318,
+      "estimatedDeckMb": 3.7
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "pages": 12,
+      "dpi": 110,
+      "encoder": "jpeg q75",
+      "sampledPages": 12,
+      "avgKbPerSlide": 91,
+      "estimatedDeckMb": 1.1
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "pages": 12,
+      "dpi": 110,
+      "encoder": "png gris sin pérdida",
+      "sampledPages": 12,
+      "avgKbPerSlide": 791,
+      "estimatedDeckMb": 9.3
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "pages": 12,
+      "dpi": 110,
+      "encoder": "png paleta 16 colores",
+      "sampledPages": 12,
+      "avgKbPerSlide": 250,
+      "estimatedDeckMb": 2.9
+    },
+    {
+      "fixture": "scan.pdf",
+      "pages": 1,
+      "dpi": 150,
+      "encoder": "jpeg q90 (sitio)",
+      "sampledPages": 1,
+      "avgKbPerSlide": 34,
+      "estimatedDeckMb": 0
+    },
+    {
+      "fixture": "scan.pdf",
+      "pages": 1,
+      "dpi": 150,
+      "encoder": "jpeg q75",
+      "sampledPages": 1,
+      "avgKbPerSlide": 17,
+      "estimatedDeckMb": 0
+    },
+    {
+      "fixture": "scan.pdf",
+      "pages": 1,
+      "dpi": 150,
+      "encoder": "png gris sin pérdida",
+      "sampledPages": 1,
+      "avgKbPerSlide": 43,
+      "estimatedDeckMb": 0
+    },
+    {
+      "fixture": "scan.pdf",
+      "pages": 1,
+      "dpi": 150,
+      "encoder": "png paleta 16 colores",
+      "sampledPages": 1,
+      "avgKbPerSlide": 39,
+      "estimatedDeckMb": 0
+    },
+    {
+      "fixture": "scan.pdf",
+      "pages": 1,
+      "dpi": 110,
+      "encoder": "jpeg q90 (sitio)",
+      "sampledPages": 1,
+      "avgKbPerSlide": 22,
+      "estimatedDeckMb": 0
+    },
+    {
+      "fixture": "scan.pdf",
+      "pages": 1,
+      "dpi": 110,
+      "encoder": "jpeg q75",
+      "sampledPages": 1,
+      "avgKbPerSlide": 11,
+      "estimatedDeckMb": 0
+    },
+    {
+      "fixture": "scan.pdf",
+      "pages": 1,
+      "dpi": 110,
+      "encoder": "png gris sin pérdida",
+      "sampledPages": 1,
+      "avgKbPerSlide": 36,
+      "estimatedDeckMb": 0
+    },
+    {
+      "fixture": "scan.pdf",
+      "pages": 1,
+      "dpi": 110,
+      "encoder": "png paleta 16 colores",
+      "sampledPages": 1,
+      "avgKbPerSlide": 22,
+      "estimatedDeckMb": 0
+    },
+    {
+      "fixture": "scan.pdf",
+      "encoder": "LibreOffice impress_pdf_import → pptx",
+      "ms": 324,
+      "outputKb": 9,
+      "slides": 1,
+      "editableTextRuns": 0,
+      "mediaFiles": 1
+    }
+  ]
+}

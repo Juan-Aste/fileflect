@@ -4574,3 +4574,11 @@ FASE 20 TERMINADA
 - Hallazgos: ni Google ni Polly tienen es-AR; los presupuestos solo avisan, el corte real es `TTS_MONTHLY_CHAR_LIMIT`; grabar las voces del dispositivo a MP3 no es posible (Web Speech no expone el audio); Kokoro choca con la regla de licencias (espeak-ng, GPL).
 - No verificado: precio oficial de Azure (la página muestra «$-»; el valor sale de un tercero), lista oficial de voces de Azure, monto del prepago de Google en Argentina, cuotas de Cloud TTS, calidad en es-AR/pt-BR (sin medir), OpenAI/Deepgram/Cartesia, IVA a servicios digitales.
 - Para el dueño: decidir Azure o Google y si acepta dar tarjeta. Duración ~15 min. Siguiente: 21.6 (Opus).
+
+## 2026-12-11 — Fase 21, tarea 21.6a hecha (Opus, delegada; verificó Sonnet)
+- Partí 21.6 en 21.6a (alternativas para las herramientas regulares) y 21.6b (comparación con iLovePDF/Smallpdf/CloudConvert, queda para la próxima). Solo docs y scripts: sin cambios en `src/` ni `package.json`; `eslint scripts/eval` limpio; sin build/e2e/revisión.
+- Informe `docs/eval/alternativas.md` (207 líneas), scripts en `scripts/eval/alt/` y JSON crudos en `docs/eval/resultados/alternativas-*.json`.
+- Hallazgos medidos: DXF → PDF se arregla mandando `pushOperators` en tandas de 5.000 (20.000 a 200.000 líneas, 1,5 s); JSON → XML falla por `maxNestedTags: 100` de `fast-xml-builder` (límite real 98 niveles, el `MAX_DEPTH` de 200 nunca actúa); Markdown → HTML: DOMPurify es 5,9 de 7,4 s en Chromium (markdown-it y micromark no sirven); PDF a PowerPoint con PNG de paleta en páginas de texto: ~124 MB → ~3,9 MB estimado; OCR: el sitio usa `best_int` (no `fast`), ampliar imágenes chicas sube el parecido de 65,9 % a 82,7 %.
+- Comprimir PDF: Ghostscript WASM (AGPL) es la única que trata CMYK/predictor, pero pesa 16 MB y es de 2022; se recomienda extender el motor propio (M, sin prototipo). Comprimir video: solo análisis de código (no medido).
+- No verificado: Comprimir video en Chromium, PaddleOCR (modelo sin datos de entrenamiento documentados), memoria real en celular, PDF solo sintéticos.
+- Para el dueño: decidir si Markdown → HTML puede escapar el HTML crudo (sin DOMPurify) y si acepta LibreOffice en servidor para PDF a PowerPoint editable. Candidatos fáciles a Fase 22: DXF → PDF en tandas y `maxNestedTags` en JSON → XML. Duración ~40 min. Siguiente: 21.6b (Opus).
