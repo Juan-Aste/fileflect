@@ -14,7 +14,7 @@ Caveats generales: los tiempos y la memoria del banco de Node (`rssDeltaMb`) son
 
 | Herramienta | Calificación | Motivo en una línea |
 |---|---|---|
-| Unir PDF (`merge-pdf`) | bien | Salida válida en 9/9 archivos; 600 págs. en 0,3 s; con roto da el mensaje genérico (ver hallazgo 3) |
+| Unir PDF (`merge-pdf`) | bien | Salida válida en 9/9 archivos; 600 págs. en 0,3 s; con un PDF roto dice «dañado o incompleto» (hallazgo 3, arreglado en la Fase 22.5) |
 | Dividir PDF (`split-pdf`) | bien | 300 archivos de 1 pág. en 0,2 s; 12 fotos de 56 MB en 0,17 s |
 | Rotar PDF (`rotate-pdf`) | bien | Rotación aplicada en todas las páginas de los 5 PDF válidos; 56 MB en 0,15 s |
 | Organizar PDF (`organize-pdf`) | bien | Mismo resultado; mantiene el tamaño del original |
@@ -49,7 +49,8 @@ Caveats generales: los tiempos y la memoria del banco de Node (`rssDeltaMb`) son
 - Límite del motor, visto en el código (`sourceImage` en `src/lib/pdf/compress.ts`): solo toca imágenes **de 8 bits por componente, RGB o gris** con filtro DCT o Flate **sin predictor**. Quedan sin tocar CMYK, Indexed/paleta, máscaras, imágenes de 1 bit (el formato típico de un escaneo en blanco y negro), JPEG2000, JBIG2/CCITT y los Flate con predictor (los que escriben muchos programas de oficina). Hay que medir el efecto con un PDF real de cada tipo: ningún archivo de prueba actual los tiene (`scan.pdf` es JPEG de 320×240; salió a 78 %).
 - Compromiso a tener presente: «Recomendado» (1600 px, calidad 65) y «Fuerte» (1100 px, calidad 45) son con pérdida; solo se midió «Recomendado».
 
-### 3. Errores crudos con PDF roto: el mensaje depende de la herramienta (regular en esto, no en lo demás)
+### 3. Errores crudos con PDF roto: el mensaje depende de la herramienta (arreglado en la Fase 22.5, 2026-12-11)
+- **Después del arreglo:** `load` de `src/lib/pdf/ops.ts` (Unir, Dividir, Rotar, Organizar, Eliminar, Extraer) y `compressPdf` convierten cualquier fallo de pdf-lib en `ConversionError('fileDamaged')`, y PDF a PowerPoint hace lo mismo con pdf.js. Con el banco vuelto a correr (`pdf.json`), los dos PDF rotos dan `fileDamaged` con `cleanError: true` en todas las herramientas de pdf-lib; PDF a texto sigue lanzando `InvalidPDFException` en el banco de Node, pero la pantalla ya lo traduce (`openOrFail`). Tests: `ops.test.ts` («damaged PDFs») y 3 e2e en `pdf-tools.spec.ts`. Lo que sigue es el hallazgo original.
 - En el banco de Node, con `broken-truncated.pdf` y `broken-garbage.pdf`: Unir, Dividir, Rotar, Organizar y Comprimir lanzan errores crudos de pdf-lib (`Failed to parse PDF document…`, `Cannot read properties of undefined (reading 'Pages')`); PDF a texto lanza `InvalidPDFException`; Numerar, Marca de agua y Recortar ya lanzan el `ConversionError` `fileDamaged`.
 - En la interfaz: `errorCode()` (`src/lib/convert-error.ts`) convierte cualquier error que no sea de nuestra clase en `conversionFailed` → «No se pudo convertir este archivo.», menos útil que «El archivo está dañado o incompleto. Prueba con otra copia.». Dividir, Rotar/Organizar/Eliminar/Extraer, Comprimir, Editar, Firmar y Rellenar revisan el archivo al elegirlo (`useSinglePdf`) y muestran «No se pudo leer este PDF. ¿Está dañado o protegido con contraseña?»; **Unir, Numerar, Marca de agua, Recortar y PDF a texto no revisan antes** y muestran el mensaje genérico (o `fileDamaged` los tres que ya lo lanzan).
 - Los e2e (`pdf-tools.spec.ts`, «corrupt inputs end in a visible error») confirman que en todos los casos hay un mensaje visible y nunca un archivo de salida. No hay cuelgues ni salidas corruptas: es solo un mensaje menos claro.

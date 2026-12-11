@@ -40,7 +40,8 @@ Nada salió **mal** ni se encontró una salida corrupta, un cuelgue o un resulta
 - El validador solo confirma que el PDF abre, tiene páginas y texto. Un Word con tablas, columnas, encabezados, fuentes que no están instaladas (Calibri, Arial) o un PowerPoint con SmartArt puede salir con otro aspecto que en Microsoft Office; eso es propio de LibreOffice y no se vio con los archivos de prueba porque son simples (1–2 páginas con texto).
 - Falta: 5–10 documentos reales redistribuibles (plantillas con licencia libre) y comparar a ojo con capturas. Para 21.6, ver si el servicio ya tiene las fuentes métricamente compatibles (Liberation, Carlito, Caladea) instaladas, algo que no se pudo comprobar sin el servicio.
 
-### 3. Dos mensajes poco claros en Crear EPUB
+### 3. Dos mensajes poco claros en Crear EPUB (el primero, arreglado en la Fase 22.5, 2026-12-11)
+- **Después del arreglo:** un HTML sin contenido lanza el código nuevo `noBookContent` («No encontramos texto para el libro…», ×5 idiomas) en vez de `invalidData`; test unitario y e2e. El segundo punto (archivo vacío) sigue sin verificar en pantalla. Lo que sigue es el hallazgo original.
 - Un HTML con solo `<script>` (`script-only.html`) muestra «No pudimos leer el contenido. Revisa que el formato sea válido (comillas, comas y llaves).» (`messages/es.json:215`, clave `invalidData`): es el texto de los formatos de datos (JSON/YAML), no corresponde a un libro. Es un caso raro, pero el mensaje confunde.
 - Un `.md` vacío (0 bytes): el banco no encontró el botón «Crear EPUB» y esperó 5 s. Por el código, el selector de archivos rechaza los archivos vacíos con «El archivo está vacío» (`shell/state.ts:42`, `FileList.tsx:117`). **No lo verifiqué en pantalla**: el banco no leyó ese aviso, por lo que no se debe dar por faltante hasta mirar una captura (igual criterio que en `docs/eval/imagenes.md`).
 

@@ -49,7 +49,8 @@ Nada salió **mal**: ninguna salida corrupta ni cuelgue con un archivo sano, y t
 ### 3. Dos avisos de ffmpeg en timestamps
 - `change-video-speed` con `video-60fps.webm` y `trim-video` con `video.mkv` produjeron salidas que decodifican, pero ffmpeg avisa «Application provided invalid, non monotonically increasing dts to muxer in stream 0» (el banco las marca `valid: false` por regla). Son clips de 1–2 s: el aviso sugiere una marca de tiempo repetida en el primer o último cuadro. No se miró si la imagen o el sonido quedan afectados (no hay comparación cuadro a cuadro); falta reproducirlo con un clip real de 60 fps y un MKV de pantalla.
 
-### 4. Un mensaje engañoso con M4A cortado
+### 4. Un mensaje engañoso con M4A cortado (arreglado en la Fase 22.5, 2026-12-11)
+- **Después del arreglo:** `src/lib/audio/mp4.ts` (`isIncompleteMp4`) mira las cajas de primer nivel y, si falta una `moov` completa, el mensaje es «dañado o incompleto» en vez de «sin pista de audio» (test unitario con `audio-truncated.m4a` y e2e de Convertir audio). No se volvió a correr el banco de navegador completo de audio (~25 min); lo cubre el e2e. Lo que sigue es el hallazgo original.
 - `audio-truncated.m4a` muestra «This file has no audio track.» en las 6 herramientas (en español, «No tiene pista de audio»): el archivo sí tenía audio, está cortado. Los otros cortados (AIFF, MP4) dicen «dañado o incompleto». Es un mensaje equivocado, no un cuelgue.
 - `not-audio.mp3` (texto con extensión .mp3) dice «This format can't be converted this way» (correcto pero técnico). Con archivos rotos, Recortar tarda 20 s en el banco porque espera los campos de tiempo que nunca aparecen; la página ya mostró el mensaje en menos de 0,5 s.
 
