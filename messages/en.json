@@ -261,8 +261,8 @@
     "modelFbxVersion": "This FBX is older than version 7.0 (2011), which we can't read. Export it again as FBX 7.x (binary or ASCII).",
     "dxfEmpty": "This DXF has nothing visible to draw in model space: it may be empty, have every layer turned off or use only entities we don't draw.",
     "dxfTooComplex": "This DXF is too complex to draw in the browser: it goes over 5 million points, nests blocks more than 16 levels deep (or a block inserts itself) or repeats a block more than 10,000 times.",
-    "ttsDailyLimit": "You reached today's limit for the cloud AI voice. You can keep going with your device's voices or private mode.",
-    "ttsMonthlyLimit": "The cloud AI voice is not available for the rest of this month. You can keep going with your device's voices or private mode.",
+    "ttsDailyLimit": "You reached today's limit for the cloud AI voice. You can keep going with your device's voices.",
+    "ttsMonthlyLimit": "The cloud AI voice is not available for the rest of this month. You can keep going with your device's voices.",
     "ttsTokenExpired": "The page was open for a long time. Please try again."
   },
   "Tools": {
@@ -1863,23 +1863,23 @@
     },
     "text-to-speech": {
       "title": "Text to speech",
-      "description": "Paste text or open a file and listen to it with pause and the speed you choose, or download it as MP3 with an AI voice, in your browser.",
+      "description": "Paste text or open a file and listen to it with pause and the speed you choose, in your browser.",
       "searchTerms": "TTS read aloud reader narrator voice reader speech synthesis AI voice",
       "action": "Read aloud",
-      "about": "Type or paste text, or open a TXT, Markdown, HTML, text PDF, Word (DOCX) or EPUB file or a photo of a document, and listen to it read aloud. You can pause, go back to the previous sentence, skip to the next one and choose the speed, from 0.5× to 2×. The sentence being read is highlighted so you can follow along. By default it reads at once with the best voice on your device. When available, the \"AI voice (cloud)\" sounds more natural, also in Chinese, and lets you download an MP3: the text is sent to Google to generate the voice, and we don't keep it. \"Private mode\" uses an AI voice (Supertonic 3) that runs in your browser: the text never leaves your device. The file is always read in your browser: it is never uploaded to a server.",
+      "about": "Type or paste text, or open a TXT, Markdown, HTML, text PDF, Word (DOCX) or EPUB file or a photo of a document, and listen to it read aloud. You can pause, go back to the previous sentence, skip to the next one and choose the speed, from 0.5× to 2×. The sentence being read is highlighted so you can follow along. By default it reads at once with the best voice on your device. When available, the \"AI voice (cloud)\" sounds more natural, also in Chinese, and lets you download an MP3: the text is sent to Google to generate the voice, and we don't keep it. The file is always read in your browser: it is never uploaded to a server.",
       "faq": {
         "q1": "Is my text uploaded to a server?",
-        "a1": "The file isn't: it is read and its text extracted in your browser. The text depends on the voice you choose. With \"Listen\" (device voices) it is read on your device; only voices marked \"online\" (such as Google or Microsoft voices in Chrome and Edge) send the text to that provider. With \"AI voice (cloud)\", each sentence goes through our server to Google Cloud to generate the audio: we neither store nor log the text or the audio, we only count how many characters are used. In \"Private mode\" the AI voice generates the audio on your device and the text never leaves it: the only download is the model files, the first time.",
+        "a1": "The file isn't: it is read and its text extracted in your browser. The text depends on the voice you choose. With \"Listen\" (device voices) it is read on your device; only voices marked \"online\" (such as Google or Microsoft voices in Chrome and Edge) send the text to that provider. With \"AI voice (cloud)\", each sentence goes through our server to Google Cloud to generate the audio: we neither store nor log the text or the audio, we only count how many characters are used.",
         "q2": "Which files can I open?",
         "a2": "TXT, Markdown, HTML, PDFs with text, Word (DOCX), EPUB and photos or scans (JPG, PNG, WEBP, TIFF, HEIC…), whose text is recognized with OCR. Up to 50,000 characters per reading; longer text is cut and we tell you.",
         "q3": "Which languages does it read?",
-        "a3": "We detect the language of the text (Spanish, English, Portuguese, French or Chinese) and pick a voice for it; you can change the language and the voice. The \"AI voice (cloud)\" has voices in all five languages, Chinese included. \"Private mode\" is available in Spanish, English, Portuguese and French. Device voices depend on your system and browser.",
-        "q4": "What's the difference between \"Listen\", \"AI voice (cloud)\" and \"Private mode\"?",
-        "a4": "\"Listen\" uses your system's or browser's voices: it starts at once and downloads nothing; we pick the most natural one you have (such as Edge's \"Natural\" voices), but quality varies and they can't be saved as a file. \"AI voice (cloud)\", when available, uses Google's WaveNet voices: it sounds more natural, starts in a second or two and can make an MP3; it has a daily character limit and the text is sent to Google. \"Private mode\" uses the Supertonic 3 AI voice in your browser: the text never leaves your device, but the first time it downloads the model, 200 to 400 MB depending on the server (the tool shows the size before starting; then it stays saved) and it generates the audio with your device's processor, slower on a phone. Before downloading you can listen to a sample of each voice.",
+        "a3": "We detect the language of the text (Spanish, English, Portuguese, French or Chinese) and pick a voice for it; you can change the language and the voice. The \"AI voice (cloud)\", when available, has voices in all five languages, Chinese included. Device voices depend on your system and browser.",
+        "q4": "What's the difference between \"Listen\" and \"AI voice (cloud)\"?",
+        "a4": "\"Listen\" uses your system's or browser's voices: it starts at once and downloads nothing; we pick the most natural one you have (such as Edge's \"Natural\" voices), but quality varies and they can't be saved as a file. \"AI voice (cloud)\", when available, uses Google's WaveNet voices: it sounds more natural, starts in a second or two and can make an MP3; it has a daily character limit and the text is sent to Google. Without the cloud voice the \"Download MP3\" button is not shown: MP3 download is coming soon.",
         "q5": "How do I download the reading as MP3?",
-        "a5": "Press \"Download MP3\". If the \"AI voice (cloud)\" is available, the MP3 is put together in your browser from the sentences it returns; if not, or if you chose \"Private mode\", it is generated sentence by sentence on your device with the Supertonic 3 AI voice (on phones, up to 3,000 characters, about 4 minutes of audio). There is a progress bar and a cancel button, and the file is named after the document's title or the first words of the text.",
+        "a5": "Press \"Download MP3\" (it appears when the \"AI voice (cloud)\" is available): the MP3 is put together in your browser from the sentences the cloud voice returns. There is a progress bar and a cancel button, and the file is named after the document's title or the first words of the text. If the button isn't there, MP3 download is coming soon.",
         "q6": "Can I publish audio made with the AI voice?",
-        "a6": "Yes, but the model's license (OpenRAIL-M) requires saying that it is an AI-generated voice and forbids using it to, among other things, impersonate people, defame, harass or spread false information to harm others. The full restrictions are in our Terms and in the model's license, linked next to the download button."
+        "a6": "The audio you generate is yours and you are responsible for how it is used. If you publish it, say that it is an AI-generated voice, and don't use it to impersonate people, defame, harass or spread false information."
       }
     },
     "audio-to-text": {
@@ -2208,7 +2208,7 @@
             "Files that are processed on our server are deleted within 1 hour at most. We don't look at them or keep them.",
             "We don't sell your data.",
             "We never store the name or content of your files.",
-            "\"Text to speech\" processes the text on your device with your device's voices and private mode. If you choose \"AI voice (cloud)\", the text is sent to Google to generate the voice, and we don't keep it. Browser voices marked \"online\" also send it to their provider."
+            "\"Text to speech\" processes the text on your device with your device's voices. If you choose \"AI voice (cloud)\", the text is sent to Google to generate the voice, and we don't keep it. Browser voices marked \"online\" also send it to their provider."
           ]
         },
         {
@@ -2275,8 +2275,8 @@
             "Resend (USA): sends the email with your sign-in link.",
             "Google (USA): Google sign-in, if you choose it; and Google AdSense, which shows ads (see section 6).",
             "Google Cloud (USA): if you choose \"AI voice (cloud)\" in \"Text to speech\" (or download the MP3 with it), Google Cloud Text-to-Speech receives the text of each sentence, the voice and the speed, and returns the audio. The request comes from our server, so Google does not receive your IP or your account. We don't keep the text or the audio.",
-            "Hugging Face (USA): if you choose the AI voice of \"Text to speech\" or use \"Audio to text\", your browser downloads the model files (once per model) from our storage on Cloudflare R2 (Cloudflare, USA) or, if it is unavailable, from Hugging Face. As with any download, whoever serves the file receives your IP address and technical browser data; your text and your audio are not sent.",
-            "\"Online\" voices of your browser (such as Google in Chrome or Microsoft in Edge): if one of them is used in \"Text to speech\" (the reader picks it first when it is the most natural voice available; you can switch to another), the browser sends the text to that provider to generate the audio, under that provider's privacy policy. The browser offers them, not us, and we mark them \"online\"; the other voices and the AI voice read on your device."
+            "Hugging Face (USA): if you use \"Audio to text\", your browser downloads the model files (once per model) from our storage on Cloudflare R2 (Cloudflare, USA) or, if it is unavailable, from Hugging Face. As with any download, whoever serves the file receives your IP address and technical browser data; your audio is not sent.",
+            "\"Online\" voices of your browser (such as Google in Chrome or Microsoft in Edge): if one of them is used in \"Text to speech\" (the reader picks it first when it is the most natural voice available; you can switch to another), the browser sends the text to that provider to generate the audio, under that provider's privacy policy. The browser offers them, not us, and we mark them \"online\"; the other voices read on your device."
           ],
           "proItems": [
             "Mercado Pago (Argentina and the region): processes Pro plan payments. It receives your payment details directly; we don't."
@@ -2306,7 +2306,7 @@
             "Auth.js session cookies: keep you signed in.",
             "Browser local storage: remembers the light or dark theme.",
             "Browser local storage: in \"Text to speech\", the speed, kind of voice and voice you chose.",
-            "Browser cache: the AI voice's model files (200 to 400 MB), so they aren't downloaded again. You can delete them by clearing this site's data in your browser."
+            "Browser cache: the model files of \"Audio to text\" and \"Enhance photo\", so they aren't downloaded again. You can delete them by clearing this site's data in your browser."
           ],
           "proItems": [
             "Country cookie: remembers the country chosen for pricing (1 year)."
@@ -2412,30 +2412,6 @@
           ],
           "after": [
             "We may limit, suspend or close access for anyone who breaks these rules, and cooperate with the authorities when the law requires it."
-          ]
-        },
-        {
-          "heading": "AI voice of the read-aloud tool",
-          "body": [
-            "The AI voice of \"Text to speech\" uses the Supertonic 3 model by Supertone Inc., which your browser downloads and runs on your device. The model is distributed under the BigScience OpenRAIL-M license (copy at https://fileflect.com/licenses/BigScience-OpenRAIL-M.txt) and is subject to its use restrictions. By using the AI voice you agree to comply with them: you may not use the model or its derivatives:"
-          ],
-          "items": [
-            "in any way that violates any applicable national, federal, state, local or international law or regulation;",
-            "for the purpose of exploiting, harming or attempting to exploit or harm minors in any way;",
-            "to generate or disseminate verifiably false information and/or content with the purpose of harming others;",
-            "to generate or disseminate personal identifiable information that can be used to harm an individual;",
-            "to generate or disseminate information and/or content and place it in any context (e.g. a bot generating posts) without expressly and intelligibly disclaiming that it is machine generated;",
-            "to defame, disparage or otherwise harass others;",
-            "to impersonate or attempt to impersonate (e.g. deepfakes) others without their consent;",
-            "for fully automated decision making that adversely impacts an individual's legal rights or otherwise creates or modifies a binding, enforceable obligation;",
-            "for any use intended to or which has the effect of discriminating against or harming individuals or groups based on online or offline social behavior or known or predicted personal or personality characteristics;",
-            "to exploit any of the vulnerabilities of a specific group of persons based on their age, social, physical or mental characteristics, in order to materially distort the behavior of a person pertaining to that group in a manner that causes or is likely to cause that person or another person physical or psychological harm;",
-            "for any use intended to or which has the effect of discriminating against individuals or groups based on legally protected characteristics or categories;",
-            "to provide medical advice and medical results interpretation;",
-            "to generate or disseminate information for the purpose to be used for administration of justice, law enforcement, immigration or asylum processes, such as predicting an individual will commit fraud/crime."
-          ],
-          "after": [
-            "In particular, if you publish or share the audio, say that it is an AI-generated voice. The audio you generate is yours and you are responsible for how you use it; neither Supertone nor we claim rights over it. We may limit access to the AI voice for anyone who breaks these restrictions."
           ]
         },
         {
@@ -3712,7 +3688,7 @@
     "gplHeading": "GPL and AGPL components",
     "gplIntro": "These components are used under the GNU General Public License (GPL) or the GNU Affero General Public License (AGPL). Fileflect as a whole is distributed under the AGPL-3.0 or later. Each one links the exact source code of the version we use and how it is built.",
     "enginesHeading": "Bundled engines and data",
-    "enginesIntro": "Libraries compiled to WebAssembly that ship inside the packages below, our own libarchive build, the models we serve from our domain and the AI voice of \"Text to speech\" (code ported from the Supertonic SDK, MIT, and the Supertonic 3 model, which your browser downloads from Hugging Face, or a copy with float16 weights from our model server, only if you choose that voice; its OpenRAIL-M license is linked).",
+    "enginesIntro": "Libraries compiled to WebAssembly that ship inside the packages below, our own libarchive build and the models we serve from our domain.",
     "servicesHeading": "Server services",
     "servicesIntro": "Programs that run separately on our server (not distributed with Fileflect): they convert office documents and store account data.",
     "packagesHeading": "JavaScript packages ({count})",
@@ -3784,37 +3760,19 @@
     "noTextInFile": "We found no text to read in this file.",
     "engine": "Kind of voice",
     "engineDevice": "Listen (device voices)",
-    "engineAi": "Private mode (AI voice on your device)",
     "engineCloud": "AI voice (cloud)",
-    "engineAiHint": "Private mode: the text never leaves your device. The AI voice (Supertonic 3) downloads once (about {size}) and generates the audio on your device; it can also make an MP3.",
-    "aiNoChinese": "The AI voice isn't available in Chinese: the text is read with the device voices.",
     "aiVoiceFemale": "Female {n}",
     "aiVoiceMale": "Male {n}",
-    "aiSamplesTitle": "Listen to the AI voices before downloading",
-    "aiSamplesNote": "Short recordings of each voice. All voices use the same model: the download is the same for any of them (about {size}) and happens only once, when you play the text or download the MP3 with the AI voice.",
     "aiSamplePlay": "Play sample: {voice}",
-    "aiSampleStop": "Stop sample: {voice}",
-    "aiSampleError": "The sample couldn't be played. Try again.",
     "aiRecommended": "Recommended",
-    "aiVoiceChoose": "Choose",
-    "aiVoiceChosen": "Chosen",
-    "aiConfirm": "The AI voice needs to download about {size} from {source, select, own {our model server} other {Hugging Face}}. Only the first time: it stays saved in your browser. Your text isn't sent: only the model files are downloaded.",
-    "aiConfirmPhone": "On a phone, Wi-Fi is best; generation is slower and uses a lot of memory.",
-    "aiDownload": "Download the AI voice",
-    "aiDownloading": "Downloading the AI voice…",
     "aiGenerating": "Generating the voice…",
-    "aiSpeechError": "The AI voice couldn't be generated. Try again or use the device voices.",
     "downloadMp3": "Download MP3",
     "mp3Generating": "Generating the MP3: sentence {current} of {total}",
-    "mp3Hint": "The MP3 is generated with the AI voice (Supertonic 3) on your device. If you publish the audio, say that it is an AI-generated voice.",
-    "mp3NoChinese": "MP3 download uses the AI voice, which isn't available in Chinese.",
-    "aiLicense": "Model license (OpenRAIL-M)",
-    "mp3TooLongMobile": "On a phone the MP3 can have up to {max} characters. Shorten the text or make the MP3 on a computer.",
     "mp3Done": "MP3 ready: {name}",
     "cloudNotice": "AI voice (cloud): your text is sent to Google to generate the voice, and we don't keep it.",
-    "cloudUnavailable": "The cloud AI voice is not available for the rest of this month. You can use your device's voices or private mode.",
-    "aiNoChineseCloud": "Private mode is not available in Chinese: use your device's voices or the cloud AI voice.",
-    "mp3HintCloud": "The MP3 is made with the cloud AI voice (Google Cloud): your text is sent to Google, and we don't keep it. If you publish the audio, say that it is an AI-generated voice."
+    "cloudUnavailable": "The cloud AI voice is not available for the rest of this month. You can use your device's voices.",
+    "mp3HintCloud": "The MP3 is made with the cloud AI voice (Google Cloud): your text is sent to Google, and we don't keep it. If you publish the audio, say that it is an AI-generated voice.",
+    "mp3Soon": "MP3 download is coming soon."
   },
   "PdfExcelTool": {
     "reading": "Looking for tables in the PDF…",

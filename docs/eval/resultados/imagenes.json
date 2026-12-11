@@ -1,0 +1,453 @@
+{
+  "family": "imagenes",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "remove-metadata",
+      "fixture": "photo.jpg",
+      "kind": "common",
+      "inputBytes": 176800,
+      "outcome": "ok",
+      "ms": 3,
+      "outputBytes": 176800,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1000×750 intactos, GPS no había → ya no está"
+      }
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "photo.jpg",
+      "kind": "common",
+      "inputBytes": 176800,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 5,
+      "rssDeltaMb": 4.9,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice sana; sharp la lee entera"
+      }
+    },
+    {
+      "tool": "image-to-bmp",
+      "fixture": "photo.jpg",
+      "kind": "common",
+      "inputBytes": 176800,
+      "outcome": "ok",
+      "ms": 103,
+      "outputBytes": 2250054,
+      "rssDeltaMb": 0.5,
+      "validation": {
+        "valid": true,
+        "detail": "1000×750, cabecera BMP correcta"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "image.png",
+      "kind": "common",
+      "inputBytes": 22283,
+      "outcome": "ok",
+      "ms": 7,
+      "outputBytes": 22283,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 intactos, GPS no había → ya no está"
+      }
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "image.png",
+      "kind": "common",
+      "inputBytes": 22283,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 5,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice sana; sharp la lee entera"
+      }
+    },
+    {
+      "tool": "image-to-bmp",
+      "fixture": "image.png",
+      "kind": "common",
+      "inputBytes": 22283,
+      "outcome": "ok",
+      "ms": 13,
+      "outputBytes": 57654,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "160×120, cabecera BMP correcta"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "image.webp",
+      "kind": "common",
+      "inputBytes": 998,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 998,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 intactos, GPS no había → ya no está"
+      }
+    },
+    {
+      "tool": "image-to-bmp",
+      "fixture": "image.webp",
+      "kind": "common",
+      "inputBytes": 998,
+      "outcome": "ok",
+      "ms": 17,
+      "outputBytes": 57654,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "160×120, cabecera BMP correcta"
+      }
+    },
+    {
+      "tool": "tiff-decode",
+      "fixture": "image.tiff",
+      "kind": "common",
+      "inputBytes": 3654,
+      "outcome": "ok",
+      "ms": 11,
+      "outputBytes": 76800,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "160×120 (sharp 160×120)"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "large-12mp.jpg",
+      "kind": "large",
+      "inputBytes": 8831017,
+      "outcome": "ok",
+      "ms": 203,
+      "outputBytes": 8831017,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "4000×3000 intactos, GPS no había → ya no está"
+      }
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "large-12mp.jpg",
+      "kind": "large",
+      "inputBytes": 8831017,
+      "outcome": "ok",
+      "ms": 11,
+      "outputBytes": 5,
+      "rssDeltaMb": 38.1,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice sana; sharp la lee entera"
+      }
+    },
+    {
+      "tool": "image-to-bmp",
+      "fixture": "large-12mp.jpg",
+      "kind": "large",
+      "inputBytes": 8831017,
+      "outcome": "ok",
+      "ms": 575,
+      "outputBytes": 36000054,
+      "rssDeltaMb": 1,
+      "validation": {
+        "valid": true,
+        "detail": "4000×3000, cabecera BMP correcta"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "exif-gps.jpg",
+      "kind": "rare",
+      "inputBytes": 6470,
+      "outcome": "ok",
+      "ms": 32,
+      "outputBytes": 6080,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "320×240 intactos, GPS había → ya no está"
+      }
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "exif-gps.jpg",
+      "kind": "rare",
+      "inputBytes": 6470,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 5,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice sana; sharp la lee entera"
+      }
+    },
+    {
+      "tool": "image-to-bmp",
+      "fixture": "exif-gps.jpg",
+      "kind": "rare",
+      "inputBytes": 6470,
+      "outcome": "ok",
+      "ms": 34,
+      "outputBytes": 230454,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "320×240, cabecera BMP correcta"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "exif-gps.png",
+      "kind": "rare",
+      "inputBytes": 116097,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 115669,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "320×240 intactos, GPS había → ya no está"
+      }
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "exif-gps.png",
+      "kind": "rare",
+      "inputBytes": 116097,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 5,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice sana; sharp la lee entera"
+      }
+    },
+    {
+      "tool": "image-to-bmp",
+      "fixture": "exif-gps.png",
+      "kind": "rare",
+      "inputBytes": 116097,
+      "outcome": "ok",
+      "ms": 25,
+      "outputBytes": 230454,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "320×240, cabecera BMP correcta"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "exif-gps.webp",
+      "kind": "rare",
+      "inputBytes": 2356,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 1926,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "320×240 intactos, GPS no había → ya no está"
+      }
+    },
+    {
+      "tool": "image-to-bmp",
+      "fixture": "exif-gps.webp",
+      "kind": "rare",
+      "inputBytes": 2356,
+      "outcome": "ok",
+      "ms": 21,
+      "outputBytes": 230454,
+      "rssDeltaMb": 0.4,
+      "validation": {
+        "valid": true,
+        "detail": "320×240, cabecera BMP correcta"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "photo-alpha.png",
+      "kind": "rare",
+      "inputBytes": 158242,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 158242,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "360×270 intactos, GPS no había → ya no está"
+      }
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "photo-alpha.png",
+      "kind": "rare",
+      "inputBytes": 158242,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 5,
+      "rssDeltaMb": 0.5,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice sana; sharp la lee entera"
+      }
+    },
+    {
+      "tool": "image-to-bmp",
+      "fixture": "photo-alpha.png",
+      "kind": "rare",
+      "inputBytes": 158242,
+      "outcome": "ok",
+      "ms": 18,
+      "outputBytes": 291654,
+      "rssDeltaMb": 0.4,
+      "validation": {
+        "valid": true,
+        "detail": "360×270, cabecera BMP correcta"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "truncated.jpg",
+      "kind": "broken",
+      "inputBytes": 910,
+      "outcome": "error",
+      "error": "Error: No end of image",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "truncated.jpg",
+      "kind": "broken",
+      "inputBytes": 910,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 4,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice dañada; sharp no la puede leer"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "truncated.png",
+      "kind": "broken",
+      "inputBytes": 11141,
+      "outcome": "error",
+      "error": "Error: No IEND",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "truncated.png",
+      "kind": "broken",
+      "inputBytes": 11141,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 4,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice dañada; sharp no la puede leer"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "garbage.png",
+      "kind": "broken",
+      "inputBytes": 528,
+      "outcome": "error",
+      "error": "Error: No IEND",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "garbage.png",
+      "kind": "broken",
+      "inputBytes": 528,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 4,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice dañada; sharp no la puede leer"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "text-as.jpg",
+      "kind": "broken",
+      "inputBytes": 31,
+      "outcome": "error",
+      "error": "Error: Not a JPEG",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "text-as.jpg",
+      "kind": "broken",
+      "inputBytes": 31,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 4,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice dañada; sharp no la puede leer"
+      }
+    },
+    {
+      "tool": "remove-metadata",
+      "fixture": "empty.png",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Error: Not a PNG",
+      "cleanError": false,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "damaged-image-check",
+      "fixture": "empty.png",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 4,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "el motor dice dañada; sharp no la puede leer"
+      }
+    }
+  ]
+}

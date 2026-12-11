@@ -1,0 +1,252 @@
+{
+  "family": "oficina",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "document.docx",
+      "kind": "common",
+      "inputBytes": 5667,
+      "outcome": "ok",
+      "ms": 714,
+      "outputBytes": 19644,
+      "rssDeltaMb": 64.8,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., 111 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "document.doc",
+      "kind": "common",
+      "inputBytes": 9728,
+      "outcome": "ok",
+      "ms": 861,
+      "outputBytes": 19644,
+      "rssDeltaMb": 0.6,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., 111 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "document.odt",
+      "kind": "common",
+      "inputBytes": 10425,
+      "outcome": "ok",
+      "ms": 395,
+      "outputBytes": 19644,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., 111 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "document.rtf",
+      "kind": "common",
+      "inputBytes": 3804,
+      "outcome": "ok",
+      "ms": 410,
+      "outputBytes": 19644,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., 111 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "spreadsheet.xlsx",
+      "kind": "common",
+      "inputBytes": 5551,
+      "outcome": "ok",
+      "ms": 470,
+      "outputBytes": 17442,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., 57 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "spreadsheet.xls",
+      "kind": "common",
+      "inputBytes": 5632,
+      "outcome": "ok",
+      "ms": 336,
+      "outputBytes": 16995,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., 57 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "spreadsheet.ods",
+      "kind": "common",
+      "inputBytes": 9657,
+      "outcome": "ok",
+      "ms": 391,
+      "outputBytes": 11260,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., 57 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "slides.pptx",
+      "kind": "common",
+      "inputBytes": 10243,
+      "outcome": "ok",
+      "ms": 468,
+      "outputBytes": 9496,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs., 34 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "slides.odp",
+      "kind": "common",
+      "inputBytes": 12502,
+      "outcome": "ok",
+      "ms": 421,
+      "outputBytes": 14802,
+      "rssDeltaMb": 0.3,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs., 34 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "table.csv",
+      "kind": "common",
+      "inputBytes": 64,
+      "outcome": "ok",
+      "ms": 366,
+      "outputBytes": 11802,
+      "rssDeltaMb": 0.9,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., 71 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "workbook.xlsx",
+      "kind": "rare",
+      "inputBytes": 6931,
+      "outcome": "ok",
+      "ms": 538,
+      "outputBytes": 23468,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs., 145 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "rare-unicode.txt",
+      "kind": "rare",
+      "inputBytes": 2920,
+      "outcome": "ok",
+      "ms": 436,
+      "outputBytes": 48634,
+      "rssDeltaMb": 0.5,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs., 1800 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "large-docx-6000-paragraphs.docx",
+      "kind": "large",
+      "inputBytes": 18841,
+      "outcome": "ok",
+      "ms": 1558,
+      "outputBytes": 1077627,
+      "rssDeltaMb": 2.4,
+      "validation": {
+        "valid": true,
+        "detail": "125 págs., 13860 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "large-xlsx-50000-rows.xlsx",
+      "kind": "large",
+      "inputBytes": 1086764,
+      "outcome": "ok",
+      "ms": 3055,
+      "outputBytes": 1593397,
+      "rssDeltaMb": 13.2,
+      "validation": {
+        "valid": true,
+        "detail": "926 págs., 2809 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "large-csv-200000-rows.csv",
+      "kind": "large",
+      "inputBytes": 7117771,
+      "outcome": "ok",
+      "ms": 14289,
+      "outputBytes": 10526656,
+      "rssDeltaMb": 230.7,
+      "validation": {
+        "valid": true,
+        "detail": "3774 págs., 2877 caracteres de texto en las primeras 3"
+      }
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "random-as.docx",
+      "kind": "broken",
+      "inputBytes": 1024,
+      "outcome": "error",
+      "error": "ConversionError: conversionFailed",
+      "cleanError": true,
+      "ms": 452,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "truncated.docx",
+      "kind": "broken",
+      "inputBytes": 2833,
+      "outcome": "error",
+      "error": "ConversionError: conversionFailed",
+      "cleanError": true,
+      "ms": 335,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "office-to-pdf (LibreOffice local)",
+      "fixture": "empty.docx",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "ok",
+      "ms": 377,
+      "outputBytes": 1410,
+      "rssDeltaMb": 0.4,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs., 0 caracteres de texto en las primeras 3"
+      }
+    }
+  ]
+}

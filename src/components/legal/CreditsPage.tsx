@@ -221,13 +221,7 @@ function ComponentList({
                 )}
               </span>
             </div>
-            {"licenseUrl" in e && e.licenseUrl ? (
-              <span className="shrink-0 text-sm font-medium">
-                <ExtLink href={e.licenseUrl}>{e.license}</ExtLink>
-              </span>
-            ) : (
-              <span className="shrink-0 text-sm font-medium">{e.license}</span>
-            )}
+            <span className="shrink-0 text-sm font-medium">{e.license}</span>
           </li>
         ))}
       </ul>

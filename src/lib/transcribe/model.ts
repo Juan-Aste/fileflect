@@ -5,7 +5,7 @@
 // commit and checked against its size and SHA-256 before use; decision and
 // measurements in docs/transcripcion.md.
 import { mirrorUrl, type ModelSource } from "../models/sources";
-import type { ModelFile } from "@/lib/tts/model";
+import type { ModelFile } from "@/lib/models/sources";
 
 export type WhisperModelId = "tiny" | "base";
 

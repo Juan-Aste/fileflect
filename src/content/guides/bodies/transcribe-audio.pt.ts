@@ -71,7 +71,7 @@ Se as legendas aparecerem adiantadas ou atrasadas em relação ao vídeo, o [Sin
 
 ## O caminho inverso: de texto para voz
 
-Se você precisa do contrário, que o computador leia um texto ou documento para você, o [Ler texto em voz alta](tool:text-to-speech) faz isso com as vozes do seu sistema ou com uma voz IA, também no navegador. O guia [Como fazer o computador ler um texto ou PDF em voz alta](guide:read-aloud) explica em detalhes.
+Se você precisa do contrário, que o computador leia um texto ou documento para você, o [Ler texto em voz alta](tool:text-to-speech) faz isso com as vozes do seu sistema, também no navegador. O guia [Como fazer o computador ler um texto ou PDF em voz alta](guide:read-aloud) explica em detalhes.
 
 ## Resumo
 

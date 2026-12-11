@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { InferenceSession } from "onnxruntime-web";
 import type { RawImage } from "@/lib/image/pixels";
-import { sha256Hex } from "@/lib/tts/model-cache";
+import { sha256Hex } from "@/lib/models/cache";
 import { bicubicUpscale, downscale, laplacianVariance, psnr } from "./metrics";
 import { PAD, UPSCALE_MODEL } from "./model";
 import { planTiles, upscaleTiled, type TileRunner } from "./tiles";

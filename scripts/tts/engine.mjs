@@ -1,8 +1,6 @@
-// Node helpers for the AI voice scripts (samples, WER, quantized models): the
-// site's own Supertonic pipeline (src/lib/tts/supertonic.ts) and Whisper
+// Node helpers for scripts/tts/cloud-samples.mjs (--wer): the site's Whisper
 // (src/lib/transcribe/whisper.ts) on onnxruntime-web with one thread, as in
-// the browser. Model folders: SUPERTONIC_DIR (pinned files of
-// src/lib/tts/model.ts) and WHISPER_DIR (tiny/ and base/, as in whisper.test.ts).
+// the browser. WHISPER_DIR has tiny/ and base/, as in whisper.test.ts.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,34 +12,6 @@ const jiti = createJiti(import.meta.url);
 const ort = await import("onnxruntime-web");
 ort.env.wasm.numThreads = 1;
 ort.env.logLevel = "error";
-
-const json = (dir, p) => JSON.parse(readFileSync(join(dir, p), "utf8"));
-
-/** Loads Supertonic from `dir`; `onnxDir` can point at other (quantized) ONNX files with the same names. */
-export async function loadSupertonic(dir = process.env.SUPERTONIC_DIR, onnxDir = join(dir, "onnx")) {
-  if (!dir) throw new Error("SUPERTONIC_DIR is not set");
-  const tts = await jiti.import(join(root, "src/lib/tts/supertonic.ts"));
-  const session = (name) => ort.InferenceSession.create(new Uint8Array(readFileSync(join(onnxDir, `${name}.onnx`))));
-  const sessions = {
-    durationPredictor: await session("duration_predictor"),
-    textEncoder: await session("text_encoder"),
-    vectorEstimator: await session("vector_estimator"),
-    vocoder: await session("vocoder"),
-  };
-  const cfg = tts.parseConfig(json(dir, "onnx/tts.json"));
-  const indexer = tts.parseIndexer(json(dir, "onnx/unicode_indexer.json"));
-  const styles = new Map();
-  const style = (voice) => {
-    if (!styles.has(voice)) styles.set(voice, tts.parseVoiceStyle(json(dir, `voice_styles/${voice}.json`)));
-    return styles.get(voice);
-  };
-  return {
-    sampleRate: cfg.sampleRate,
-    /** Mono float PCM at `sampleRate`; same defaults as the site (speed 1.05, 5 steps, seed 1). */
-    speak: (text, { lang, voice, steps, seed = 1, speed }) => tts.synthesize(ort, sessions, cfg, indexer, text, { lang, voice: style(voice), steps, seed, speed }),
-    preprocess: tts.preprocessText,
-  };
-}
 
 /** Joins pieces of PCM with `gap` seconds of silence between them. */
 export function join_(parts, sampleRate, gap = 0.35) {

@@ -1,5 +1,7 @@
 # Voz IA: inteligibilidad de cada voz (WER con Whisper)
 
+> **Obsoleto (tarea 21.1, 2026-12-10):** el «Modo privado» con Supertonic se quitó del sitio (nadie va a descargar ~200 MB para escuchar un texto). Este documento queda como historia de la decisión; el código que describe ya no existe.
+
 Medido el 2026-10-29 (tarea 11.2b) con `scripts/tts/wer.mjs`, para elegir de forma objetiva la voz «Recomendada» de cada idioma en el lector en voz alta.
 
 ## Método

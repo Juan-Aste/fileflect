@@ -1,5 +1,7 @@
 # Voz IA del lector en voz alta (fase 8.3)
 
+> **Obsoleto (tarea 21.1, 2026-12-10):** el «Modo privado» con Supertonic se quitó del sitio (nadie va a descargar ~200 MB para escuchar un texto). Este documento queda como historia de la decisión; el código que describe ya no existe.
+
 Decisión tomada el 2026-10-26 (tarea 8.3a). Código: `src/lib/tts/model.ts`.
 
 ## Modelo elegido: Supertonic 3

@@ -1,0 +1,193 @@
+{
+  "family": "utilidades",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "qr-generator",
+      "fixture": "short.txt",
+      "kind": "common",
+      "inputBytes": 48,
+      "outcome": "ok",
+      "ms": 12,
+      "outputBytes": 3978,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "matriz 33×33, 571 módulos oscuros"
+      }
+    },
+    {
+      "tool": "text-diff",
+      "fixture": "short.txt",
+      "kind": "common",
+      "inputBytes": 48,
+      "outcome": "ok",
+      "ms": 15,
+      "outputBytes": 230,
+      "rssDeltaMb": 0.8,
+      "validation": {
+        "valid": true,
+        "detail": "+0 −0 líneas"
+      }
+    },
+    {
+      "tool": "text-counter",
+      "fixture": "short.txt",
+      "kind": "common",
+      "inputBytes": 48,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 109,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "47 caracteres, 8 palabras, 2 líneas"
+      }
+    },
+    {
+      "tool": "password-generator",
+      "fixture": "short.txt",
+      "kind": "common",
+      "inputBytes": 48,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 24,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 claves de 24 caracteres"
+      }
+    },
+    {
+      "tool": "text-diff",
+      "fixture": "large-20k-lines.txt",
+      "kind": "large",
+      "inputBytes": 648878,
+      "outcome": "ok",
+      "ms": 51,
+      "outputBytes": 11002,
+      "rssDeltaMb": 3.6,
+      "validation": {
+        "valid": true,
+        "detail": "+0 −0 líneas"
+      }
+    },
+    {
+      "tool": "text-counter",
+      "fixture": "large-20k-lines.txt",
+      "kind": "large",
+      "inputBytes": 648878,
+      "outcome": "ok",
+      "ms": 363,
+      "outputBytes": 132,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "628878 caracteres, 119997 palabras, 20000 líneas"
+      }
+    },
+    {
+      "tool": "qr-generator",
+      "fixture": "large-qr-2900.txt",
+      "kind": "large",
+      "inputBytes": 2900,
+      "outcome": "error",
+      "error": "ConversionError: qrTooLong",
+      "cleanError": true,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "text-counter",
+      "fixture": "large-qr-2900.txt",
+      "kind": "large",
+      "inputBytes": 2900,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 113,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2900 caracteres, 1 palabras, 1 líneas"
+      }
+    },
+    {
+      "tool": "qr-generator",
+      "fixture": "rare-unicode.txt",
+      "kind": "rare",
+      "inputBytes": 50,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 3978,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "matriz 33×33, 533 módulos oscuros"
+      }
+    },
+    {
+      "tool": "text-counter",
+      "fixture": "rare-unicode.txt",
+      "kind": "rare",
+      "inputBytes": 50,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 109,
+      "rssDeltaMb": 0.6,
+      "validation": {
+        "valid": true,
+        "detail": "20 caracteres, 5 palabras, 2 líneas"
+      }
+    },
+    {
+      "tool": "qr-generator",
+      "fixture": "too-long-qr.txt",
+      "kind": "broken",
+      "inputBytes": 9000,
+      "outcome": "error",
+      "error": "ConversionError: qrTooLong",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "text-counter",
+      "fixture": "too-long-qr.txt",
+      "kind": "broken",
+      "inputBytes": 9000,
+      "outcome": "ok",
+      "ms": 3,
+      "outputBytes": 113,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "9000 caracteres, 1 palabras, 1 líneas"
+      }
+    },
+    {
+      "tool": "qr-generator",
+      "fixture": "empty.txt",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "ConversionError: invalidData",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "text-counter",
+      "fixture": "empty.txt",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 107,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "0 caracteres, 0 palabras, 0 líneas"
+      }
+    }
+  ]
+}

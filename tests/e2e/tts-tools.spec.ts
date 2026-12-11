@@ -278,23 +278,22 @@ test.describe("text-to-speech: reading with the device's voices", () => {
     await fakeSpeech(other, { supported: false });
     await other.goto("/es/leer-texto-en-voz-alta", { waitUntil: "networkidle" });
     await other.getByRole("textbox", { name: "Texto para leer" }).fill(SAMPLE);
-    // Without device voices the AI voice is offered instead (downloaded only when used).
-    await expect(other.getByRole("radio", { name: "Modo privado" })).toBeChecked();
-    await expect(other.getByRole("radio", { name: "Voces del dispositivo" })).toBeDisabled();
-    await expect(other.getByRole("button", { name: "Reproducir" })).toBeEnabled();
-    // Chinese has no AI voice: nothing can read it.
-    await other.getByLabel("Idioma", { exact: true }).selectOption("zh");
+    // Without device voices (and without the cloud voice) nothing can read: it says so and offers no engine choice.
     await expect(other.locator("main [role=alert]")).toContainText("Tu navegador no puede leer en voz alta");
+    await expect(other.getByRole("radio")).toHaveCount(0);
     await expect(other.getByRole("button", { name: "Reproducir" })).toBeDisabled();
+    // Without the cloud voice there is no MP3 button, and a note says it is coming.
+    await expect(other.getByRole("button", { name: "Descargar MP3" })).toHaveCount(0);
+    await expect(other.getByTestId("tts-mp3-note")).toHaveText("La descarga en MP3 llega pronto.");
   });
 });
 
 test.describe("text-to-speech: accessibility while reading", () => {
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`axe on the text, the reading view, the pause and the AI voice notice (${colorScheme})`, { tag: "@xb" }, async ({ page }) => {
+    test(`axe on the text, the reading view, the pause and the MP3 note (${colorScheme})`, { tag: "@xb" }, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await fakeSpeech(page);
-      // Opening the page loads neither the AI model nor the ONNX runtime.
+      // Opening the page loads no AI model.
       const heavy: string[] = [];
       page.on("request", (r) => {
         if (/huggingface\.co|\.onnx|ort-wasm|onnxruntime/.test(r.url())) heavy.push(r.url());
@@ -315,11 +314,7 @@ test.describe("text-to-speech: accessibility while reading", () => {
       await page.getByRole("button", { name: "Detener" }).click();
       expect(heavy).toEqual([]);
 
-      await page.getByRole("radio", { name: "Modo privado" }).check();
-      await page.getByRole("button", { name: "Reproducir" }).click();
-      await expect(page.getByText(/necesita descargar/)).toBeVisible();
       expect(await axeViolations(page)).toEqual([]);
-      expect(heavy).toEqual([]);
     });
   }
 

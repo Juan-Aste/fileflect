@@ -1,9 +1,5 @@
-import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { lighten, toHalf } from "../scripts/models/onnx-light.mjs";
-import { supertonicFiles, supertonicLightFiles } from "@/lib/tts/model";
 
 // scripts/models/onnx-light.mjs: lighter ONNX copies (task 11.3).
 const light = lighten as (model: Buffer, variant: string) => Buffer;
@@ -95,26 +91,4 @@ describe("onnx-light", () => {
     expect(light(small, "fp16w").equals(small)).toBe(true);
     expect(() => light(model, "int4")).toThrow();
   });
-
-  it("pins a light file for each ONNX of the model, all smaller", () => {
-    const onnx = supertonicFiles.filter((f) => f.path.endsWith(".onnx"));
-    expect(supertonicLightFiles.map((f) => f.path)).toEqual(onnx.map((f) => f.path));
-    for (const f of supertonicLightFiles) {
-      expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
-      expect(f.bytes).toBeLessThan(onnx.find((o) => o.path === f.path)!.bytes * 0.55);
-    }
-  });
-});
-
-// With SUPERTONIC_DIR pointing at the pinned original files: the script
-// rebuilds exactly the pinned fp16 files (what scripts/models/sync-r2.mjs uploads).
-const dir = process.env.SUPERTONIC_DIR;
-describe.skipIf(!dir)("onnx-light with the real Supertonic model", () => {
-  it("rebuilds the pinned fp16 files", async () => {
-    for (const f of supertonicLightFiles) {
-      const out = light(await readFile(join(dir!, f.path)), "fp16w");
-      expect(out.length).toBe(f.bytes);
-      expect(createHash("sha256").update(out).digest("hex")).toBe(f.sha256);
-    }
-  }, 300_000);
 });

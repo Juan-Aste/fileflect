@@ -1,0 +1,78 @@
+{
+  "family": "cad-png",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "dxf-to-png",
+      "fixture": "plan.dxf",
+      "kind": "common",
+      "inputBytes": 1815,
+      "outcome": "ok",
+      "ms": 906,
+      "outputBytes": 306460,
+      "rssDeltaMb": 115.3,
+      "validation": {
+        "valid": true,
+        "detail": "4000×2230, 88855 píxeles oscuros (dibujo presente)"
+      }
+    },
+    {
+      "tool": "dxf-to-png",
+      "fixture": "large-20000-lines.dxf",
+      "kind": "large",
+      "inputBytes": 1001236,
+      "outcome": "ok",
+      "ms": 1223,
+      "outputBytes": 1097062,
+      "rssDeltaMb": 136.2,
+      "validation": {
+        "valid": true,
+        "detail": "4000×460, 829027 píxeles oscuros (dibujo presente)"
+      }
+    },
+    {
+      "tool": "dxf-to-png",
+      "fixture": "hidden.dxf",
+      "kind": "rare",
+      "inputBytes": 358,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This DXF has nothing visible to draw in model space: it may be empty, have every layer turned off or use only entities we don't draw.",
+      "cleanError": true,
+      "ms": 379,
+      "rssDeltaMb": 29.8
+    },
+    {
+      "tool": "dxf-to-png",
+      "fixture": "truncated.dxf",
+      "kind": "broken",
+      "inputBytes": 907,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 362,
+      "rssDeltaMb": 26.5
+    },
+    {
+      "tool": "dxf-to-png",
+      "fixture": "binary.dxf",
+      "kind": "broken",
+      "inputBytes": 86,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 368,
+      "rssDeltaMb": 24.1
+    },
+    {
+      "tool": "dxf-to-png",
+      "fixture": "not-a-dxf.dxf",
+      "kind": "broken",
+      "inputBytes": 520,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 392,
+      "rssDeltaMb": 21
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "family": "comprimidos-navegador",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "extract-archive (7z/rar)",
+      "fixture": "archive.7z",
+      "kind": "common",
+      "inputBytes": 5099,
+      "outcome": "ok",
+      "ms": 687,
+      "outputBytes": 24688,
+      "rssDeltaMb": 29.6,
+      "validation": {
+        "valid": true,
+        "detail": "5 archivos extraídos (image.png idéntico, document-1page.pdf idéntico); p. ej. docs/readme.txt, docs/año 2024/notas — 中文.txt, images/image.png"
+      }
+    },
+    {
+      "tool": "extract-archive (7z/rar)",
+      "fixture": "archive-rar4.rar",
+      "kind": "common",
+      "inputBytes": 336,
+      "outcome": "ok",
+      "ms": 601,
+      "outputBytes": 40,
+      "rssDeltaMb": 25.7,
+      "validation": {
+        "valid": true,
+        "detail": "2 archivos extraídos; p. ej. test.txt, testdir/test.txt"
+      }
+    },
+    {
+      "tool": "extract-archive (7z/rar)",
+      "fixture": "archive-rar5.rar",
+      "kind": "rare",
+      "inputBytes": 2968,
+      "outcome": "ok",
+      "ms": 716,
+      "outputBytes": 25776,
+      "rssDeltaMb": 28.8,
+      "validation": {
+        "valid": true,
+        "detail": "7 archivos extraídos; p. ej. test.bin, test1.bin, test2.bin"
+      }
+    },
+    {
+      "tool": "extract-archive (7z/rar)",
+      "fixture": "archive-rar5-unicode.rar",
+      "kind": "rare",
+      "inputBytes": 269,
+      "outcome": "ok",
+      "ms": 562,
+      "outputBytes": 13,
+      "rssDeltaMb": 26.3,
+      "validation": {
+        "valid": true,
+        "detail": "1 archivos extraídos; p. ej. 👋🌎.txt"
+      }
+    },
+    {
+      "tool": "extract-archive (7z/rar)",
+      "fixture": "truncated.7z",
+      "kind": "broken",
+      "inputBytes": 2549,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 301,
+      "rssDeltaMb": 21.2
+    },
+    {
+      "tool": "extract-archive (7z/rar)",
+      "fixture": "truncated.rar",
+      "kind": "broken",
+      "inputBytes": 1484,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 287,
+      "rssDeltaMb": 29.6
+    },
+    {
+      "tool": "extract-archive (7z/rar)",
+      "fixture": "encrypted.7z",
+      "kind": "broken",
+      "inputBytes": 204,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este archivo comprimido tiene contraseña: por ahora no se puede extraer.",
+      "cleanError": true,
+      "ms": 306,
+      "rssDeltaMb": 28.7
+    },
+    {
+      "tool": "extract-archive (7z/rar)",
+      "fixture": "encrypted-header.7z",
+      "kind": "broken",
+      "inputBytes": 233,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este archivo comprimido tiene contraseña: por ahora no se puede extraer.",
+      "cleanError": true,
+      "ms": 283,
+      "rssDeltaMb": 32.3
+    },
+    {
+      "tool": "extract-archive (7z/rar)",
+      "fixture": "encrypted.rar",
+      "kind": "broken",
+      "inputBytes": 391,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este archivo comprimido tiene contraseña: por ahora no se puede extraer.",
+      "cleanError": true,
+      "ms": 247,
+      "rssDeltaMb": 0
+    }
+  ]
+}

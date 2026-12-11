@@ -160,15 +160,17 @@ test.describe("text-to-speech: cloud AI voice (fake Google)", () => {
 
 test("without GOOGLE_TTS_API_KEY the cloud voice is not offered", async ({ page }) => {
   await page.goto("/es/leer-texto-en-voz-alta", { waitUntil: "networkidle" });
-  await expect(page.getByRole("radio", { name: "Voces del dispositivo" })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Voz IA (nube)" })).toHaveCount(0);
+  // Only the device voices: no engine choice at all, and the MP3 button is replaced by a note.
+  await expect(page.getByRole("radio")).toHaveCount(0);
   await expect(page.getByTestId("tts-cloud-notice")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Descargar MP3" })).toHaveCount(0);
+  await expect(page.getByTestId("tts-mp3-note")).toHaveText("La descarga en MP3 llega pronto.");
 });
 
 // The same reader in every engine with /api/tts answered by the test (the
 // server path is covered above): the order of the options, reading with the
 // cloud voice, the monthly cap and axe in light and dark.
-test.describe("text-to-speech: the three options (API stubbed)", () => {
+test.describe("text-to-speech: the options (API stubbed)", () => {
   let tone: Buffer;
   test.beforeAll(() => {
     const dir = mkdtempSync(join(tmpdir(), "fileflect-tts-stub-"));
@@ -188,16 +190,15 @@ test.describe("text-to-speech: the three options (API stubbed)", () => {
   }
 
   for (const colorScheme of ["light", "dark"] as const) {
-    test(`Listen first, then AI voice (cloud), then private mode; reads with the cloud voice; axe (${colorScheme})`, { tag: "@xb" }, async ({ page, browserName }) => {
+    test(`Listen first, then AI voice (cloud); reads with the cloud voice; axe (${colorScheme})`, { tag: "@xb" }, async ({ page, browserName }) => {
       await page.emulateMedia({ colorScheme });
       const posts = await stubApi(page, true);
       await page.goto("/es/leer-texto-en-voz-alta", { waitUntil: "networkidle" });
       const radios = page.getByRole("radio");
-      await expect(radios).toHaveCount(3);
+      await expect(radios).toHaveCount(2);
       expect(await radios.evaluateAll((els) => els.map((e) => e.closest("label")!.textContent!.trim()))).toEqual([
         "Escuchar (voces del dispositivo)",
         "Voz IA (nube)",
-        "Modo privado (voz IA en tu dispositivo)",
       ]);
       await expect(radios.first()).toBeChecked();
       await expect(page.getByTestId("tts-cloud-notice")).toHaveText(/se envía a Google/);
@@ -224,9 +225,9 @@ test.describe("text-to-speech: the three options (API stubbed)", () => {
     await expect(page.getByRole("radio", { name: "Voz IA (nube)" })).toBeDisabled();
     await expect(page.getByTestId("tts-cloud-notice")).toHaveText(/no está disponible por este mes/);
     await textArea(page).fill("Una frase corta.");
-    // The MP3 falls back to the private mode (Supertonic), with its license link.
-    await expect(page.getByRole("button", { name: "Descargar MP3" })).toBeEnabled();
-    await expect(page.getByText(/El MP3 se genera con la voz IA \(Supertonic 3\)/)).toBeVisible();
+    // Over the monthly cap there is no MP3 button, and the note says the cloud voice is off.
+    await expect(page.getByRole("button", { name: "Descargar MP3" })).toHaveCount(0);
+    await expect(page.getByTestId("tts-mp3-note")).toHaveText(/no está disponible por este mes/);
     await expect(page.getByRole("radio", { name: "Escuchar" })).toBeChecked();
     expect(posts).toEqual([]);
   });

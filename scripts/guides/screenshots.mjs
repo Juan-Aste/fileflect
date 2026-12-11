@@ -741,9 +741,6 @@ const shots = {
     await open(page, l, toolSlug("text-to-speech", l));
     await mark(page);
     await page.getByRole("textbox", { name: msg(l, "ReadAloudTool.textLabel") }).fill(samples[l].read);
-    // The AI voice looks the same everywhere (the test browser has no device voices);
-    // Chinese has no AI voice, so it stays on the device voices.
-    if (l !== "zh") await label(page, msg(l, "ReadAloudTool.engineAi")).click();
     return toolBlock(page);
   },
   "firmar-pdf-colocar": async (page, l, browser) => {

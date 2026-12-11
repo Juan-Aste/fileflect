@@ -1,5 +1,7 @@
 # Servir los modelos de IA desde Cloudflare R2 (fase 11.4)
 
+> **Nota (tarea 21.1, 2026-12-10):** el script ya no sube los archivos de Supertonic (la voz IA en el dispositivo se quitó); solo quedan los de Whisper. Lo que dice abajo sobre Supertonic y la copia fp16 es historia.
+
 **Para qué**: hoy la voz IA (Supertonic, ~398 MB) y la transcripción (Whisper, 43 u 80 MB) se descargan de Hugging Face, que en Latinoamérica llega lento (~0,4 MB/s medido por el dueño). Con una copia en Cloudflare R2 bajo `modelos.fileflect.com`:
 
 - la voz IA baja la versión **fp16 de ~200 MB** en vez de 398 MB (`docs/tts-modelo-liviano.md`), desde la red de Cloudflare;

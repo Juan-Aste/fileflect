@@ -68,44 +68,6 @@ jobs:
         env:
           NEXT_PUBLIC_ADSENSE_CLIENT: ca-pub-0000000000000000
 
-  # The read-aloud AI voice with the real Supertonic 3 model: reading with
-  # pause and resume, the Cache API, and an MP3 in es, en, pt and fr checked
-  # with ffprobe/ffmpeg. The model (~400 MB, from Hugging Face) lives in a
-  # cached browser profile, so it is downloaded once per model version.
-  e2e-ai-voice:
-    if: github.event_name != 'push' && github.event.pull_request.draft != true
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - name: Install
-        run: npm ci
-      - name: Chromium and ffmpeg
-        run: npx playwright install --with-deps chromium && sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
-      - name: Build
-        run: npm run build
-      - name: Browser profile with the AI voice model
-        uses: actions/cache@v4
-        with:
-          path: .cache/tts-profile
-          key: tts-profile-${{ hashFiles('src/lib/tts/model.ts') }}
-      - name: AI voice with the real model
-        run: npx playwright test tts-ai --project chromium -g "real model"
-        env:
-          TTS_REAL_MODEL: "1"
-          TTS_MODEL_PROFILE: .cache/tts-profile
-      - name: Test results
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-ai-voice-results
-          path: test-results/
-          retention-days: 7
-
   # Browser tests in other engines: one representative test per tool family
   # (tagged @xb) in Firefox and WebKit, on desktop and in iPhone (WebKit)
   # and Android (Chromium) emulation, plus the quick Chromium checks that
@@ -118,8 +80,6 @@ jobs:
   # (security-headers, access-control, api-limits and rate-limits specs),
   # email sign-in with the real Auth.js behind a proxy (login-real) and the
   # site with the Pro plan switched off (pro-switch) and the legal texts (legal),
-  # and the AI voice confirmation and failures (tts-ai; its real-model tests
-  # need TTS_REAL_MODEL=1).
   # Runs on the plain runner, not in Playwright's image: the tests also check
   # outputs with poppler (pdftotext, pdfinfo, pdftoppm), patch and ffmpeg,
   # which that image lacks and can't install as its non-root user.
@@ -150,7 +110,7 @@ jobs:
       - name: Edge-case fixtures (big photos, 500-page PDF, passwords, odd names)
         run: node scripts/fixtures/edge.mjs > /dev/null
       - name: Chromium click, missing-API, failure-state and edge-file checks
-        run: npx playwright test open-states login clickable unsupported failure-states tts-ai billing-states search-locale-states environments edge-files security-headers access-control api-limits rate-limits login-real pro-switch legal adsense-head --project chromium --grep-invert "pages \d+/"
+        run: npx playwright test open-states login clickable unsupported failure-states billing-states search-locale-states environments edge-files security-headers access-control api-limits rate-limits login-real pro-switch legal adsense-head --project chromium --grep-invert "pages \d+/"
       - name: Test results
         if: failure()
         uses: actions/upload-artifact@v4

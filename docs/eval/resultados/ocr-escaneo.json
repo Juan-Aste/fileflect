@@ -1,0 +1,309 @@
+{
+  "family": "ocr-escaneo",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "image-to-text",
+      "fixture": "ocr-es.png",
+      "kind": "common",
+      "inputBytes": 14709,
+      "outcome": "ok",
+      "ms": 1047,
+      "outputBytes": 82,
+      "rssDeltaMb": 85.6,
+      "validation": {
+        "valid": true,
+        "detail": "ocr-es.txt, parecido al texto real 98.7 %"
+      }
+    },
+    {
+      "tool": "image-to-text",
+      "fixture": "ocr-en.jpg",
+      "kind": "common",
+      "inputBytes": 26754,
+      "outcome": "ok",
+      "ms": 1123,
+      "outputBytes": 68,
+      "rssDeltaMb": 79.1,
+      "validation": {
+        "valid": true,
+        "detail": "ocr-en.txt, parecido al texto real 100.0 %"
+      }
+    },
+    {
+      "tool": "image-to-text",
+      "fixture": "ocr-es.tiff",
+      "kind": "rare",
+      "inputBytes": 1954,
+      "outcome": "ok",
+      "ms": 1186,
+      "outputBytes": 82,
+      "rssDeltaMb": 86,
+      "validation": {
+        "valid": true,
+        "detail": "ocr-es.txt, parecido al texto real 98.7 %"
+      }
+    },
+    {
+      "tool": "image-to-text",
+      "fixture": "ocr-zh.png",
+      "kind": "rare",
+      "inputBytes": 7983,
+      "outcome": "ok",
+      "ms": 1101,
+      "outputBytes": 41,
+      "rssDeltaMb": 72.3,
+      "validation": {
+        "valid": true,
+        "detail": "ocr-zh.txt, parecido al texto real 100.0 %"
+      }
+    },
+    {
+      "tool": "image-to-text",
+      "fixture": "ocr-blank.png",
+      "kind": "rare",
+      "inputBytes": 2476,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: No se encontró texto en la imagen. Prueba con una foto más nítida o elige otro idioma.",
+      "cleanError": true,
+      "ms": 562,
+      "rssDeltaMb": 54.6
+    },
+    {
+      "tool": "image-to-text",
+      "fixture": "large-dense-60-lines.png",
+      "kind": "large",
+      "inputBytes": 510991,
+      "outcome": "ok",
+      "ms": 4948,
+      "outputBytes": 3900,
+      "rssDeltaMb": 182.8,
+      "validation": {
+        "valid": true,
+        "detail": "large-dense-60-lines.txt, parecido al texto real 100.0 %"
+      }
+    },
+    {
+      "tool": "image-to-text",
+      "fixture": "truncated.png",
+      "kind": "broken",
+      "inputBytes": 11141,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 238,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "image-to-text",
+      "fixture": "garbage.png",
+      "kind": "broken",
+      "inputBytes": 528,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 248,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "image-to-text",
+      "fixture": "empty.png",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: la página no ofrece el botón «Extraer texto»: Imagen a texto (OCR) Extrae el texto de fotos, capturas y documentos escaneados con OCR, en tu navegador y sin subir las",
+      "cleanError": true,
+      "ms": 5033,
+      "rssDeltaMb": 8.3
+    },
+    {
+      "tool": "ocr-pdf → PDF con texto",
+      "fixture": "scan-text.pdf",
+      "kind": "common",
+      "inputBytes": 53855,
+      "outcome": "ok",
+      "ms": 3301,
+      "outputBytes": 59573,
+      "rssDeltaMb": 240.9,
+      "validation": {
+        "valid": true,
+        "detail": "scan-text-ocr.pdf: 3/3 páginas, 2 con texto reconocido"
+      }
+    },
+    {
+      "tool": "ocr-pdf → txt",
+      "fixture": "scan-text.pdf",
+      "kind": "common",
+      "inputBytes": 53855,
+      "outcome": "ok",
+      "ms": 2287,
+      "outputBytes": 199,
+      "rssDeltaMb": 236.3,
+      "validation": {
+        "valid": true,
+        "detail": "scan-text.txt, 194 caracteres"
+      }
+    },
+    {
+      "tool": "ocr-pdf → PDF con texto",
+      "fixture": "document.pdf",
+      "kind": "rare",
+      "inputBytes": 2324,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Todas las páginas de este PDF ya tienen texto: se puede buscar sin OCR. Usa «PDF a texto» para extraerlo.",
+      "cleanError": true,
+      "ms": 1205,
+      "rssDeltaMb": 34.7
+    },
+    {
+      "tool": "ocr-pdf → txt",
+      "fixture": "document.pdf",
+      "kind": "rare",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 860,
+      "outputBytes": 197,
+      "rssDeltaMb": 59,
+      "validation": {
+        "valid": true,
+        "detail": "document.txt, 197 caracteres"
+      }
+    },
+    {
+      "tool": "ocr-pdf → PDF con texto",
+      "fixture": "large-scan-15-pages.pdf",
+      "kind": "large",
+      "inputBytes": 29197,
+      "outcome": "ok",
+      "ms": 9064,
+      "outputBytes": 69263,
+      "rssDeltaMb": 314.7,
+      "validation": {
+        "valid": true,
+        "detail": "large-scan-15-pages-ocr.pdf: 15/15 páginas, 15 con texto reconocido"
+      }
+    },
+    {
+      "tool": "ocr-pdf → txt",
+      "fixture": "large-scan-15-pages.pdf",
+      "kind": "large",
+      "inputBytes": 29197,
+      "outcome": "ok",
+      "ms": 8048,
+      "outputBytes": 1259,
+      "rssDeltaMb": 325.6,
+      "validation": {
+        "valid": true,
+        "detail": "large-scan-15-pages.txt, 1169 caracteres, parecido 97.5 %"
+      }
+    },
+    {
+      "tool": "ocr-pdf → PDF con texto",
+      "fixture": "truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 774,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 1311,
+      "rssDeltaMb": 46.3
+    },
+    {
+      "tool": "ocr-pdf → txt",
+      "fixture": "truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 774,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 732,
+      "rssDeltaMb": 56.2
+    },
+    {
+      "tool": "ocr-pdf → PDF con texto",
+      "fixture": "garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 521,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 1185,
+      "rssDeltaMb": 45.7
+    },
+    {
+      "tool": "ocr-pdf → txt",
+      "fixture": "garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 521,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 489,
+      "rssDeltaMb": 48
+    },
+    {
+      "tool": "scan-document",
+      "fixture": "ocr-en.jpg",
+      "kind": "common",
+      "inputBytes": 26754,
+      "outcome": "ok",
+      "ms": 851,
+      "outputBytes": 6778,
+      "rssDeltaMb": 54.1,
+      "validation": {
+        "valid": true,
+        "detail": "ocr-en.pdf: 1 pág., 842×595 pt"
+      }
+    },
+    {
+      "tool": "scan-document",
+      "fixture": "photo.jpg",
+      "kind": "common",
+      "inputBytes": 176800,
+      "outcome": "ok",
+      "ms": 859,
+      "outputBytes": 11731,
+      "rssDeltaMb": 80.7,
+      "validation": {
+        "valid": true,
+        "detail": "photo.pdf: 1 pág., 842×595 pt"
+      }
+    },
+    {
+      "tool": "scan-document",
+      "fixture": "large-12mp-sheet.jpg",
+      "kind": "large",
+      "inputBytes": 398187,
+      "outcome": "ok",
+      "ms": 1885,
+      "outputBytes": 51350,
+      "rssDeltaMb": 221.1,
+      "validation": {
+        "valid": true,
+        "detail": "large-12mp-sheet.pdf: 1 pág., 842×595 pt"
+      }
+    },
+    {
+      "tool": "scan-document",
+      "fixture": "truncated.jpg",
+      "kind": "broken",
+      "inputBytes": 910,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: truncated.jpg: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 89,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "scan-document",
+      "fixture": "empty.jpg",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: empty.jpg: El archivo está vacío.",
+      "cleanError": true,
+      "ms": 42,
+      "rssDeltaMb": 0
+    }
+  ]
+}

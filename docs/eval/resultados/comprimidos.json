@@ -1,0 +1,243 @@
+{
+  "family": "comprimidos",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "extract-archive",
+      "fixture": "archive.zip",
+      "kind": "common",
+      "inputBytes": 24082,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 24688,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "zip: 5 archivos, 0 omitidos, rutas inseguras 0"
+      }
+    },
+    {
+      "tool": "create-zip",
+      "fixture": "archive.zip",
+      "kind": "common",
+      "inputBytes": 24082,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 24313,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 entradas"
+      }
+    },
+    {
+      "tool": "create-tar",
+      "fixture": "archive.zip",
+      "kind": "common",
+      "inputBytes": 24082,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 28160,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "tar del sistema lista 2 entradas"
+      }
+    },
+    {
+      "tool": "create-tgz",
+      "fixture": "archive.zip",
+      "kind": "common",
+      "inputBytes": 24082,
+      "outcome": "ok",
+      "ms": 3,
+      "outputBytes": 5720,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "tar del sistema lista 2 entradas"
+      }
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "archive.tar",
+      "kind": "common",
+      "inputBytes": 51200,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 24692,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "tar: 6 archivos, 0 omitidos, rutas inseguras 0"
+      }
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "archive.tar.gz",
+      "kind": "common",
+      "inputBytes": 5761,
+      "outcome": "ok",
+      "ms": 2,
+      "outputBytes": 24692,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "tgz: 6 archivos, 0 omitidos, rutas inseguras 0"
+      }
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "legacy-cp437.zip",
+      "kind": "rare",
+      "inputBytes": 118,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 6,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "zip: 1 archivos, 0 omitidos, rutas inseguras 0"
+      }
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "large-4000-files.zip",
+      "kind": "large",
+      "inputBytes": 448689,
+      "outcome": "ok",
+      "ms": 307,
+      "outputBytes": 1017800,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "zip: 4000 archivos, 0 omitidos, rutas inseguras 0"
+      }
+    },
+    {
+      "tool": "create-zip",
+      "fixture": "large-4000-files.zip",
+      "kind": "large",
+      "inputBytes": 448689,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 448938,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "2 entradas"
+      }
+    },
+    {
+      "tool": "create-tar",
+      "fixture": "large-4000-files.zip",
+      "kind": "large",
+      "inputBytes": 448689,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 452608,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "tar del sistema lista 2 entradas"
+      }
+    },
+    {
+      "tool": "create-tgz",
+      "fixture": "large-4000-files.zip",
+      "kind": "large",
+      "inputBytes": 448689,
+      "outcome": "ok",
+      "ms": 31,
+      "outputBytes": 85691,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "tar del sistema lista 2 entradas"
+      }
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "truncated.zip",
+      "kind": "broken",
+      "inputBytes": 12041,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "truncated.tar.gz",
+      "kind": "broken",
+      "inputBytes": 2880,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "zip-slip.zip",
+      "kind": "broken",
+      "inputBytes": 712,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 24,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "zip: 6 archivos, 0 omitidos, rutas inseguras 0"
+      }
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "bomb-declared.zip",
+      "kind": "broken",
+      "inputBytes": 1149,
+      "outcome": "error",
+      "error": "ConversionError: archiveTooLarge",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "lying-size.zip",
+      "kind": "broken",
+      "inputBytes": 1149,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 23,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "symlink.zip",
+      "kind": "broken",
+      "inputBytes": 227,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 4,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "zip: 1 archivos, 1 omitidos, rutas inseguras 0"
+      }
+    },
+    {
+      "tool": "extract-archive",
+      "fixture": "encrypted.zip",
+      "kind": "broken",
+      "inputBytes": 158,
+      "outcome": "error",
+      "error": "ConversionError: archiveEncrypted",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    }
+  ]
+}

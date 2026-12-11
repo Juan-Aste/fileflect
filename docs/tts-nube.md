@@ -1,6 +1,6 @@
 # Voz IA en la nube (Google Cloud Text-to-Speech)
 
-Fase 13.3. El lector («Leer texto en voz alta») ofrece tres opciones: «Escuchar» (voces del dispositivo, por defecto), **«Voz IA (nube)»** y «Modo privado» (Supertonic en el navegador). Esta página explica la voz en la nube y lo que tiene que hacer el dueño para encenderla.
+Fase 13.3. El lector («Leer texto en voz alta») ofrece «Escuchar» (voces del dispositivo, por defecto) y **«Voz IA (nube)»** cuando está encendida (el «Modo privado» con Supertonic se quitó en la tarea 21.1). Sin la nube no hay botón «Descargar MP3»: un texto dice que llega pronto. Esta página explica la voz en la nube y lo que tiene que hacer el dueño para encenderla.
 
 **Sin `GOOGLE_TTS_API_KEY` en el servidor la opción no aparece** y el lector funciona como antes (`GET /api/tts` responde `{"enabled":false}` y `POST /api/tts` da 404).
 

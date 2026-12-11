@@ -1,0 +1,81 @@
+{
+  "generatedAt": "2026-12-11T11:25:55.485Z",
+  "node": "v22.23.5",
+  "fixture": "large-20k-lines.dxf generado con 5.000–200.000 líneas (families/otros.ts)",
+  "batch": 5000,
+  "rows": [
+    {
+      "lines": 5000,
+      "variant": "sitio",
+      "ok": true,
+      "ms": 115,
+      "outputKb": 60,
+      "rssDeltaMb": 3,
+      "pages": 1,
+      "pdfjsOperators": 5007,
+      "pdfjsMs": 73
+    },
+    {
+      "lines": 5000,
+      "variant": "tandas de 5000",
+      "ok": true,
+      "ms": 125,
+      "outputKb": 60,
+      "rssDeltaMb": 1,
+      "pages": 1,
+      "pdfjsOperators": 5007,
+      "pdfjsMs": 64
+    },
+    {
+      "lines": 20000,
+      "variant": "sitio",
+      "ok": false,
+      "error": "RangeError: Maximum call stack size exceeded"
+    },
+    {
+      "lines": 20000,
+      "variant": "tandas de 5000",
+      "ok": true,
+      "ms": 187,
+      "outputKb": 233,
+      "rssDeltaMb": 10,
+      "pages": 1,
+      "pdfjsOperators": 20007,
+      "pdfjsMs": 221
+    },
+    {
+      "lines": 50000,
+      "variant": "sitio",
+      "ok": false,
+      "error": "RangeError: Maximum call stack size exceeded"
+    },
+    {
+      "lines": 50000,
+      "variant": "tandas de 5000",
+      "ok": true,
+      "ms": 358,
+      "outputKb": 585,
+      "rssDeltaMb": 46,
+      "pages": 1,
+      "pdfjsOperators": 50007,
+      "pdfjsMs": 362
+    },
+    {
+      "lines": 200000,
+      "variant": "sitio",
+      "ok": false,
+      "error": "RangeError: Maximum call stack size exceeded"
+    },
+    {
+      "lines": 200000,
+      "variant": "tandas de 5000",
+      "ok": true,
+      "ms": 1494,
+      "outputKb": 2338,
+      "rssDeltaMb": -56,
+      "pages": 1,
+      "pdfjsOperators": 200007,
+      "pdfjsMs": 1488
+    }
+  ]
+}
