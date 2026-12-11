@@ -4540,3 +4540,9 @@ FASE 20 TERMINADA
 - Para el dueño: lo más importante es medir Gotenberg y la fidelidad visual de Word/PowerPoint → PDF; mensaje de «comillas, comas y llaves» fuera de lugar en Crear EPUB con HTML sin contenido; PDF a Word sin ninguna medición. Los «vacío» del banco (docx, md, png de 0 bytes) los frena el selector por código; no verificado en pantalla.
 - Detecté que **«Hojas de cálculo» no tenía informe asignado** (ni 21.3d ni 21.3e): la sumé a 21.3e en PLAN.md. 
 - Duración ~10 min según el reloj del contenedor. Siguiente: 21.3d (Sonnet).
+
+## 2026-12-11 — Fase 21, tarea 21.3d hecha (Sonnet)
+- Informe de Audio, video y subtítulos en `docs/eval/audio-video.md` (segunda tarea de esta ejecución, porque 21.3c fue muy chica). Solo documentos: sin cambios en el sitio ni en `package.json`, sin build/e2e/revisión.
+- Calificaciones: bien (Convertir, Recortar, Ajustar, Normalizar y Unir audio; Convertir, Extraer audio, Recortar, GIF, Velocidad y Unir video; Convertir y Sincronizar subtítulos); **regular**: Comprimir video (1080p de 30 s: −88 %, pero los videos que ya pesan poco salen +3 % a +252 % más grandes; la página avisa con «notSmaller», igual ofrece el archivo); **sin medir**: Transcribir audio (necesita el modelo), Escuchar y ffmpeg.wasm para AVI/WMV/FLV.
+- Observaciones: memoria alta con audio/video largos (WAV de 10 min Normalizar +1,1 GB; Unir 1080p +942 MB; no medido en celular); dos avisos de dts de ffmpeg (MKV recortado y WebM de 60 fps a ×2); un M4A cortado dice «no tiene pista de audio» (engañoso); el banco corrió en inglés, así que los mensajes del JSON están en inglés.
+- Para el dueño: nada urgente. Candidato barato: que Comprimir video devuelva el original si no achica. Siguiente: 21.3e (Sonnet, ahora con «Hojas de cálculo»).
