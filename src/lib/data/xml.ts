@@ -29,6 +29,8 @@ export function xmlToJson(text: string): string {
     ignoreDeclaration: true,
     ignorePiTags: true,
     trimValues: true,
+    // Same limit as the builder, so what JSON → XML writes can be read back.
+    maxNestedTags: MAX_DEPTH + 10,
   });
   try {
     return toJsonText(parser.parse(xml));
@@ -80,6 +82,16 @@ export function jsonToXml(text: string): string {
     format: true,
     indentBy: "  ",
     suppressEmptyNode: true,
+    // The builder stops at 100 nested tags by default; allow what MAX_DEPTH
+    // lets through (with some margin) so deeper data is the only thing
+    // refused, and with a clean error.
+    maxNestedTags: MAX_DEPTH + 10,
   });
-  return `<?xml version="1.0" encoding="UTF-8"?>\n${builder.build(sanitize(doc))}`;
+  const clean = sanitize(doc);
+  try {
+    return `<?xml version="1.0" encoding="UTF-8"?>\n${builder.build(clean)}`;
+  } catch {
+    // Raw builder errors (e.g. "Maximum nested tags exceeded") never reach the page.
+    throw invalidData();
+  }
 }
