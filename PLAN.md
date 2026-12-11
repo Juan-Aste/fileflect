@@ -732,7 +732,7 @@ Texto original: «Armar `tests/fixtures/eval/` y un script `scripts/eval/run.ts`
 
 ### 21.3 Evaluación por familia
 - [x] 21.3a [sonnet] (hecha 2026-12-11: `docs/eval/pdf.md`; 11 herramientas calificadas con el banco (bien, salvo Comprimir y PDF a PowerPoint: regular) y 8 «sin medir» con lo que falta para medirlas) PDF (todas las herramientas de la familia PDF) → `docs/eval/pdf.md`.
-- [ ] 21.3b [sonnet] Imágenes (conversor, comprimir, redimensionar, recortar, mejorar foto, foto carnet, etc.; Quitar fondo queda para 21.4) → `docs/eval/imagenes.md`.
+- [x] 21.3b [sonnet] (hecha 2026-12-11: `docs/eval/imagenes.md`; Convertir, Comprimir, Redimensionar y Quitar metadatos: bien; 9 herramientas «sin medir» con lo que falta; corrige dos notas de 21.2c1) Imágenes (conversor, comprimir, redimensionar, recortar, mejorar foto, foto carnet, etc.; Quitar fondo queda para 21.4) → `docs/eval/imagenes.md`.
 - [ ] 21.3c [sonnet] Documentos de oficina, libros electrónicos y OCR → `docs/eval/documentos.md`.
 - [ ] 21.3d [sonnet] Audio, video y subtítulos → `docs/eval/audio-video.md`.
 - [ ] 21.3e [sonnet] Datos, desarrolladores, comprimidos, fuentes, 3D/CAD y utilidades → `docs/eval/datos-y-otros.md`.

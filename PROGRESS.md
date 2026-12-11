@@ -4526,3 +4526,10 @@ FASE 20 TERMINADA
 - Aclaración que cambia una lectura de 21.2a: Imágenes a PDF con JPG cortado «ok» en el banco es del motor sin interfaz; el sitio lo frena antes con `isDamagedImage` (`client.ts:83`). Y los errores crudos de pdf-lib con PDF roto llegan a la persona como «No se pudo convertir este archivo.» (no «dañado») en Unir, Numerar, Marca de agua, Recortar y PDF a texto, que no revisan el archivo al elegirlo: arreglo chico, candidato a Fase 22.
 - Para el dueño: nada urgente. Para 21.6/22: medir Comprimir con PDF reales de cada tipo de imagen y armar el banco por interfaz de las 8 sin medir.
 - Duración ~5 min según el reloj del contenedor (04:11 a 04:16 UTC). Siguiente: 21.3b (Sonnet).
+
+## 2026-12-11 — Fase 21, tarea 21.3b hecha (Sonnet)
+- Informe de la familia Imágenes en `docs/eval/imagenes.md`: tabla con calificación y motivo, hallazgos por urgencia y detalle. Solo documentos: sin cambios en el sitio ni en `package.json`, sin build/e2e/revisión (no se instalaron dependencias).
+- Calificaciones: bien (Convertir imagen, Comprimir, Redimensionar, Quitar metadatos); nada salió regular ni mal; **sin medir** Recortar, Rotar, Redondear, Marca de agua, Agregar texto, Mejorar foto, Foto carnet, SVG y Favicon (hay unit tests y e2e, el banco no los cubre); Quitar fondo va en 21.4.
+- Observaciones: fotos de 12 MP usan 0,7–1,2 GB de memoria en Chromium de escritorio (no medido en celular); Convertir a PNG siempre codifica RGBA (JPG 177 KB → PNG 1,4 MB); Mejorar foto con IA solo acepta ≤ 1 MP; Foto carnet solo encuadra (no detecta cara ni cambia el fondo).
+- Correcciones a notas de 21.2c1: Redimensionar no amplía **por diseño** (casilla «Ampliar» apagada); el PNG vacío en Comprimir/Redimensionar por el código sí muestra «El archivo está vacío» (`ToolShell.tsx:432`), el banco no leyó ese aviso (no verificado en pantalla).
+- Duración ~25 min. Para el dueño: nada urgente. Siguiente: 21.3c (Sonnet).
