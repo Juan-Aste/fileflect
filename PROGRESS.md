@@ -4532,4 +4532,4 @@ FASE 20 TERMINADA
 - Calificaciones: bien (Convertir imagen, Comprimir, Redimensionar, Quitar metadatos); nada salió regular ni mal; **sin medir** Recortar, Rotar, Redondear, Marca de agua, Agregar texto, Mejorar foto, Foto carnet, SVG y Favicon (hay unit tests y e2e, el banco no los cubre); Quitar fondo va en 21.4.
 - Observaciones: fotos de 12 MP usan 0,7–1,2 GB de memoria en Chromium de escritorio (no medido en celular); Convertir a PNG siempre codifica RGBA (JPG 177 KB → PNG 1,4 MB); Mejorar foto con IA solo acepta ≤ 1 MP; Foto carnet solo encuadra (no detecta cara ni cambia el fondo).
 - Correcciones a notas de 21.2c1: Redimensionar no amplía **por diseño** (casilla «Ampliar» apagada); el PNG vacío en Comprimir/Redimensionar por el código sí muestra «El archivo está vacío» (`ToolShell.tsx:432`), el banco no leyó ese aviso (no verificado en pantalla).
-- Duración ~25 min. Para el dueño: nada urgente. Siguiente: 21.3c (Sonnet).
+- Duración ~5 min según el reloj del contenedor (05:11 a 05:15 UTC). Para el dueño: nada urgente. Siguiente: 21.3c (Sonnet).
