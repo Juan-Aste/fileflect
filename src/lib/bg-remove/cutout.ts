@@ -83,38 +83,92 @@ export function softMask(mask: Uint8Array, width: number, height: number, radius
   return out;
 }
 
-/** Bilinear sample of a mw × mh mask at the center of pixel (x, y) of a width × height image. */
-function sample(mask: Uint8Array, mw: number, mh: number, x: number, y: number, width: number, height: number): number {
-  const fx = Math.min(Math.max(((x + 0.5) * mw) / width - 0.5, 0), mw - 1);
-  const fy = Math.min(Math.max(((y + 0.5) * mh) / height - 0.5, 0), mh - 1);
-  const x0 = Math.floor(fx);
-  const y0 = Math.floor(fy);
-  const x1 = Math.min(x0 + 1, mw - 1);
-  const y1 = Math.min(y0 + 1, mh - 1);
-  const dx = fx - x0;
-  const dy = fy - y0;
-  const top = mask[y0 * mw + x0]! * (1 - dx) + mask[y0 * mw + x1]! * dx;
-  const bottom = mask[y1 * mw + x0]! * (1 - dx) + mask[y1 * mw + x1]! * dx;
-  return top * (1 - dy) + bottom * dy;
+/** Where pixel centers of an n-pixel axis fall on an m-pixel axis: the two neighbors and the weight of the second. */
+function axis(n: number, m: number) {
+  const i0 = new Int32Array(n);
+  const i1 = new Int32Array(n);
+  const t = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const f = Math.min(Math.max(((i + 0.5) * m) / n - 0.5, 0), m - 1);
+    i0[i] = Math.floor(f);
+    i1[i] = Math.min(i0[i]! + 1, m - 1);
+    t[i] = f - i0[i]!;
+  }
+  return { i0, i1, t };
 }
 
-/** Scaling up widens the blur: stretch the edge back to about one original pixel per work pixel. */
-export const sharpenAlpha = (v: number) => Math.min(255, Math.max(0, Math.round((v - 127.5) * 1.6 + 127.5)));
+/**
+ * Blur of the edge before scaling up, in work pixels. The masks that reach
+ * `cutAlpha` were already blurred by `softMask` (radius 1, variance ≈ 0.39
+ * px²); this extra blur brings the total to σ ≈ 1.5, which turns the stairs
+ * of the work mask into a smooth contour (measured in task 21.4a, «b3»).
+ */
+export const EDGE_SIGMA = 1.5;
+const SOFT_MASK_VARIANCE = 0.39;
+/** Width of the final edge ramp, in pixels of the output. */
+export const EDGE_RAMP_PX = 1.5;
+
+/** Separable Gaussian blur of a 0–255 plane into 0–1 floats (edges clamped). */
+function blur(mask: Uint8Array, w: number, h: number, sigma: number): Float32Array {
+  const src = Float32Array.from(mask, (v) => v / 255);
+  const r = Math.ceil(sigma * 3);
+  if (r === 0 || sigma <= 0) return src;
+  const kernel = new Float32Array(2 * r + 1);
+  let sum = 0;
+  for (let k = -r; k <= r; k++) sum += kernel[k + r] = Math.exp(-(k * k) / (2 * sigma * sigma));
+  for (let k = 0; k < kernel.length; k++) kernel[k]! /= sum;
+  const tmp = new Float32Array(w * h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      for (let k = -r; k <= r; k++) v += src[y * w + Math.min(w - 1, Math.max(0, x + k))]! * kernel[k + r]!;
+      tmp[y * w + x] = v;
+    }
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      for (let k = -r; k <= r; k++) v += tmp[Math.min(h - 1, Math.max(0, y + k)) * w + x]! * kernel[k + r]!;
+      src[y * w + x] = v;
+    }
+  return src;
+}
 
 export type Background = { kind: "transparent" } | { kind: "color"; rgb: [number, number, number] };
 
 /**
  * Alpha of a width × height plane showing the photo, from the soft mask
  * (mw × mh) and the photo's own alpha there (`own`, 255 when opaque).
+ *
+ * Smooth iso-contour: the mask is blurred a bit more, scaled up bilinearly
+ * and its 0.5 level becomes a ramp about `EDGE_RAMP_PX` wide, so the edge
+ * follows a smooth curve instead of the stairs of the small mask.
  */
 export function cutAlpha(mask: Uint8Array, mw: number, mh: number, width: number, height: number, own: (p: number) => number): Uint8Array {
   if (mask.length !== mw * mh) throw new Error("Wrong mask size");
+  const smooth = blur(mask, mw, mh, Math.sqrt(EDGE_SIGMA * EDGE_SIGMA - SOFT_MASK_VARIANCE));
+  // A step blurred with σ rises with slope 1 / (σ·√(2π)) per work pixel at its middle; `gain`
+  // makes that EDGE_RAMP_PX output pixels wide (never below 1, so the inside stays opaque).
+  const scale = Math.sqrt((width / mw) * (height / mh));
+  const gain = Math.max(1, (EDGE_SIGMA * Math.sqrt(2 * Math.PI) * scale) / EDGE_RAMP_PX);
+  // Bilinear sampling at pixel centers, with the per-column and per-row lookups computed once.
+  const cols = axis(width, mw);
+  const rows = axis(height, mh);
   const alpha = new Uint8Array(width * height);
-  for (let y = 0; y < height; y++)
+  for (let y = 0; y < height; y++) {
+    const r0 = rows.i0[y]! * mw;
+    const r1 = rows.i1[y]! * mw;
+    const dy = rows.t[y]!;
     for (let x = 0; x < width; x++) {
+      const x0 = cols.i0[x]!;
+      const x1 = cols.i1[x]!;
+      const dx = cols.t[x]!;
+      const top = smooth[r0 + x0]! + (smooth[r0 + x1]! - smooth[r0 + x0]!) * dx;
+      const bottom = smooth[r1 + x0]! + (smooth[r1 + x1]! - smooth[r1 + x0]!) * dx;
+      const v = (top + (bottom - top) * dy - 0.5) * gain + 0.5;
       const p = y * width + x;
-      alpha[p] = Math.round((sharpenAlpha(sample(mask, mw, mh, x, y, width, height)) * own(p)) / 255);
+      alpha[p] = v <= 0 ? 0 : Math.round((v >= 1 ? 1 : v) * own(p));
     }
+  }
   return alpha;
 }
 

@@ -1,6 +1,6 @@
 // Task 21.4a: diagnosis of the saw-tooth edges of Remove background and prototypes of better edges
-// WITHOUT a new model. Runs the real code of src/lib/bg-remove (GrabCut at 480 px, softMask, bilinear
-// sampling, sharpenAlpha) on 19 synthetic scenes with an exact soft alpha + the licensed portrait, and
+// WITHOUT a new model. Runs the real code of src/lib/bg-remove (GrabCut at 480 px, softMask, cutAlpha;
+// since 22.7 «actual» is the smooth iso-contour and «anterior» the old bilinear + sharpenAlpha) on 19 synthetic scenes with an exact soft alpha + the licensed portrait, and
 // compares it with prototypes that only change the last step (from the 480 px mask to the full-size alpha).
 //
 //   npx vite-node --config vitest.config.ts scripts/eval/families/fondo-mejoras.ts
@@ -39,11 +39,23 @@ async function personScene(): Promise<Scene> {
   };
 }
 
-const toPlane = (bytes: Uint8Array, w: number, h: number, scale = 255): Plane => plane(w, h, Float32Array.from(bytes, (v) => v / scale));
+/** Bytes → 0–1 plane (a plain loop: `Float32Array.from` with a map function took ~100 ms at 1440×1080 and hid the cost of cutAlpha). */
+function toPlane(bytes: Uint8Array, w: number, h: number, scale = 255): Plane {
+  const data = new Float32Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) data[i] = bytes[i]! / scale;
+  return plane(w, h, data);
+}
 
-/** The production path from a binary work mask to the full-size alpha (softMask r1 → bilinear → sharpenAlpha). */
+/** The production path from a binary work mask to the full-size alpha (softMask r1 → cutAlpha; since 22.7 the smooth iso-contour). */
 function current(bin: Uint8Array, ww: number, wh: number, w: number, h: number): Plane {
   return toPlane(cutAlpha(softMask(bin, ww, wh, 1), ww, wh, w, h, () => 255), w, h);
+}
+
+/** The path before 22.7 (softMask r1 → bilinear → sharpenAlpha ×1.6, rounded to bytes like the old cutAlpha). */
+function previous(bin: Uint8Array, ww: number, wh: number, w: number, h: number): Plane {
+  const up = bilinear(toPlane(softMask(bin, ww, wh, 1), ww, wh, 1), w, h);
+  for (let i = 0; i < up.data.length; i++) up.data[i] = Math.min(255, Math.max(0, Math.round((up.data[i]! - 127.5) * 1.6 + 127.5))) / 255;
+  return up;
 }
 
 /** «Smooth iso-contour»: blur the binary mask (σ in work px), scale it bilinearly, then a ramp `target` full px wide. */
@@ -61,7 +73,8 @@ interface Variant {
 }
 
 const variants: Variant[] = [
-  { id: "actual", label: "Actual: softMask r1 → bilineal → sharpenAlpha ×1,6", run: (c) => current(c.bin, c.ww, c.wh, c.w, c.h) },
+  { id: "actual", label: "Actual (22.7): softMask r1 → cutAlpha (gauss hasta σ 1,5 → bilineal → rampa de 1,5 px)", run: (c) => current(c.bin, c.ww, c.wh, c.w, c.h) },
+  { id: "anterior", label: "Anterior a 22.7: softMask r1 → bilineal → sharpenAlpha ×1,6", run: (c) => previous(c.bin, c.ww, c.wh, c.w, c.h) },
   {
     id: "b1-sin-sharpen",
     label: "(b) softMask r1 → bilineal, sin sharpenAlpha",
@@ -79,8 +92,8 @@ const variants: Variant[] = [
   { id: "b3-isocontorno", label: "(b) gauss σ 1,5 → bilineal → rampa de 1,5 px (isocontorno suave)", run: (c) => isoContour(c.bin, c.ww, c.wh, c.w, c.h) },
   {
     id: "a1-guiado",
-    label: "(a) filtro guiado a resolución completa sobre el actual (r = 2·escala, ε = 1e-3; α < 2 % → 0, > 98 % → 1)",
-    run: (c) => snap(guidedFilter(c.guide, current(c.bin, c.ww, c.wh, c.w, c.h), Math.ceil(2 * c.s), 1e-3)),
+    label: "(a) filtro guiado a resolución completa sobre el anterior a 22.7 (r = 2·escala, ε = 1e-3; α < 2 % → 0, > 98 % → 1)",
+    run: (c) => snap(guidedFilter(c.guide, previous(c.bin, c.ww, c.wh, c.w, c.h), Math.ceil(2 * c.s), 1e-3)),
   },
   {
     id: "a2-guiado-iso",
@@ -149,7 +162,7 @@ function sources(scene: Scene, side: number) {
 
 const round = (v: number, d = 3) => Math.round(v * 10 ** d) / 10 ** d;
 
-/** Reference | current | best prototype around the worst edge of the current cutout, ×3, over magenta. */
+/** Reference | before 22.7 | current | best prototype around the worst edge of the pre-22.7 cutout, ×3, over magenta. */
 async function capture(scene: Scene, panels: { label: string; alpha: Plane }[], file: string) {
   const { width: w, height: h } = scene;
   const ref = scene.alpha;
@@ -242,12 +255,12 @@ for (const scene of all) {
     const a = rows.filter((r) => r.scene === scene.name && r.source === src.id);
     console.log(`${scene.name} ${src.id} (GrabCut ${Math.round(src.ms)} ms): ` + a.map((r) => `${r.variant} off ${r.edgeOffsetRmsPx} mad ${r.edgeMad} grad ${r.gradErr} tr ${r.transitionPx}`).join(" | "));
   }
-  // Larger work copy: the same production path, only WORK_SIDE doubled.
+  // Larger work copy: the pre-22.7 production path, only WORK_SIDE doubled (comparable with the 21.4a table).
   if (!skip960) {
     const big = sources(scene, WORK_SIDE * 2);
     for (const src of big.out.filter((o) => o.id !== "oraculo")) {
       const t = performance.now();
-      const alpha = current(src.bin, big.ws.width, big.ws.height, w, h);
+      const alpha = previous(src.bin, big.ws.width, big.ws.height, w, h);
       const ms = performance.now() - t;
       const m = alphaMetrics(alpha, scene.alpha, refDist, zone);
       rows.push({
@@ -281,8 +294,8 @@ for (const scene of all) {
         scene,
         [
           { label: "referencia", alpha: scene.alpha },
-          { label: "actual (modo Personas)", alpha: keep.actual! },
-          { label: "isocontorno (b3)", alpha: keep["b3-isocontorno"]! },
+          { label: "anterior a 22.7 (modo Personas)", alpha: keep.anterior! },
+          { label: "actual 22.7 (modo Personas)", alpha: keep.actual! },
           { label: `${best}`, alpha: keep[best]! },
         ],
         `quitar-fondo-mejoras-${scene.name}.png`,
@@ -303,7 +316,7 @@ if (diag)
     const bin = Uint8Array.from(areaDown(ref, ws.width, ws.height).data, (v) => (v >= 0.5 ? 1 : 0));
     const s = fw / ws.width;
     const refDist = contourDistance(ref);
-    for (const v of variants.filter((x) => ["actual", "b3-isocontorno", "c1-matting-banda"].includes(x.id))) {
+    for (const v of variants.filter((x) => ["actual", "anterior", "b3-isocontorno", "c1-matting-banda"].includes(x.id))) {
       const m = alphaMetrics(v.run({ bin, ww: ws.width, wh: ws.height, w: fw, h: fh, s, guide: rgbPlanes(rgba, fw, fh) }), ref, refDist, Math.ceil(2 * s));
       sweep.push({ full: `${fw}×${fh}`, scale: round(s, 2), variant: v.id, edgeOffsetRmsPx: round(m.edgeOffsetRms, 3), edgeOffsetP95Px: round(m.edgeOffsetP95, 3), edgeMad: round(m.edgeMad, 4), gradErr: round(m.gradErr, 3), transitionPx: round(m.transition, 2) });
     }
@@ -330,7 +343,7 @@ if (!only) {
     file,
     JSON.stringify(
       {
-        task: "21.4a",
+        task: "21.4a (actualizado en 22.7: «actual» es el cutAlpha nuevo, «anterior» el de antes)",
         command: "npx vite-node --config vitest.config.ts scripts/eval/families/fondo-mejoras.ts",
         generatedAt: new Date().toISOString(),
         metrics: {
@@ -347,7 +360,7 @@ if (!only) {
           grabcutMs: "tiempo de GrabCut a ese tamaño de trabajo",
         },
         sources: { rect: "modo rectángulo", personas: "modo Personas con máscara ideal a 256 px", oraculo: "referencia reducida y umbralizada" },
-        variants: Object.fromEntries([...variants.map((v) => [v.id, v.label]), ["b4-trabajo-960", "(b) el camino actual con WORK_SIDE = 960"]]),
+        variants: Object.fromEntries([...variants.map((v) => [v.id, v.label]), ["b4-trabajo-960", "(b) el camino anterior a 22.7 con WORK_SIDE = 960"]]),
         scenes: all.map((s) => ({ name: s.name, note: s.note, size: `${s.width}×${s.height}` })),
         summary,
         scaleSweep: sweep,
