@@ -770,7 +770,7 @@ Base: `docs/eval/informe-fase21.md`, sección 4. El detalle de cada tarea (archi
 - [x] 22.7 [opus] (hecha 2026-12-11: `src/lib/bg-remove/cutout.ts` con isocontorno suave, `cutout.test.ts` nuevo, banco `fondo-mejoras.ts` y `quitar-fondo.md` actualizados; MAD 0,117 → 0,106, transición 2,29 → 1,0 px) Quitar fondo: isocontorno suave (b3) en `cutAlpha` (22.7).
 
 ### Bloque B: regulares de esfuerzo M
-- [ ] 22.8 [sonnet] PDF a PowerPoint: elegir el cuantizador (22.8).
+- [x] 22.8 [sonnet] (hecha 2026-12-11: elegido `gifenc` (MIT, ya en el sitio) y descubierto que lo que pesa es escribir la paleta a 8 bits: a 4 bits 300 págs. dan ~4,3 MB; prototipo en `scripts/eval/alt/pptx.ts`, sección «22.8» de `alternativas.md`) PDF a PowerPoint: elegir el cuantizador (22.8). Para 22.9: 4 bits en `encodeIndexedPng`.
 - [ ] 22.9 [opus] PDF a PowerPoint: formato por página (22.9).
 - [ ] 22.10 [sonnet] PDF a PowerPoint: aviso de peso y memoria (22.10).
 - [ ] 22.11 [opus] Comprimir PDF: Flate con predictor PNG (22.11).

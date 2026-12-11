@@ -4638,3 +4638,9 @@ FASE 20 TERMINADA
 - Banco `fondo-mejoras.ts` (20 imágenes, modo Personas): MAD de borde 0,117 → 0,106, transición 2,29 → 1,00 px; `cutAlpha` no es más lento (27 vs 28 ms a 1440×1080). Pelo/pelaje y `person-1920` empeoran un poco (0,122 → 0,125) y las esquinas vivas se redondean; calificación sigue «regular». Capturas antes/después en `docs/eval/capturas/` y sección «22.7: aplicado» en `quitar-fondo.md`.
 - Tests: `bg-remove` 32/32, lint y typecheck OK, build OK, e2e `bg-tools` y `fake-bg` 10/10 en Chromium. CI `check` en verde (1 corrida). Revisión: la hizo este diff por separado de quien lo escribió, sin problemas.
 - No corrí e2e en firefox/webkit/móviles. Duración ~50 min. Siguiente: 22.8.
+
+## 2026-12-11: Fase 22.8 (Sonnet)
+- PDF a PowerPoint, cuantizador: elegido `gifenc` 1.0.3 (MIT), que el sitio ya usa; sin dependencias nuevas. Licencias verificadas con `npm view`: UPNG.js 2.1.0 (MIT, usa `pako`) e image-q 4.0.0 (MIT); no se usan (duplican lo que hay).
+- Hallazgo: el problema es el escritor `encodeIndexedPng` (8 bits por píxel). 300 págs. a 150 DPI: 8 bits = 126 KB/diapositiva (36,9 MB); a 4 bits = 15 KB (4,3 MB); sharp de referencia 13 KB. Los filtros Sub/Up/Paeth no ayudan. Para 22.9: empaquetado a 4 bits cuando la paleta tiene ≤ 16 colores.
+- Solo script de evaluación y docs (`scripts/eval/alt/pptx.ts`, `alternativas.md`, resultados JSON): sin cambios en `src/`, sin build/e2e/revisión. CI `check` en verde (1 corrida).
+- Duración ~35 min. Siguiente: 22.9 (Opus).

@@ -114,6 +114,30 @@ Lo que muestran los números:
 
 ---
 
+#### 22.8: cuantizador elegido (2026-12-11)
+
+**Elección: `gifenc` 1.0.3 (MIT), que el sitio ya usa** (`src/lib/image/png-indexed.ts`, `quantizedPng`; está en `package.json` y en `credits.json`). **No hace falta ninguna dependencia nueva** y la regla de licencias no se toca.
+
+| Candidato | Licencia (`npm view`, 2026-12-11) | Resultado |
+|---|---|---|
+| `gifenc` 1.0.3 | MIT, ya instalado | **Elegido.** Con 16 colores la paleta sale como una rampa de 16 grises en páginas de texto. |
+| UPNG.js 2.1.0 | MIT (usa `pako`, también MIT) | Verificada la licencia, **no se usa**: duplicaría lo que ya hay; sin cambios desde 2022. |
+| image-q 4.0.0 | MIT (sin dependencias de ejecución) | Verificada la licencia, **no se usa**: mismo motivo; sin cambios desde 2022. |
+
+**Hallazgo clave:** el cuantizador no es el problema, **el escritor de PNG sí**. `encodeIndexedPng` escribe 8 bits por píxel. Con las mismas 16 paletas, escrito a 8 bits da **126 KB** por diapositiva (300 págs. a 150 DPI, **36,9 MB**), y empaquetado a **4 bits por píxel** (dos píxeles por byte, como hace libpng) da **15 KB** (**4,3 MB**), casi igual que la paleta de sharp (13 KB, 3,9 MB). Probé también los filtros PNG Sub, Up y Paeth con 8 bits: no ayudan (127–156 KB), así que lo que importa es el empaquetado a 4 bits. Prueba hecha con los mismos píxeles: sharp y el escritor propio dan la misma imagen.
+
+| 300 págs. de texto | KB por diapositiva | .pptx estimado |
+|---|---|---|
+| JPEG q90, 150 DPI (sitio hoy) | 424 | 124 MB |
+| gifenc 16 colores, escritor actual (8 bits) | 126 | 36,9 MB |
+| **gifenc 16 colores, 4 bits** | **15** | **4,3 MB** |
+| gifenc 16 colores, 4 bits, 110 DPI | 9 | 2,6 MB |
+| sharp paleta de 16 (referencia, no está en el sitio) | 13 | 3,9 MB |
+
+Otras muestras (150 DPI, gifenc 4 bits contra JPEG q90): `scan.pdf` 6 KB contra 34 KB; `document-images.pdf` 11 KB contra 67 KB; 12 fotos de 3000×2000: 453 KB contra 914 KB, pero con fotos la paleta de 16 se ve mal y esa regla la decide la detección de pocos colores de 22.9.
+
+**Para 22.9:** agregar a `encodeIndexedPng` el empaquetado a 4 bits (y 2 y 1 si la paleta lo permite) cuando la paleta tiene ≤ 16 entradas, probando antes que la imagen de las páginas de texto se vea igual (captura). Los datos crudos están en `docs/eval/resultados/alternativas-pptx.json` y el prototipo en `scripts/eval/alt/pptx.ts`.
+
 ### 5. Comprimir PDF (solo recomprime ciertas imágenes)
 
 **Problema medido.** El sitio solo toca imágenes de 8 bits RGB o gris, DCT o Flate **sin predictor**. Con PDF de texto devuelve el original (`pdf.md`, hallazgo 2).
@@ -308,4 +332,4 @@ Fuentes (consultadas el 2026-12-11; entre paréntesis, la fecha de la copia cuan
 ## Decisiones del dueño (2026-12-11)
 
 - **Markdown → HTML: se mantiene DOMPurify.** El HTML incrustado (`<br>`, `<sup>`, `<details>`, tablas en HTML, comunes en los README) sigue funcionando. Para la Fase 22: opción 2 (título desde los tokens de marked, lexeando una sola vez) y un aviso o tope a partir de ~1 MB (opción 3). La opción 1 (escapar el HTML crudo) queda descartada.
-- **PDF a PowerPoint: no se agrega LibreOffice en el servidor por ahora.** Para la Fase 22: opción 1 (PNG con paleta en páginas de pocos colores y JPEG ~75–80 en el resto, con aviso de peso; el cuantizador que se elija tiene que pasar la regla de licencias). La salida «PowerPoint editable (en el servidor)» se revisa más adelante si la herramienta muestra demanda en Search Console.
+- **PDF a PowerPoint: no se agrega LibreOffice en el servidor por ahora.** Para la Fase 22: opción 1 (PNG con paleta en páginas de pocos colores y JPEG ~75–80 en el resto, con aviso de peso; el cuantizador elegido en 22.8 es `gifenc`, ya en el sitio, con paleta a 4 bits). La salida «PowerPoint editable (en el servidor)» se revisa más adelante si la herramienta muestra demanda en Search Console.
