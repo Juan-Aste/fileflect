@@ -16,7 +16,7 @@ Caveats generales: los tiempos son de Node en un contenedor sin carga (sirven pa
 | Herramienta | Calificación | Motivo en una línea |
 |---|---|---|
 | Convertir datos: JSON ↔ CSV, JSON ↔ YAML, JSON ↔ TOML, YAML/TOML/XML/CSV → JSON (`data-convert`) | bien | 8/8 conversiones sanas válidas; 100.000 registros (15 MB) en 0,2–0,7 s salvo YAML (16 s, +369 MB); inválidos, bomba de alias YAML y XXE con mensaje claro |
-| JSON → XML (`json-to-xml`) | regular | Un JSON anidado 150 niveles falla con la excepción cruda «Maximum nested tags exceeded» (no es un `ConversionError`), aunque `MAX_DEPTH` del código es 200 (hallazgo 2) |
+| JSON → XML (`json-to-xml`) | bien (Fase 22.2) | Antes: el anidado de 150 niveles daba la excepción cruda «Maximum nested tags exceeded». Ahora `maxNestedTags` sigue a `MAX_DEPTH` (200 + 10 de margen): `rare-nested.json` sale como XML válido (74.634 caracteres, 11 ms) y más de 200 niveles dan `invalidData` (hallazgo 2) |
 | Formateadores JSON, XML y YAML | bien | 24 MB de JSON formateados en 0,26 s (0,5 s ordenado); UTF-16, CDATA, 2 documentos YAML; XXE bloqueado; la bomba de alias YAML se formatea sin explotar |
 | Markdown → HTML (`markdown-to-html`) | regular | Un Markdown de 2,8 MB tarda 20 s y usa +1,3 GB de memoria (hallazgo 1); los comunes salen en milisegundos |
 | HTML → Markdown (`html-to-markdown`) | bien | Común y raro en 2–11 ms; sin banco con HTML grande |
@@ -46,7 +46,8 @@ Nada salió **mal** en el sentido de dar una salida corrupta sin avisar. Lo que 
 - No medido: dónde se va el tiempo (¿DOMPurify sobre un HTML de 5,8 MB, o el parser de Markdown?) ni si hay un tope de tamaño en la interfaz para esta herramienta. Falta perfilarlo en el navegador (21.6).
 - Dato aparte: un `.md` **vacío** (`empty.md`, 0 bytes) produce igual un HTML de 750 caracteres (la plantilla del documento). El selector de archivos de la interfaz rechaza los archivos vacíos antes (`shell/state.ts`), así que no es visible para la persona; **no verificado en pantalla**.
 
-### 2. JSON → XML con anidado profundo falla con un error crudo
+### 2. JSON → XML con anidado profundo falla con un error crudo (arreglado en la Fase 22.2, 2026-12-11)
+- **Arreglo 22.2:** `src/lib/data/xml.ts` pasa `maxNestedTags: MAX_DEPTH + 10` al constructor y envuelve `build` en un `try` que lanza `invalidData`. Banco `datos` vuelto a correr: `rare-nested.json` → XML válido; tests con 150 niveles (válido) y 250 (`invalidData`) en `xml.test.ts`. Lo que sigue es el diagnóstico original:
 - `rare-nested.json` (150 niveles de anidado, 3,3 KB): JSON → YAML y los formateadores lo procesan (73 KB de salida), JSON → CSV da `invalidData` (tope de 32 niveles, correcto), pero **JSON → XML lanza `Error: Maximum nested tags exceeded`** (`cleanError: false`, o sea una excepción de `fast-xml-parser`, no un `ConversionError`). `sanitize` en `src/lib/data/xml.ts:13` deja pasar hasta 200 niveles (`MAX_DEPTH = 200`), pero el constructor corta antes.
 - La persona probablemente ve el mensaje genérico de error (`conversionFailed`); **no verificado en pantalla**. Arreglo chico y candidato a Fase 22: bajar `MAX_DEPTH` de `xml.ts` al límite real de la librería para que dé `invalidData`.
 

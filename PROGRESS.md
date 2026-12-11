@@ -4600,3 +4600,9 @@ FASE 20 TERMINADA
 - Banco `cad` vuelto a correr: 20.000 líneas dan PDF en 0,45 s; calificación DXF → PDF pasa de regular a bien en `docs/eval/datos-y-otros.md`.
 - Revisión Opus del diff: OK. CI `check` en verde (1 corrida). Build local no pasó solo por el reemplazo local de xlsx (`dense`), error conocido del entorno.
 - Duración ~25 min. Siguiente: 22.2.
+
+## 2026-12-11 — Fase 22, tarea 22.2 hecha (Sonnet)
+- JSON → XML: `maxNestedTags: MAX_DEPTH + 10` en el constructor y en el parser (para que la ida y vuelta funcione) y `try` que devuelve `invalidData` en vez del error crudo (`src/lib/data/xml.ts`). Tests: 150 niveles válidos y reversibles, 250 → `invalidData` (`xml.test.ts`, `data/` 94/94 en verde).
+- Banco `datos` vuelto a correr (necesita `--max-old-space-size=6144` por el JSON de 100k): `rare-nested.json` pasa a XML válido; JSON → XML pasa de regular a bien en `docs/eval/datos-y-otros.md`.
+- Revisión Opus: un problema real (el parser seguía con el límite de 100, la salida no se podía volver a leer); corregido antes del push.
+- CI `check` en verde (1 corrida). Sin build/e2e: no cambió ninguna pantalla. Duración ~15 min. Siguiente: 22.3.

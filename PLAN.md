@@ -762,7 +762,7 @@ Base: `docs/eval/informe-fase21.md`, sección 4. El detalle de cada tarea (archi
 
 ### Bloque A: arreglos chicos
 - [x] 22.1 [sonnet] (hecha 2026-12-11: `src/lib/cad/pdf.ts` con tandas de 5.000, tests de 20.000 y 50.000 líneas en `dxf.test.ts`) DXF → PDF en tandas (informe §4, 22.1).
-- [ ] 22.2 [sonnet] JSON → XML: `maxNestedTags` y error limpio (22.2).
+- [x] 22.2 [sonnet] (hecha 2026-12-11: `src/lib/data/xml.ts` con `maxNestedTags` en constructor y parser + `invalidData`, tests de 150/250 niveles e ida y vuelta en `xml.test.ts`) JSON → XML: `maxNestedTags` y error limpio (22.2).
 - [ ] 22.3 [sonnet] Comprimir video devuelve el original si no achica (22.3).
 - [ ] 22.4 [sonnet] Markdown → HTML: título desde los tokens y aviso desde ~1 MB; se mantiene DOMPurify (22.4).
 - [ ] 22.5 [sonnet] Mensajes de archivo roto (22.5).
