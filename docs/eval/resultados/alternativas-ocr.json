@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T11:46:53.367Z",
+  "generatedAt": "2026-12-11T21:16:39.058Z",
   "node": "v22.23.5",
   "note": "similarity = parecido de Levenshtein en % (families/ocr.ts); loadMs = crear el worker y cargar el modelo",
   "rows": [
@@ -8,144 +8,80 @@
       "lang": "spa",
       "image": "ocr-es.png",
       "similarity": 98.7,
-      "ms": 319,
-      "loadMs": 292
+      "ms": 222,
+      "loadMs": 313
     },
     {
       "model": "best_int (sitio)",
       "lang": "spa",
       "image": "ocr-es.tiff",
       "similarity": 98.7,
-      "ms": 200,
-      "loadMs": 292
+      "ms": 138,
+      "loadMs": 313
     },
     {
       "model": "best_int (sitio)",
       "lang": "spa",
       "image": "large-dense-60-lines.png",
       "similarity": 100,
-      "ms": 6670,
-      "loadMs": 292
+      "ms": 5015,
+      "loadMs": 313
     },
     {
       "model": "best_int (sitio)",
       "lang": "spa",
       "image": "degradada: ocr-es.png",
       "similarity": 98.7,
-      "ms": 120,
-      "loadMs": 292
-    },
-    {
-      "model": "best_int (sitio)",
-      "lang": "spa",
-      "image": "degradada: dense ~100 dpi",
-      "similarity": 99.3,
-      "ms": 3256,
-      "loadMs": 292
-    },
-    {
-      "model": "best_int (sitio)",
-      "lang": "spa",
-      "image": "degradada: dense ~70 dpi",
-      "similarity": 65.9,
-      "ms": 2779,
-      "loadMs": 292
-    },
-    {
-      "model": "best_int (sitio)",
-      "lang": "spa",
-      "image": "degradada ~70 dpi ampliada ×2,5",
-      "similarity": 82.7,
-      "ms": 4774,
-      "loadMs": 292
-    },
-    {
-      "model": "best_int (sitio)",
-      "lang": "eng",
-      "image": "ocr-en.jpg",
-      "similarity": 100,
-      "ms": 214,
-      "loadMs": 316
-    },
-    {
-      "model": "best_int (sitio)",
-      "lang": "eng",
-      "image": "degradada: ocr-en.jpg",
-      "similarity": 100,
       "ms": 92,
-      "loadMs": 316
+      "loadMs": 313
     },
     {
-      "model": "tessdata_fast",
-      "lang": "spa",
-      "image": "ocr-es.png",
-      "similarity": 98.7,
-      "ms": 192,
-      "loadMs": 226
-    },
-    {
-      "model": "tessdata_fast",
-      "lang": "spa",
-      "image": "ocr-es.tiff",
-      "similarity": 98.7,
-      "ms": 104,
-      "loadMs": 226
-    },
-    {
-      "model": "tessdata_fast",
-      "lang": "spa",
-      "image": "large-dense-60-lines.png",
-      "similarity": 100,
-      "ms": 4309,
-      "loadMs": 226
-    },
-    {
-      "model": "tessdata_fast",
-      "lang": "spa",
-      "image": "degradada: ocr-es.png",
-      "similarity": 98.7,
-      "ms": 87,
-      "loadMs": 226
-    },
-    {
-      "model": "tessdata_fast",
+      "model": "best_int (sitio)",
       "lang": "spa",
       "image": "degradada: dense ~100 dpi",
-      "similarity": 98.6,
-      "ms": 2394,
-      "loadMs": 226
+      "similarity": 96.4,
+      "ms": 3077,
+      "loadMs": 313
     },
     {
-      "model": "tessdata_fast",
+      "model": "best_int (sitio)",
       "lang": "spa",
       "image": "degradada: dense ~70 dpi",
-      "similarity": 59.8,
-      "ms": 3044,
-      "loadMs": 226
+      "similarity": 21.4,
+      "ms": 778,
+      "loadMs": 313
     },
     {
-      "model": "tessdata_fast",
+      "model": "best_int (sitio)",
       "lang": "spa",
       "image": "degradada ~70 dpi ampliada ×2,5",
-      "similarity": 78.3,
-      "ms": 3490,
-      "loadMs": 226
+      "similarity": 76.5,
+      "ms": 4912,
+      "loadMs": 313
     },
     {
-      "model": "tessdata_fast",
+      "model": "best_int (sitio)",
+      "lang": "spa",
+      "image": "degradada: dense ~70 dpi (regla del sitio ×1.8)",
+      "similarity": 82.5,
+      "ms": 3554,
+      "loadMs": 313
+    },
+    {
+      "model": "best_int (sitio)",
       "lang": "eng",
       "image": "ocr-en.jpg",
       "similarity": 100,
-      "ms": 180,
-      "loadMs": 227
+      "ms": 171,
+      "loadMs": 232
     },
     {
-      "model": "tessdata_fast",
+      "model": "best_int (sitio)",
       "lang": "eng",
       "image": "degradada: ocr-en.jpg",
       "similarity": 100,
-      "ms": 68,
-      "loadMs": 227
+      "ms": 77,
+      "loadMs": 232
     }
   ]
 }

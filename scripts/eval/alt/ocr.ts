@@ -8,10 +8,11 @@
 //   cd /tmp/eval-alt && git clone -q --depth 1 --filter=blob:none --sparse https://github.com/tesseract-ocr/tessdata_fast.git tf \
 //     && cd tf && git sparse-checkout set --no-cone /spa.traineddata /eng.traineddata /LICENSE
 // Run: ALT_DIR=/tmp/eval-alt npx vite-node --config vitest.config.ts scripts/eval/alt/ocr.ts
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { createWorker, OEM } from "tesseract.js";
+import { estimateLineHeight, OCR_PARAMETERS, ocrEnlargeFactor } from "../../../src/lib/ocr/text";
 import { ROOT, SHARED } from "../fixtures";
 import { similarity } from "../families/ocr";
 import { writeAlt } from "./common";
@@ -44,6 +45,17 @@ const images: { name: string; lang: "spa" | "eng"; expected: string; data: Buffe
   { name: "degradada ~70 dpi ampliada ×2,5", lang: "spa", expected: DENSE, data: await degrade(await dense(), 0.35).then((b) => sharp(b).metadata().then((m) => sharp(b).resize(Math.round(m.width! * 2.5), null, { kernel: "lanczos3" }).png().toBuffer())) },
 ];
 
+// Phase 22.6: the site's own rule (src/lib/ocr/text.ts) applied before the OCR:
+// measure the text lines and enlarge only when they are tiny. "regla del sitio"
+// rows are the same images after that rule; `factor` 1 means it left them alone.
+for (const img of [...images]) {
+  const { data, info } = await sharp(img.data).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const lineHeight = estimateLineHeight(new Uint8Array(data), info.width, info.height);
+  const factor = Math.round(ocrEnlargeFactor(lineHeight) * 100) / 100;
+  console.log(JSON.stringify({ rule: img.name, lineHeight, factor }));
+  if (factor > 1) images.push({ ...img, name: `${img.name} (regla del sitio ×${factor})`, data: await sharp(img.data).resize(Math.round(info.width * factor), null, { kernel: "lanczos3" }).png().toBuffer() });
+}
+
 const models = {
   "best_int (sitio)": { path: (lang: string) => join(ROOT, "node_modules", "@tesseract.js-data", lang, "4.0.0_best_int"), gzip: true },
   "tessdata_fast": { path: () => join(ALT_DIR, "tf"), gzip: false },
@@ -53,9 +65,11 @@ const cachePath = join(ALT_DIR, "tesseract-cache");
 mkdirSync(cachePath, { recursive: true });
 const rows: Record<string, unknown>[] = [];
 for (const [model, m] of Object.entries(models)) {
+  if (model === "tessdata_fast" && !existsSync(join(ALT_DIR, "tf", "spa.traineddata"))) continue; // optional comparison, see the header
   for (const lang of ["spa", "eng"] as const) {
     const t0 = performance.now();
     const worker = await createWorker(lang, OEM.LSTM_ONLY, { langPath: m.path(lang), gzip: m.gzip, cachePath: join(cachePath, model.replace(/\W/g, "")), cacheMethod: "none" });
+    await worker.setParameters(OCR_PARAMETERS); // like the page does
     const loadMs = Math.round(performance.now() - t0);
     for (const img of images.filter((i) => i.lang === lang)) {
       const t = performance.now();

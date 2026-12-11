@@ -2,7 +2,10 @@
 // our own server (public/ocr). The text output is compared with the fixture's
 // known sentences (scripts/fixtures/ocr.mjs).
 import type { Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import sharp from "sharp";
 import { PDFDocument } from "pdf-lib";
 import { expect, fileOf, fixturePath, inspectPdf, openWithFiles, readText, runTool, test, toolAlert, waitForResult } from "./support";
 
@@ -75,6 +78,22 @@ test.describe("tool: image-to-text", () => {
     await expect(page.locator("main li").filter({ hasText: "truncated.png" })).toContainText("损坏");
     expect(urls.filter((u) => u.includes(".traineddata"))).toEqual([expect.stringMatching(/chi_sim\.traineddata\.gz$/)]);
     expect(external(urls)).toEqual([]);
+  });
+
+  test("a low-resolution page (~70 dpi, tiny text) is enlarged before the OCR and still reads", async ({ page }) => {
+    test.setTimeout(150_000);
+    const lines = Array.from({ length: 60 }, (_, i) => `Linea ${i + 1}: el veloz murcielago hindu comia feliz cardillo y kiwi.`);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1654" height="2339"><rect width="100%" height="100%" fill="white"/>${lines.map((l, i) => `<text x="80" y="${90 + i * 36}" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#111">${l}</text>`).join("")}</svg>`;
+    const jpg = await sharp(Buffer.from(svg)).resize(579).blur(0.8).jpeg({ quality: 40 }).toBuffer();
+    const file = join(mkdtempSync(join(tmpdir(), "ocr-low-")), "baja-resolucion.jpg");
+    writeFileSync(file, jpg);
+    await page.goto("/es/imagen-a-texto", { waitUntil: "networkidle" });
+    await page.locator('input[type="file"]').first().setInputFiles(file);
+    await page.getByRole("button", { name: "Extraer texto", exact: true }).click();
+    const out = fileOf(await waitForResult(page, page.locator("main li a[download]").first(), toolAlert(page), 120_000));
+    // Without enlarging, tesseract reads about a fifth of this page.
+    const found = readText(out.buf).split("\n").filter((l) => /hindu|comi/.test(l)).length;
+    expect(found).toBeGreaterThanOrEqual(40);
   });
 
   test("cancelling stops the engine and the tool can run again", async ({ page }) => {

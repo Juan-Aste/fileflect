@@ -5,7 +5,7 @@ import { ConversionError } from "@/lib/convert-error";
 import { detectFileFormat } from "@/lib/detect";
 import { convertImage } from "@/lib/image/client";
 import { ocrAssets } from "./assets";
-import { cleanOcrText, OCR_PARAMETERS, ocrSize, tesseractLanguage, type OcrLanguage } from "./text";
+import { cleanOcrText, estimateLineHeight, OCR_ENLARGE_MAX_SIDE, OCR_PARAMETERS, ocrEnlargeFactor, ocrSize, tesseractLanguage, type OcrLanguage } from "./text";
 
 // OCR with tesseract.js, all on the user's device: the engine, its WASM core
 // and the language model come from our own domain (/ocr, see assets.ts), and
@@ -39,7 +39,8 @@ export async function prepareOcrImage(file: Blob): Promise<Blob> {
     throw new ConversionError("fileDamaged");
   }
   try {
-    const size = ocrSize(bitmap.width, bitmap.height);
+    const enlarge = Math.max(bitmap.width, bitmap.height) <= OCR_ENLARGE_MAX_SIDE ? await enlargeFactor(bitmap) : 1;
+    const size = ocrSize(bitmap.width, bitmap.height, enlarge);
     const canvas = new OffscreenCanvas(size.width, size.height);
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new ConversionError("browserUnsupported");
@@ -51,6 +52,24 @@ export async function prepareOcrImage(file: Blob): Promise<Blob> {
     return await canvas.convertToBlob({ type: "image/png" });
   } finally {
     bitmap.close();
+  }
+}
+
+/** How much a small image needs to be enlarged for its text lines to be readable (1 = as is). */
+async function enlargeFactor(bitmap: ImageBitmap): Promise<number> {
+  try {
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return 1;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, bitmap.width, bitmap.height);
+    ctx.drawImage(bitmap, 0, 0);
+    const { data } = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
+    const gray = new Uint8Array(bitmap.width * bitmap.height);
+    for (let i = 0; i < gray.length; i++) gray[i] = (data[i * 4] * 77 + data[i * 4 + 1] * 150 + data[i * 4 + 2] * 29) >> 8;
+    return ocrEnlargeFactor(estimateLineHeight(gray, bitmap.width, bitmap.height));
+  } catch {
+    return 1;
   }
 }
 
