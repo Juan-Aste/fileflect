@@ -4594,3 +4594,9 @@ FASE 20 TERMINADA
 - Calificaciones: ninguna mal; 7 regulares (DXF → PDF, PDF a PowerPoint, Quitar fondo, Comprimir video, JSON → XML, Markdown → HTML, Comprimir PDF). Mayor hueco: SheetJS (JSON/Excel/CSV, 712 impresiones) sin medir.
 - Decisiones para el dueño: (D1) Quitar fondo en la nube con Bria, ~US$18/mes con tope, rompe «no sale del navegador»; (D2) dónde medir lo que este entorno no puede (SheetJS 0.20.3, Docker/Gotenberg, modelo de Transcribir, celular real); (D3) Comprimir PDF con Ghostscript (AGPL, L) o extender el motor propio (M).
 - Incluye decisiones ya tomadas: DOMPurify, PDF a PowerPoint con PNG de paleta, voz con Google WaveNet más adelante. Duración ~15 min.
+
+## 2026-12-11 — Fase 22, tarea 22.1 hecha (Sonnet)
+- DXF → PDF: `pushOperators` en tandas de 5.000 (`src/lib/cad/pdf.ts`); tests nuevos con 20.000 y 50.000 líneas (`dxf.test.ts`, 13/13 en verde).
+- Banco `cad` vuelto a correr: 20.000 líneas dan PDF en 0,45 s; calificación DXF → PDF pasa de regular a bien en `docs/eval/datos-y-otros.md`.
+- Revisión Opus del diff: OK. CI `check` en verde (1 corrida). Build local no pasó solo por el reemplazo local de xlsx (`dense`), error conocido del entorno.
+- Duración ~25 min. Siguiente: 22.2.
