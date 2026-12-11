@@ -4533,3 +4533,10 @@ FASE 20 TERMINADA
 - Observaciones: fotos de 12 MP usan 0,7–1,2 GB de memoria en Chromium de escritorio (no medido en celular); Convertir a PNG siempre codifica RGBA (JPG 177 KB → PNG 1,4 MB); Mejorar foto con IA solo acepta ≤ 1 MP; Foto carnet solo encuadra (no detecta cara ni cambia el fondo).
 - Correcciones a notas de 21.2c1: Redimensionar no amplía **por diseño** (casilla «Ampliar» apagada); el PNG vacío en Comprimir/Redimensionar por el código sí muestra «El archivo está vacío» (`ToolShell.tsx:432`), el banco no leyó ese aviso (no verificado en pantalla).
 - Duración ~5 min según el reloj del contenedor (05:11 a 05:15 UTC). Para el dueño: nada urgente. Siguiente: 21.3c (Sonnet).
+
+## 2026-12-11 — Fase 21, tarea 21.3c hecha (Sonnet)
+- Informe de Documentos de oficina, libros y OCR en `docs/eval/documentos.md`: tabla con calificación y motivo, hallazgos por urgencia y detalle. Solo documentos: sin cambios en el sitio ni en `package.json`, sin build/e2e/revisión.
+- Calificaciones: bien (oficina → PDF con reserva, EPUB a HTML/TXT, Crear EPUB, Imagen a texto, OCR de PDF, Escanear documento); **sin medir**: PDF a Word, Markdown/HTML/EPUB a PDF y PDF/A (necesitan Gotenberg, que no se pudo medir sin Docker). Nada salió regular ni mal.
+- Para el dueño: lo más importante es medir Gotenberg y la fidelidad visual de Word/PowerPoint → PDF; mensaje de «comillas, comas y llaves» fuera de lugar en Crear EPUB con HTML sin contenido; PDF a Word sin ninguna medición. Los «vacío» del banco (docx, md, png de 0 bytes) los frena el selector por código; no verificado en pantalla.
+- Detecté que **«Hojas de cálculo» no tenía informe asignado** (ni 21.3d ni 21.3e): la sumé a 21.3e en PLAN.md. 
+- Duración ~10 min según el reloj del contenedor. Siguiente: 21.3d (Sonnet).
