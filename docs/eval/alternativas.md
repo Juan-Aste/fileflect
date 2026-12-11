@@ -204,4 +204,103 @@ Candidatos y licencias:
 | 9 | Comprimir PDF | Ghostscript WASM como «compresión fuerte» opcional | Medido: PDF de texto 49 %, CMYK 3 %, pero agranda los chicos | L | Medio/alto (versión vieja, 16 MB) | Ghostscript (AGPL, build propio) | Sí: AGPL, descarga de 16 MB, mantenimiento |
 | — | OCR | PaddleOCR (ONNX) | Sin medir; datos de entrenamiento sin aclarar | L | Alto (licencia del modelo) | Sí | Sí, solo si Tesseract queda corto con fotos reales |
 
-## Comparación con la competencia — pendiente (21.6b)
+## Comparación con la competencia (21.6b)
+
+### Cómo se armó
+
+- **Demanda**: `docs/seo/gsc-2026-11-27/rendimiento-paginas.csv` (626 URLs). Se sacó el prefijo de idioma (es/en/pt/fr/zh), se juntó cada slug con su herramienta real usando `slugs` de `src/config/tools.ts` y el armado de `conversionSlug` de `src/config/conversion-pages.ts` (las páginas de conversión, como CSV → PDF, cuentan como una herramienta cada una), y se sumaron impresiones y clics de los 5 idiomas. Se dejaron afuera la portada (43 impresiones, 19 clics) y las guías (`/guides/...`). `foto-tamano-dni` es una página de `src/content/longtail.ts` (recorte a 4×4 cm) y se tomó como herramienta.
+- **Fileflect**: límites leídos del código. Plan gratis en `src/config/limits.ts`: en el navegador hasta 200 MB por archivo y 50 por tanda; en el servidor 15 MB y 5 por tanda. Cada herramienta puede bajar ese tope con `maxFileBytes` (`src/config/tools.ts`), y `src/components/tools/shell/ToolShell.tsx:157` usa el menor de los dos. Las conversiones en el servidor tienen además 20 por minuto por IP sin cuenta (100 con cuenta) (`src/lib/server/rate-limit.ts:50-55`) y los temporales se borran a los 60 minutos (`src/lib/server/temp.ts`). El plan Pro existe en el código pero está apagado salvo `PRO_ENABLED=true` (`src/lib/pro.ts`). Para el usuario no cambia nada.
+- **Competencia**: solo páginas públicas de precios, ayuda y listas de herramientas de iLovePDF, Smallpdf y CloudConvert, consultadas el **2026-12-11**. No se subió ningún archivo ni se creó ninguna cuenta. En algunas páginas, la herramienta de lectura devolvió una copia guardada de días antes. En esos casos la fecha va en «Fuentes».
+- «No figura» quiere decir que la función no aparece en la lista pública de herramientas o formatos de ese sitio. No quiere decir que esté probado que no exista. **No verificado** marca un dato que la página no publica, y se aclara qué falta para comprobarlo.
+
+### Límites generales del plan gratis
+
+| | Fileflect | iLovePDF | Smallpdf | CloudConvert |
+|---|---|---|---|---|
+| Dónde se procesa | 16 de las 20 en el **navegador** (el archivo no se sube); 4 (Office → PDF) en servidor propio | Servidor; borra a las **2 h** | Servidor en Irlanda; borra a la **1 h** (herramientas gratis) | Servidor (AWS, en la región elegida); dice que borra «inmediatamente después» |
+| Cantidad por día | Sin tope diario; servidor: 20/min por IP | No verificado (la página de precios no lo dice) | **2 conversiones por día** (ayuda); la página de precios habla de un «límite diario de descargas» sin número | **10 créditos por día** (Office → PDF cuesta 2) |
+| Tamaño máximo | 200 MB navegador / 15 MB servidor | Por herramienta: Office → PDF **15 MB**, imagen → PDF 40 MB, PDF → JPG 25 MB | No verificado (no hay cifra pública salvo IA 50 MB) | **1 GB**; 5 tareas a la vez; 5 min de proceso |
+| Archivos por tarea | 50 navegador / 5 servidor | Office → PDF 1–2 (la página de precios dice «2 o 1»); imagen → PDF 20 | No verificado | No verificado |
+| Cuenta | No hace falta | No verificado | No verificado | No verificado |
+| Pago | Pro oculto (`pricing.ts`: US$ 4,99/mes si se activa) | US$ 5/mes anual (US$ 60/año) o US$ 9 mensual | Prueba de 7 días; precio **no verificado** (la página no lo muestra sin JavaScript) | Paquete o suscripción de 1.000 créditos; precio **no verificado** (no está en el texto de la página) |
+
+### Las 20 herramientas con más impresiones
+
+Imp./clics: suma de los 5 idiomas del 2026-11-27. «Sí» = la función figura en la lista pública. Los límites de cada competidor son los del cuadro anterior, salvo que se diga otra cosa.
+
+| # | Herramienta | Imp. / clics | Fileflect: función y límites | iLovePDF | Smallpdf | CloudConvert |
+|---|---|---|---|---|---|---|
+| 1 | Conversor de unidades (`unit-converter`) | 448 / 0 | Navegador, sin archivo | No figura | No figura | No figura |
+| 2 | JSON → Excel (`json-to-excel`) | 357 / 0 | Navegador, 50 MB por archivo, hasta 50 | No figura | No figura | No figura (la página de hojas de cálculo no nombra JSON) |
+| 3 | CSV → PDF | 280 / 3 | **Servidor** (LibreOffice/Gotenberg), 15 MB, 5 por tanda | **No** (la API de Office → PDF acepta DOC, DOCX, PPT, PPTX, XLS, XLSX, ODT, ODP, ODS; sin CSV) | Sí | Sí |
+| 4 | Excel → CSV (`excel-to-csv`; XLSX, XLS, ODS) | 270 / 5 | Navegador, 50 MB, hasta 50 | No figura | No figura | Sí (`xlsx-to-csv`) |
+| 5 | ODT → PDF | 171 / 3 | Servidor, 15 MB, 5 por tanda | Sí (API: ODT); 15 MB | Sí | Sí |
+| 6 | Mayúsculas/minúsculas (`case-converter`) | 124 / 1 | Navegador, sin archivo | No figura | No figura | No figura |
+| 7 | Excel → PDF | 124 / 0 | Servidor, 15 MB, 5 por tanda | Sí; 15 MB | Sí | Sí |
+| 8 | WMA → MP3 | 105 / 0 | Navegador (ffmpeg.wasm ~31 MB para WMA), 200 MB, hasta 50 | No (sin audio) | No (sin audio) | Sí |
+| 9 | MPG → MP4 | 103 / 0 | Navegador (ffmpeg.wasm), 200 MB, hasta 50 | No (sin video) | No (sin video) | Sí; opciones de resolución, calidad y tamaño |
+| 10 | WMV → MP4 | 97 / 0 | Navegador (ffmpeg.wasm), 200 MB, hasta 50 | No | No | Sí |
+| 11 | PNG → PDF | 92 / 0 | Navegador, 200 MB, hasta 50 | Sí (JPG a PDF acepta PNG); 40 MB, 20 archivos | Sí (JPG a PDF acepta PNG) | Sí |
+| 12 | WEBP → PDF | 87 / 0 | Navegador, 200 MB, hasta 50 | Sí (blog oficial: acepta .webp); 40 MB, 20 | No verificado (la lista nombra JPG, PNG, BMP, GIF y TIFF) | Sí |
+| 13 | Convertir fuentes (`font-converter`) | 86 / 4 | Navegador, 40 MB; TTF, OTF, WOFF, WOFF2 | No figura | No figura | Sí; además **EOT** |
+| 14 | Excel → JSON (`excel-to-json`) | 85 / 0 | Navegador, 50 MB, hasta 50 | No figura | No figura | No figura |
+| 15 | Foto tamaño DNI 4×4 (`foto-tamano-dni`, solo es) | 83 / 1 | Navegador, recorte a 472×472 px JPG | No figura | No figura | No figura como función; el conversor de imágenes ofrece cambiar tamaño, **no verificado** si recorta a medida |
+| 16 | RTF → PDF | 71 / 0 | Servidor, 15 MB, 5 por tanda | **No** (no está en la lista de la API) | Sí | Sí |
+| 17 | PDF → PNG | 69 / 0 | Navegador, 200 MB | **No**: solo PDF a JPG (25 MB) | Sí | Sí |
+| 18 | Lorem ipsum (`lorem-ipsum`) | 64 / 0 | Navegador, sin archivo | No figura | No figura | No figura |
+| 19 | Unir audio (`join-audio`) | 60 / 0 | Navegador, 200 MB por archivo, hasta 50, 11 formatos de entrada | No | No | No figura (no se encontró una función de unir audio) |
+| 20 | Extraer audio de video (`extract-audio`) | 60 / 0 | Navegador, 200 MB | No | No | Sí (por ejemplo `mp4-to-mp3`) |
+
+Siguen afuera por poco: Imagen a texto (56), Unir videos (54) y PNG → ICO (52 impresiones, 7 clics: la conversión con más clics después de Excel → CSV).
+
+### Hallazgos
+
+1. **En 7 de las 20 no compite ninguno de los tres**: unidades, mayúsculas/minúsculas, lorem ipsum, foto DNI, JSON → Excel, Excel → JSON y unir audio suman 1.221 de las 2.836 impresiones de la tabla (43 %). Ahí la competencia son otros sitios que esta tarea no mira. Para el contenido, no sirve presentarse como «alternativa a iLovePDF» en esas páginas.
+2. **iLovePDF y Smallpdf son solo de PDF**. En audio, video, fuentes y hojas de cálculo (9 de las 20, 1.223 impresiones), los dos no tienen nada. CloudConvert cubre 6 de esas 9: todas salvo JSON → Excel, Excel → JSON y unir audio. Lo hace en el servidor, con **10 créditos por día**. Fileflect lo hace en el navegador, sin tope diario y sin subir el archivo.
+3. **Donde Fileflect gana claro**: 16 de las 20 corren en el navegador. El archivo no sale del equipo, no hay límite por día y no hace falta cuenta. Los competidores procesan todo en su servidor y borran a la 1 h (Smallpdf), a las 2 h (iLovePDF) o «al terminar» (CloudConvert). En imágenes → PDF, el plan gratis de Fileflect acepta 200 MB y 50 archivos, contra 40 MB y 20 de iLovePDF. Smallpdf limita a 2 conversiones por día.
+4. **Donde Fileflect empata o pierde**:
+   - **Office → PDF** (CSV, ODT, Excel y RTF: 646 impresiones, el 23 % de la tabla). Pasa por el servidor con **15 MB, el mismo tope que iLovePDF gratis**. CloudConvert acepta 1 GB, aunque solo 5 conversiones de Office por día, porque cada una cuesta 2 créditos. Acá Fileflect gana en formatos (iLovePDF no publica CSV ni RTF) y en cantidad. No gana en privacidad: el archivo se sube igual que en la competencia. Además, la fidelidad visual y Gotenberg siguen **sin medir** (`docs/eval/documentos.md`, líneas 19 y 35–41).
+   - **Video y audio**: el tope del plan gratis (200 MB) es menor que el de CloudConvert (1 GB). Además, **WMA, MPG y WMV (305 impresiones) pasan por ffmpeg.wasm, el camino que el banco no midió** (`docs/eval/audio-video.md`, líneas 34 y 60). Son tres páginas de la tabla con el motor menos probado. CloudConvert ofrece también resolución, calidad y tamaño en la conversión de video.
+   - **Fuentes**: CloudConvert suma EOT. Fileflect no lo tiene. Es un formato viejo, solo de Internet Explorer, así que importa poco.
+5. **Precio**: el Pro de Fileflect (US$ 4,99/mes internacional en `pricing.ts`, oculto) está por debajo del de iLovePDF (US$ 5 anual / US$ 9 mensual). Los precios de Smallpdf y CloudConvert no se pudieron leer: las páginas los cargan con JavaScript.
+
+### Candidatos para la Fase 22
+
+| # | Qué | Por qué (dato de esta tabla) | Esfuerzo |
+|---|---|---|---|
+| 1 | Medir el camino ffmpeg.wasm con WMA, MPG y WMV generados (tiempo, memoria, archivo de 200 MB) y corregir lo que falle | 3 de las 20 páginas (305 impresiones) dependen del camino sin banco | M |
+| 2 | Medir Office → PDF en Gotenberg real: fidelidad visual, fuentes Liberation/Carlito y CSV grandes | 4 de las 20 (646 impresiones); es donde no hay ventaja de privacidad | M |
+| 3 | Decir en las páginas de las 16 herramientas locales, con un dato verificable, que el archivo no se sube y que no hay límite diario. Sin nombrar marcas ajenas | Es la diferencia real con los tres competidores; hoy no se mide si se lee | S |
+| 4 | CSV → PDF en el navegador (tabla con pdf-lib) en vez de LibreOffice, para sacar el tope de 15 MB y no subir el archivo | Tercera en impresiones; iLovePDF ni la ofrece | M |
+| 5 | Opción de resolución/calidad en Convertir video (si no alcanza con lo de 20.4h) | CloudConvert la ofrece en MPG/WMV → MP4 | S (revisar primero lo que ya existe) |
+| 6 | Salida EOT en Convertir fuentes | Solo CloudConvert la tiene y el formato está en desuso | S, prioridad baja |
+
+**No verificado** (falta para cerrarlo):
+- Si los tres exigen cuenta para el uso gratis. Ninguna página pública lo dice. Habría que entrar sin cuenta, y eso queda fuera de las reglas de la fase.
+- Tamaño máximo y cantidad de archivos gratis en Smallpdf.
+- Límite por hora o por día de iLovePDF.
+- Precios de Smallpdf y CloudConvert: las páginas los muestran como «...» sin JavaScript. Se pueden leer con un navegador real, sin subir nada.
+- Marca de agua en la salida gratis: ninguna de las tres páginas la menciona.
+- WEBP en el JPG a PDF de Smallpdf.
+- Si el conversor de imágenes de CloudConvert recorta a una medida fija, como la foto DNI.
+- La lista de 20 sale de un único corte de Search Console (2026-11-27). Con datos nuevos, el orden puede cambiar.
+
+Fuentes (consultadas el 2026-12-11; entre paréntesis, la fecha de la copia cuando la herramienta de lectura devolvió una guardada):
+- iLovePDF, precios y límites por herramienta: https://www.ilovepdf.com/pricing
+- iLovePDF, lista de herramientas: https://www.ilovepdf.com/
+- iLovePDF, formatos de Office → PDF (API): https://developer.ilovepdf.com/docs/guides/office-to-pdf-api
+- iLovePDF, formatos de imagen a PDF: https://www.ilovepdf.com/blog/how-to-convert-png-images-to-pdf-online
+- iLovePDF, borrado a las 2 h: https://www.ilovepdf.com/blog/delete-file-from-ilovepdf
+- iLovePDF, ayuda: https://www.ilovepdf.com/help/documentation
+- Smallpdf, precios: https://smallpdf.com/pricing (copia del 2026-12-11)
+- Smallpdf, ayuda («2 conversions per day»): https://smallpdf.com/support
+- Smallpdf, seguridad (servidores en Irlanda, borrado a la 1 h): https://smallpdf.com/blog/is-smallpdf-safe
+- Smallpdf, Free vs Pro (2026-08-03): https://smallpdf.com/blog/smallpdf-free-vs-pro-plan-comparison (copia del 2026-12-10)
+- Smallpdf, lista de herramientas: https://smallpdf.com/ (copia del 2026-12-10)
+- CloudConvert, precios y créditos: https://cloudconvert.com/pricing (copia del 2026-12-11)
+- CloudConvert, seguridad: https://cloudconvert.com/security
+- CloudConvert, conversiones a/desde PDF: https://cloudconvert.com/pdf-converter (copia del 2026-12-01)
+- CloudConvert, hojas de cálculo: https://cloudconvert.com/spreadsheet-converter y https://cloudconvert.com/xlsx-to-csv
+- CloudConvert, fuentes: https://cloudconvert.com/font-converter (copia del 2026-11-06)
+- CloudConvert, audio y video: https://cloudconvert.com/wma-to-mp3, https://cloudconvert.com/mpg-to-mp4, https://cloudconvert.com/wmv-to-mp4, https://cloudconvert.com/mp4-to-mp3
+- CloudConvert, documentos: https://cloudconvert.com/csv-to-pdf, https://cloudconvert.com/odt-to-pdf, https://cloudconvert.com/rtf-to-pdf

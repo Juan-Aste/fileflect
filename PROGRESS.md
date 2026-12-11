@@ -4582,3 +4582,9 @@ FASE 20 TERMINADA
 - Comprimir PDF: Ghostscript WASM (AGPL) es la única que trata CMYK/predictor, pero pesa 16 MB y es de 2022; se recomienda extender el motor propio (M, sin prototipo). Comprimir video: solo análisis de código (no medido).
 - No verificado: Comprimir video en Chromium, PaddleOCR (modelo sin datos de entrenamiento documentados), memoria real en celular, PDF solo sintéticos.
 - Para el dueño: decidir si Markdown → HTML puede escapar el HTML crudo (sin DOMPurify) y si acepta LibreOffice en servidor para PDF a PowerPoint editable. Candidatos fáciles a Fase 22: DXF → PDF en tandas y `maxNestedTags` en JSON → XML. Duración ~40 min. Siguiente: 21.6b (Opus).
+
+## 2026-12-11 — Fase 21, tarea 21.6b hecha (Opus, delegada; verificó Sonnet)
+- Completé `docs/eval/alternativas.md` (sección «Comparación con la competencia»): las 20 herramientas con más impresiones de Search Console (2.836 en total) contra iLovePDF, Smallpdf y CloudConvert, con límites de cada plan gratis, hallazgos, candidatos a Fase 22 y fuentes. Solo docs: sin cambios en `src/` ni `package.json`; sin build/e2e/revisión.
+- 7 de las 20 no tienen equivalente en los tres (43 % de las impresiones); 16 corren en el navegador (sin subida ni límite diario). Office → PDF (23 %) sube el archivo igual, con tope de 15 MB.
+- No verificado: cuenta obligatoria, límites de Smallpdf, precios de Smallpdf/CloudConvert (cargan con JS), marca de agua; WMA/MPG/WMV (ffmpeg.wasm) sin medir.
+- Para el dueño: nada urgente. Siguiente: 21.7 (Opus, informe final). Duración ~8 min.
