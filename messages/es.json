@@ -213,6 +213,7 @@
     "pdfHasNoText": "Este PDF es una imagen escaneada: no tiene texto que pasar a Word.",
     "fileDamaged": "El archivo está dañado o incompleto. Prueba con otra copia.",
     "invalidData": "No pudimos leer el contenido. Revisa que el formato sea válido (comillas, comas y llaves).",
+    "noBookContent": "No encontramos texto para el libro. Revisa que el archivo tenga contenido (no solo scripts o etiquetas vacías).",
     "tomlUnsupported": "TOML no puede representar este contenido: necesita un objeto en la raíz y no admite null dentro de listas.",
     "xmlEntitiesBlocked": "Este XML declara entidades ('<!ENTITY>'). Por seguridad no se procesan: quita la declaración DOCTYPE e inténtalo de nuevo.",
     "qrTooLong": "El texto es demasiado largo para un código QR. Acórtalo o baja el nivel de corrección de errores.",

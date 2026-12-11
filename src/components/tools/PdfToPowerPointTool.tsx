@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { conversionSlug } from "@/config/conversion-pages";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { ConversionError, errorCode } from "@/lib/convert-error";
+import { ConversionError, errorCode, unexpectedErrorCode } from "@/lib/convert-error";
 import { buildPptx, type SlideImage } from "@/lib/pdf/pptx";
 import { canvasToBlob, openPdf, renderPage } from "@/lib/pdf/render";
 import { trackTool } from "@/lib/stats-client";
@@ -83,7 +83,11 @@ export default function PdfToPowerPointTool() {
               "pdf-to-powerpoint",
               { from: "pdf", to: "pptx", files: [file] },
               async () => {
-                const doc = await openPdf(file);
+                const doc = await openPdf(file).catch((error: unknown) => {
+                  // Anything pdf.js can't parse (a password is its own message) means a damaged file.
+                  // A lost connection or a browser limit keeps its own message.
+                  throw error instanceof ConversionError || unexpectedErrorCode(error) !== "conversionFailed" ? error : new ConversionError("fileDamaged");
+                });
                 try {
                   const slides: SlideImage[] = [];
                   gallery = [];

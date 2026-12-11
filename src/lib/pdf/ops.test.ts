@@ -3,6 +3,9 @@ import { makePdf, pageWidths as widths } from "../../../tests/helpers/pdf";
 import { inflateSync } from "node:zlib";
 import { PDFDocument, PDFRawStream, PDFStream } from "pdf-lib";
 import sharp from "sharp";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { compressPdf } from "./compress";
 import { imagesToPdf, mergePdfs, organizePdf, pageCount, rotatePdf, splitPdf } from "./ops";
 
 describe("mergePdfs", () => {
@@ -121,5 +124,21 @@ describe("imagesToPdf", () => {
   it("adds margins around fitted pages", async () => {
     const pdf = await imagesToPdf([await image(100, 100, "png")], { margin: 10 });
     expect(await sizes(pdf)).toEqual([[120, 120]]);
+  });
+});
+
+describe("damaged PDFs", () => {
+  const broken = ["corrupt/truncated.pdf", "corrupt/garbage.pdf"].map((name) => new Uint8Array(readFileSync(join(__dirname, "../../../tests/fixtures", name))));
+  const code = (work: () => Promise<unknown>) => work().then(() => null, (error: { code?: string }) => error.code ?? error);
+
+  it("say fileDamaged, not the library's own message", async () => {
+    for (const bytes of broken) {
+      expect(await code(() => pageCount(bytes))).toBe("fileDamaged");
+      expect(await code(() => mergePdfs([bytes, bytes]))).toBe("fileDamaged");
+      expect(await code(() => splitPdf(bytes, [[0]]))).toBe("fileDamaged");
+      expect(await code(() => rotatePdf(bytes, 90))).toBe("fileDamaged");
+      expect(await code(() => compressPdf(bytes, "recommended", async () => null))).toBe("fileDamaged");
+      expect(await code(() => organizePdf(bytes, [{ source: 0 }] as never))).toBe("fileDamaged");
+    }
   });
 });

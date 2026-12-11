@@ -213,6 +213,7 @@
     "pdfHasNoText": "此 PDF 是扫描图像，没有可转换为 Word 的文字。",
     "fileDamaged": "文件已损坏或不完整，请换一个副本再试。",
     "invalidData": "无法读取内容。请检查格式是否有效（引号、逗号和括号）。",
+    "noBookContent": "没有找到可用于制作电子书的文字。请检查文件是否有内容（而不只是脚本或空标签）。",
     "tomlUnsupported": "TOML 无法表示此内容：根部必须是对象，并且列表中不允许 null。",
     "xmlEntitiesBlocked": "此 XML 声明了实体（'<!ENTITY>'）。出于安全考虑不会处理：请删除 DOCTYPE 声明后重试。",
     "qrTooLong": "文本太长，无法生成二维码。请缩短文本或降低纠错等级。",

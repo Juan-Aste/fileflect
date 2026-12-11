@@ -126,6 +126,7 @@ describe("buildEpub", () => {
     expect(book.creators).toEqual([]);
     expect(book.language).toBe("und");
     expect(() => buildEpub([{ name: "x.html", html: "<script>1</script>   " }], meta)).toThrow(ConversionError);
+    expect(() => buildEpub([{ name: "x.html", html: "<script>1</script>   " }], meta)).toThrow(expect.objectContaining({ code: "noBookContent" }));
   });
 
   it.skipIf(!process.env.EPUBCHECK_JAR)("passes EPUBCheck (EPUBCHECK_JAR)", () => {

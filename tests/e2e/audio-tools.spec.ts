@@ -205,6 +205,9 @@ test.describe("tool: audio-converter", () => {
     await expect(page.locator("main li a[download]")).toHaveCount(aac ? 2 : 1, { timeout: 60_000 });
     const main = page.locator("main");
     await expect(main).toContainText("format");
+    // 22.5: the cut-off M4A is a damaged file, not "no audio track".
+    await expect(main).toContainText("damaged or incomplete");
+    await expect(main).not.toContainText("no audio track");
     if (!aac) await expect(main).toContainText("can't read the audio in this file");
     const link = page.locator("main li a[download]").last();
     await expect(link).toHaveAttribute("download", "audio.mp3");

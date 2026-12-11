@@ -2,6 +2,7 @@
 // heavy is a few full-resolution camera images. Text and vectors are kept.
 import { unzlibSync } from "fflate";
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, type PDFObject } from "pdf-lib";
+import { ConversionError } from "@/lib/convert-error";
 
 export type CompressionLevel = "low" | "recommended" | "strong";
 
@@ -82,7 +83,11 @@ export async function compressPdf(
   recompress: Recompressor,
   onProgress?: (progress: number) => void,
 ): Promise<CompressResult> {
-  const doc = await PDFDocument.load(input, { ignoreEncryption: true, updateMetadata: false });
+  const doc = await PDFDocument.load(input, { ignoreEncryption: true, updateMetadata: false })
+    .then((loaded) => (loaded.getPageCount(), loaded)) // some broken files only fail when their page tree is read
+    .catch(() => {
+      throw new ConversionError("fileDamaged");
+    });
   const settings = compressionSettings[level];
   const streams = doc.context
     .enumerateIndirectObjects()

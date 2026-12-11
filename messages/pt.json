@@ -213,6 +213,7 @@
     "pdfHasNoText": "Este PDF é uma imagem digitalizada: não tem texto para passar para o Word.",
     "fileDamaged": "O arquivo está danificado ou incompleto. Tente com outra cópia.",
     "invalidData": "Não conseguimos ler o conteúdo. Verifique se o formato é válido (aspas, vírgulas e chaves).",
+    "noBookContent": "Não encontramos texto para o livro. Verifique se o arquivo tem conteúdo (não apenas scripts ou tags vazias).",
     "tomlUnsupported": "O TOML não consegue representar este conteúdo: ele precisa de um objeto na raiz e não aceita null dentro de listas.",
     "xmlEntitiesBlocked": "Este XML declara entidades ('<!ENTITY>'). Por segurança, elas não são processadas: remova a declaração DOCTYPE e tente de novo.",
     "qrTooLong": "O texto é longo demais para um código QR. Encurte-o ou diminua o nível de correção de erros.",
