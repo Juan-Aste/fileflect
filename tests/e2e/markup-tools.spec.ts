@@ -32,6 +32,16 @@ test.describe("tool: markdown-to-html", () => {
     expect(external).toEqual([]);
   });
 
+  test("a file over 1 MB shows a heads-up; a small one does not", async ({ page }) => {
+    await page.goto("/en/markdown-to-html", { waitUntil: "networkidle" });
+    const input = page.locator('input[type="file"]').first();
+    await input.setInputFiles({ name: "small.md", mimeType: "text/markdown", buffer: Buffer.from("# Small\n") });
+    await expect(page.getByLabel(/Complete HTML page/)).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "over 1 MB" })).toHaveCount(0);
+    await input.setInputFiles({ name: "big.md", mimeType: "text/markdown", buffer: Buffer.from("# Big\n\n" + "line of text\n\n".repeat(80_000)) });
+    await expect(page.getByRole("status").filter({ hasText: "over 1 MB" })).toBeVisible();
+  });
+
   test("pasted Markdown as a fragment", async ({ page }) => {
     await page.goto("/en/markdown-to-html", { waitUntil: "networkidle" });
     await page.getByRole("textbox", { name: /paste/i }).fill("## Hi\n\n1. one\n2. two");

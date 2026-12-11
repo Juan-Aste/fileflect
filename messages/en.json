@@ -3219,6 +3219,7 @@
   },
   "MarkupTools": {
     "fullDocument": "Complete HTML page (with a title and readable styles)",
+    "largeFile": "This file is over 1 MB. Converting it can take several seconds and use a lot of memory, especially on a phone: keep this tab open until it finishes.",
     "sanitizeNote": "The HTML is cleaned: scripts, event handlers, forms and javascript: links are removed, so it’s safe to publish.",
     "htmlNote": "Headings, bold, lists, tables, code blocks, links and images are kept; scripts, styles and forms are dropped.",
     "pageSize": "Page size",

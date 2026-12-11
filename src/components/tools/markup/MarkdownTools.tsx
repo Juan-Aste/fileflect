@@ -10,6 +10,8 @@ import { runTextTool } from "../data/textTool";
 
 // marked, DOMPurify and turndown (~100 KB) load when the tool runs, not with the page.
 const markup = () => import("@/lib/markup/markdown");
+/** From this size on the conversion is slow and heavy (DOMPurify over several MB of HTML), so the person gets a heads-up. */
+const LARGE_BYTES = 1_000_000;
 const textOf = async (input: Blob | string) => (typeof input === "string" ? input : decodeText(new Uint8Array(await input.arrayBuffer())));
 
 export function MarkdownToHtmlTool() {
@@ -17,9 +19,11 @@ export function MarkdownToHtmlTool() {
   const tm = useTranslations("MarkupTools");
   const tt = useTranslations("Tools.markdown-to-html");
   const [fullDocument, setFullDocument] = useState(true);
+  const [large, setLarge] = useState(false);
   return (
     <ToolShell
       textPreviews
+      onFilesChange={(files) => setLarge(files.some((file) => file.size > LARGE_BYTES))}
       input={{
         kind: "files",
         extensions: ["md", "markdown", "txt"],
@@ -33,6 +37,11 @@ export function MarkdownToHtmlTool() {
         <div className="flex flex-col gap-3">
           <Checkbox checked={fullDocument} onChange={setFullDocument} label={tm("fullDocument")} />
           <p className="text-sm text-muted">{tm("sanitizeNote")}</p>
+          {large && (
+            <p role="status" className="text-sm font-medium">
+              {tm("largeFile")}
+            </p>
+          )}
         </div>
       }
       process={(input, context) =>

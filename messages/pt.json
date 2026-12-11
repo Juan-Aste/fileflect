@@ -3219,6 +3219,7 @@
   },
   "MarkupTools": {
     "fullDocument": "Página HTML completa (com título e estilos legíveis)",
+    "largeFile": "Este arquivo tem mais de 1 MB. A conversão pode levar vários segundos e usar muita memória, principalmente no celular: mantenha esta aba aberta até terminar.",
     "sanitizeNote": "O HTML é limpo: scripts, eventos, formulários e links javascript: são removidos, então é seguro publicá-lo.",
     "htmlNote": "Títulos, negrito, listas, tabelas, blocos de código, links e imagens são mantidos; scripts, estilos e formulários são descartados.",
     "pageSize": "Tamanho da página",

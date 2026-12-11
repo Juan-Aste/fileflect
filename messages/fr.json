@@ -3219,6 +3219,7 @@
   },
   "MarkupTools": {
     "fullDocument": "Page HTML complète (avec titre et styles lisibles)",
+    "largeFile": "Ce fichier dépasse 1 Mo. La conversion peut prendre plusieurs secondes et utiliser beaucoup de mémoire, surtout sur un téléphone : gardez cet onglet ouvert jusqu’à la fin.",
     "sanitizeNote": "Le HTML est nettoyé : scripts, gestionnaires d’événements, formulaires et liens javascript: sont retirés, il peut donc être publié sans risque.",
     "htmlNote": "Titres, gras, listes, tableaux, blocs de code, liens et images sont conservés ; scripts, styles et formulaires sont écartés.",
     "pageSize": "Format de page",
