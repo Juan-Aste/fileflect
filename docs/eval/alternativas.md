@@ -304,3 +304,8 @@ Fuentes (consultadas el 2026-12-11; entre paréntesis, la fecha de la copia cuan
 - CloudConvert, fuentes: https://cloudconvert.com/font-converter (copia del 2026-11-06)
 - CloudConvert, audio y video: https://cloudconvert.com/wma-to-mp3, https://cloudconvert.com/mpg-to-mp4, https://cloudconvert.com/wmv-to-mp4, https://cloudconvert.com/mp4-to-mp3
 - CloudConvert, documentos: https://cloudconvert.com/csv-to-pdf, https://cloudconvert.com/odt-to-pdf, https://cloudconvert.com/rtf-to-pdf
+
+## Decisiones del dueño (2026-12-11)
+
+- **Markdown → HTML: se mantiene DOMPurify.** El HTML incrustado (`<br>`, `<sup>`, `<details>`, tablas en HTML, comunes en los README) sigue funcionando. Para la Fase 22: opción 2 (título desde los tokens de marked, lexeando una sola vez) y un aviso o tope a partir de ~1 MB (opción 3). La opción 1 (escapar el HTML crudo) queda descartada.
+- **PDF a PowerPoint: no se agrega LibreOffice en el servidor por ahora.** Para la Fase 22: opción 1 (PNG con paleta en páginas de pocos colores y JPEG ~75–80 en el resto, con aviso de peso; el cuantizador que se elija tiene que pasar la regla de licencias). La salida «PowerPoint editable (en el servidor)» se revisa más adelante si la herramienta muestra demanda en Search Console.
