@@ -4567,3 +4567,10 @@ FASE 20 TERMINADA
 - Recomendación: mejoras sin modelo de 21.4a (US$0, S+M) y, si el dueño quiere pelo fino, modo opcional «Alta calidad (nube)» con Bria, tope de ~1.000 imágenes (~US$18/mes), esfuerzo M.
 - No verificado: pago con tarjeta argentina/adelantos (sin crear cuentas), retención de datos de casi todos los proveedores, calidad real (no se probó nada con fotos).
 - Para el dueño: decidir si acepta enviar fotos a un tercero de forma opcional y con qué proveedor. Duración ~20 min. Siguiente: 21.5 (Opus).
+
+## 2026-12-11 — Fase 21, tarea 21.5 hecha (Opus, delegada; verificó Sonnet)
+- Informe `docs/eval/lector-voz.md` (110 líneas): comparación de Google (WaveNet, Neural2, Chirp 3 HD, Gemini), Azure, Polly, ElevenLabs, OpenAI, Deepgram y Cartesia; pago desde Argentina; costo con 1.000/10.000/100.000 lecturas de 2.000 caracteres; topes de gasto; alternativas sin costo por uso. Solo docs: sin cambios en `src/` ni `package.json`, sin build/e2e/revisión.
+- Recomendación: **Azure AI Speech (Neural)**, única con voces es-AR; Visa/Mastercard argentinas, sin prepago documentado; ~US$15 por millón de caracteres (≈US$30, 300 y 3.000 al mes). Esfuerzo M (`AzureTtsProvider`). Alternativa: Google tal cual (S), US$0/64/784 al mes con WaveNet, pero con un prepago único reembolsable que pide en algunos casos.
+- Hallazgos: ni Google ni Polly tienen es-AR; los presupuestos solo avisan, el corte real es `TTS_MONTHLY_CHAR_LIMIT`; grabar las voces del dispositivo a MP3 no es posible (Web Speech no expone el audio); Kokoro choca con la regla de licencias (espeak-ng, GPL).
+- No verificado: precio oficial de Azure (la página muestra «$-»; el valor sale de un tercero), lista oficial de voces de Azure, monto del prepago de Google en Argentina, cuotas de Cloud TTS, calidad en es-AR/pt-BR (sin medir), OpenAI/Deepgram/Cartesia, IVA a servicios digitales.
+- Para el dueño: decidir Azure o Google y si acepta dar tarjeta. Duración ~15 min. Siguiente: 21.6 (Opus).
