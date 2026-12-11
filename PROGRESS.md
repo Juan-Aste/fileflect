@@ -4559,3 +4559,11 @@ FASE 20 TERMINADA
 - Mejoras (MAD de borde, modo Personas, actual 0,117): isocontorno suave 0,106 y 4× más rápido (esfuerzo S); matting de borde 0,073 pero empeora la única foto real (0,121 → 0,208; M, calibrar antes); filtro guiado deja halo; trabajar a 960 px 0,074 pero 3,6× más lento y 4× memoria.
 - Límites: sin fotos CC0 (el entorno solo llega a npm/pip/GitHub), escenas sintéticas, sin MediaPipe real ni medidas en celular. Comando (~12 min): `npx vite-node --config vitest.config.ts scripts/eval/families/fondo-mejoras.ts`.
 - Duración ~45 min. Siguiente: 21.4b (Opus).
+
+## 2026-12-11 — Fase 21, tarea 21.4b hecha (Opus, delegada; verificó Sonnet)
+- Completé `docs/eval/quitar-fondo.md` (88 → 170 líneas): tabla de ~22 modelos (licencia de código, pesos y datos, navegador, veredicto), tabla de servicios en la nube con costo a 1k/10k/100k imágenes, y recomendación final. Solo docs: sin cambios en `src/` ni `package.json`; sin build/e2e/revisión.
+- **Ningún modelo general cumple la regla y corre en el navegador** (BiRefNet, ViTMatte, SAM, BEN2: datos de investigación; RMBG-2.0/3.0: no comercial; BEN3: sin LICENSE en el repo y modelo incompleto).
+- Servicios: Bria US$0,018/img, Photoroom US$0,02, Pixelcut US$0,05, Slazzer US$0,035–0,094. remove.bg cerró su API el 2026-12-01, Clipdrop ya no vende por web, Azure retiró el servicio. Google Cloud no tiene quitar fondo con transparencia.
+- Recomendación: mejoras sin modelo de 21.4a (US$0, S+M) y, si el dueño quiere pelo fino, modo opcional «Alta calidad (nube)» con Bria, tope de ~1.000 imágenes (~US$18/mes), esfuerzo M.
+- No verificado: pago con tarjeta argentina/adelantos (sin crear cuentas), retención de datos de casi todos los proveedores, calidad real (no se probó nada con fotos).
+- Para el dueño: decidir si acepta enviar fotos a un tercero de forma opcional y con qué proveedor. Duración ~20 min. Siguiente: 21.5 (Opus).
