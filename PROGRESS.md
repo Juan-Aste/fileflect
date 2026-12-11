@@ -4606,3 +4606,9 @@ FASE 20 TERMINADA
 - Banco `datos` vuelto a correr (necesita `--max-old-space-size=6144` por el JSON de 100k): `rare-nested.json` pasa a XML válido; JSON → XML pasa de regular a bien en `docs/eval/datos-y-otros.md`.
 - Revisión Opus: un problema real (el parser seguía con el límite de 100, la salida no se podía volver a leer); corregido antes del push.
 - CI `check` en verde (1 corrida). Sin build/e2e: no cambió ninguna pantalla. Duración ~15 min. Siguiente: 22.3.
+
+## 2026-12-11: Fase 22.3 (Sonnet)
+- Comprimir video devuelve el original (nombre y formato originales) si el recodificado no achica y no hay recorte; con recorte se mantiene el resultado. Textos nuevos ×5 (`kept`, about y FAQ actualizados).
+- Test e2e nuevo: `video.webm` y `video.mkv` vuelven idénticos byte a byte; los e2e de compress-video pasan (3/3). Lint, typecheck, build y tests de mensajes/config OK. CI `check` en verde (1 corrida).
+- Revisión de Opus: marcó pérdida de formato/resolución sin aviso (el texto `kept` y el FAQ ahora lo dicen), afirmaciones desactualizadas (corregidas) y «您»→«你» en zh (corregido). No corregí: `trackTool` mide el tamaño del recodificado descartado (estadística menor, queda para 22.13 si interesa).
+- No corrí families/clickable por tiempo (solo cambió un texto). Duración ~45 min.
