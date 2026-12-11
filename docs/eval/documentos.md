@@ -23,7 +23,7 @@ Caveats generales: el validador de oficina comprueba que el PDF **abre con pdf.j
 | EPUB a HTML o TXT (`epub-converter`) | bien | 400 capítulos en 1,6 s; DRM, cortados, sin container y con entidades XML dan mensaje claro |
 | Crear EPUB (`create-epub`) | bien | EPUB 3 válido (mimetype primero) con Markdown, HTML y TXT; 400 capítulos en 2,6 s (+249 MB); dos mensajes de error a revisar (hallazgo 3) |
 | EPUB a PDF (`epub-to-pdf`) | sin medir | Lee el libro en el navegador e imprime con Gotenberg; DRM/dañado se frenan antes de subir (e2e); sin banco |
-| Imagen a texto (`image-to-text`) | bien | 98,7 %–100 % de parecido en es, en, chino y TIFF de 1 bit; página densa de 60 líneas en 4,9 s; sin texto, rotos y vacío con mensaje claro |
+| Imagen a texto (`image-to-text`) | bien | 98,7 %–100 % de parecido en es, en, chino y TIFF de 1 bit; página densa de 60 líneas en 4,9 s; imágenes de baja resolución (~70 dpi) se amplían antes del OCR (22.6: 21,4 % → 82,5 %); sin texto, rotos y vacío con mensaje claro |
 | OCR de PDF (`ocr-pdf`) | bien | 15 págs. escaneadas en 8–9 s (+315 MB), 97,5 % de parecido; tope 100 págs. antes de empezar; PDF con texto y rotos con mensaje claro |
 | Escanear documento (`scan-document`) | bien (con reserva) | Arma el PDF A4 con todas las fotos sanas (12 MP en 1,9 s); la calidad del enderezado manual solo está en e2e |
 
@@ -77,6 +77,7 @@ Nada salió **mal** ni se encontró una salida corrupta, un cuelgue o un resulta
 
 ### Imagen a texto
 - PNG de 14,7 KB en español: **98,7 %** de parecido en 1,0 s; JPG inglés 100 %; TIFF de 1 bit 98,7 %; chino 100 % (la corrección `cleanOcrText` quita espacios entre ideogramas). Página de 60 líneas (511 KB): 100 % en 4,9 s, +183 MB.
+- Fase 22.6: si la imagen mide hasta 1.500 px y las líneas de texto son diminutas (banda de tinta < 7 px), se amplía hasta ×3 antes del OCR (`estimateLineHeight`/`ocrEnlargeFactor` en `src/lib/ocr/text.ts`). Con `scripts/eval/alt/ocr.ts` (ahora con los mismos parámetros que la página): la página de ~70 dpi pasa de 21,4 % a 82,5 % (×1,8); las de ~100 y 200 dpi y las imágenes del banco no se tocan (mismo parecido y mismo tiempo). Sigue sin medirse con fotos reales.
 - Imagen sin texto: «No se encontró texto en la imagen. Prueba con una foto más nítida o elige otro idioma.»; PNG cortado y basura: «El archivo está dañado o incompleto.»
 
 ### OCR de PDF
