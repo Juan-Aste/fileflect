@@ -8,9 +8,9 @@
       "kind": "common",
       "inputBytes": 1815,
       "outcome": "ok",
-      "ms": 9,
+      "ms": 14,
       "outputBytes": 17218,
-      "rssDeltaMb": 0.3,
+      "rssDeltaMb": 0,
       "validation": {
         "valid": true,
         "detail": "23 trazos, 3 textos, omitidos {\"HATCH\":1}"
@@ -22,9 +22,9 @@
       "kind": "common",
       "inputBytes": 1815,
       "outcome": "ok",
-      "ms": 81,
+      "ms": 53,
       "outputBytes": 13006,
-      "rssDeltaMb": 118.4,
+      "rssDeltaMb": 97,
       "validation": {
         "valid": true,
         "detail": "23 trazos, 97 operaciones, omitidos {\"HATCH\":1}"
@@ -36,9 +36,9 @@
       "kind": "large",
       "inputBytes": 774220,
       "outcome": "ok",
-      "ms": 225,
+      "ms": 198,
       "outputBytes": 979876,
-      "rssDeltaMb": 4.5,
+      "rssDeltaMb": 33.4,
       "validation": {
         "valid": true,
         "detail": "20000 trazos, 0 textos, omitidos {}"
@@ -49,11 +49,14 @@
       "fixture": "large-20k-lines.dxf",
       "kind": "large",
       "inputBytes": 774220,
-      "outcome": "error",
-      "error": "RangeError: Maximum call stack size exceeded",
-      "cleanError": false,
-      "ms": 218,
-      "rssDeltaMb": 0
+      "outcome": "ok",
+      "ms": 448,
+      "outputBytes": 239087,
+      "rssDeltaMb": 19.2,
+      "validation": {
+        "valid": true,
+        "detail": "20000 trazos, 20007 operaciones, omitidos {}"
+      }
     },
     {
       "tool": "dxf-to-svg",

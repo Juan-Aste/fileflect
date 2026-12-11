@@ -27,7 +27,7 @@ Caveats generales: los tiempos son de Node en un contenedor sin carga (sirven pa
 | Convertir fuentes (TTF, OTF, WOFF, WOFF2) | bien | 12/12 combinaciones sanas válidas con fontkit (glifos y contornos intactos); WOFF2 truncado y «bomba» WOFF con `fileDamaged` |
 | DXF → SVG | bien | Plano común en 9 ms; 20.000 líneas en 0,2 s; vacío, bomba de bloques, binario y cortado con mensaje claro; HATCH se omite (se informa) |
 | DXF → PNG | bien | 4.000 px en 0,9 s con el plano común y 1,2 s con 20.000 líneas (+136 MB); mensajes claros en los 4 inválidos |
-| DXF → PDF | regular | Con 20.000 líneas **falla** con «Maximum call stack size exceeded» (no es un `ConversionError`); el SVG y el PNG del mismo plano sí salen (hallazgo 3) |
+| DXF → PDF | bien | Corregido en la 22.1 (2026-12-11): `pushOperators` va en tandas de 5.000; con 20.000 líneas sale en 0,45 s (20.007 operaciones) y con 50.000 el test unitario pasa; los inválidos dan mensaje claro. Antes fallaba con «Maximum call stack size exceeded» |
 | Convertir modelos 3D (`model-converter`) | bien | 9 archivos de entrada (8 formatos) × STL/OBJ/PLY/GLB: 36/36 comunes con ida y vuelta de triángulos exacta; 60.000 triángulos en 0,02–1,1 s; FBX viejo, cortados y entidades XML con mensaje claro |
 | Foto a litofanía (`image-to-lithophane`) | sin medir | Tiene unit test (`lithophane.test.ts`), sin banco |
 | QR: generar | bien | Texto corto y unicode en 2–12 ms; más de 2.900 caracteres da «QR demasiado largo»; vacío con mensaje claro |

@@ -170,4 +170,13 @@ describe("drawingToPdf", () => {
     expect(page.getSize()).toEqual({ width: 841.89, height: 1190.55 });
     expect(text).toMatch(/<3F3F3F2041>|\(\?\?\? A\)/);
   });
+
+  it.each([20000, 50000])("draws %i lines without overflowing the call stack", async (n) => {
+    const paths = Array.from({ length: n }, (_, i) => ({ points: [[i, 0], [i, 10]] as [number, number][], closed: false, fill: false, color: "#000000" }));
+    const drawing = { paths, texts: [], bounds: [0, 0, n, 10] as [number, number, number, number], units: null, skipped: {} };
+    const { data } = await drawingToPdf(drawing, { page: "a3", title: "many" });
+    const { text } = await content(data);
+    expect((text.match(/ l$/gm) ?? []).length).toBe(n);
+    expect((text.match(/^S$/gm) ?? []).length).toBe(n);
+  });
 });
