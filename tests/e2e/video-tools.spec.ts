@@ -243,6 +243,21 @@ test.describe("tool: compress-video", () => {
     expectSameContent(p, "360p", "480x360");
   });
 
+  test("a video that can't get smaller comes back as the original, byte for byte", async ({ page }) => {
+    await openWithFiles(page, "/en/compress-video", ["video.webm", "video.mkv"]);
+    await page.getByText("High", { exact: true }).click();
+    await page.getByText("Original", { exact: true }).first().click();
+    await page.getByRole("button", { name: "Compress video", exact: true }).click();
+    await expect(page.locator("main li a[download]")).toHaveCount(2, { timeout: 60_000 });
+    await expect(page.locator("main")).toContainText("you get the original, unchanged");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^Download all/ }).click()]);
+    const entries = unzipEntries(readFileSync((await download.path())!));
+    expect(entries.map((e) => e.name).sort()).toEqual(["video.mkv", "video.webm"]);
+    for (const entry of entries) {
+      expect(Buffer.compare(Buffer.from(entry.data), readFileSync(join(__dirname, "../fixtures", entry.name))), entry.name).toBe(0);
+    }
+  });
+
   test("a rotated phone video stays upright; WebM output; a small video is never enlarged", async ({ page }) => {
     await openWithFiles(page, "/en/compress-video", ["video-rotated.mp4", "video.webm"]);
     await page.getByText("High", { exact: true }).click();

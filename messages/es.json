@@ -1726,12 +1726,12 @@
       "title": "Comprimir video",
       "description": "Reduce el peso de tus videos MP4, MOV, MKV o WebM bajando la calidad o la resolución, en tu navegador.",
       "action": "Comprimir video",
-      "about": "Achica videos para mandarlos por WhatsApp o por correo, subirlos a un formulario o liberar espacio en el celular. Elige la calidad (alta, media o baja) y, si quieres, una resolución menor: pasar un video de 1080p a 720p suele reducir mucho el peso sin que se note en una pantalla de teléfono. Los videos verticales también se respetan. El resultado sale en MP4 (el más compatible) o WebM y te mostramos cuánto bajó. Todo pasa en tu dispositivo: los videos no se suben a ningún servidor.",
+      "about": "Achica videos para mandarlos por WhatsApp o por correo, subirlos a un formulario o liberar espacio en el celular. Elige la calidad (alta, media o baja) y, si quieres, una resolución menor: pasar un video de 1080p a 720p suele reducir mucho el peso sin que se note en una pantalla de teléfono. Los videos verticales también se respetan. El resultado sale en MP4 (el más compatible) o WebM y te mostramos cuánto bajó; si no se puede achicar, te devolvemos el original sin cambios. Todo pasa en tu dispositivo: los videos no se suben a ningún servidor.",
       "faq": {
         "q1": "¿Qué opciones elijo?",
         "a1": "Para compartir por mensajería, calidad media y 720p es un buen equilibrio. Si todavía pesa mucho, prueba calidad baja o 480p. Para conservar los detalles, calidad alta y resolución original.",
         "q2": "¿Por qué a veces casi no baja el peso?",
-        "a2": "Si el video ya estaba muy comprimido (por ejemplo, descargado de una red social), recomprimirlo apenas ahorra espacio. En ese caso el resultado avisa que no quedó más liviano: baja la resolución para ganar más.",
+        "a2": "Si el video ya estaba muy comprimido (por ejemplo, descargado de una red social), recomprimirlo apenas ahorra espacio. En ese caso te devolvemos el original sin cambios, con su formato y resolución, y el resultado lo avisa: prueba una resolución menor para ganar más.",
         "q3": "¿Cuánto tarda?",
         "a3": "Se decodifica y vuelve a codificar cada cuadro con el códec de tu navegador: en una computadora suele ir más rápido que la duración del video; en celulares antiguos, puede tardar más. Puedes cancelar en cualquier momento.",
         "q4": "¿Hay algún límite?",
@@ -2932,7 +2932,7 @@
     "format": "Formato de salida",
     "formatSame": "Igual que el original",
     "pngToJpg": "En este modo los PNG se guardan como JPG (con fondo blanco si tienen transparencia).",
-    "kept": "ya estaba optimizada, así que te devolvemos el original sin cambios.",
+    "kept": "ya estaba optimizada, así que te devolvemos el original sin cambios, con su formato y resolución.",
     "resized": "Se redujo a {width} × {height} px para llegar al peso.",
     "resizeMode": "¿Cómo quieres cambiar el tamaño?",
     "byPixels": "En píxeles",
@@ -3455,7 +3455,8 @@
     "original": "Original",
     "note": "La resolución se mide en el lado más corto, así que también sirve para videos verticales. Nunca se agranda. Se procesa en tu dispositivo.",
     "size": "{width} × {height} px.",
-    "notSmaller": "El resultado no quedó más liviano que el original: prueba una calidad o resolución menor."
+    "notSmaller": "El resultado no quedó más liviano que el original: prueba una calidad o resolución menor.",
+    "kept": "No se pudo achicar este video: te devolvemos el original sin cambios."
   },
   "TrimVideoTool": {
     "reading": "Leyendo el video…",

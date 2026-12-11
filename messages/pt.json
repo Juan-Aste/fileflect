@@ -1726,12 +1726,12 @@
       "title": "Comprimir vídeo",
       "description": "Diminua o tamanho dos seus vídeos MP4, MOV, MKV ou WebM baixando a qualidade ou a resolução, no seu navegador.",
       "action": "Comprimir vídeo",
-      "about": "Reduza vídeos para mandar pelo WhatsApp ou por e-mail, enviar num formulário ou liberar espaço no celular. Escolha a qualidade (alta, média ou baixa) e, se quiser, uma resolução menor: passar um vídeo de 1080p para 720p costuma reduzir muito o tamanho sem que se note na tela do celular. Vídeos verticais também são respeitados. O resultado sai em MP4 (o mais compatível) ou WebM e mostramos quanto diminuiu. Tudo acontece no seu dispositivo: os vídeos não são enviados a nenhum servidor.",
+      "about": "Reduza vídeos para mandar pelo WhatsApp ou por e-mail, enviar num formulário ou liberar espaço no celular. Escolha a qualidade (alta, média ou baixa) e, se quiser, uma resolução menor: passar um vídeo de 1080p para 720p costuma reduzir muito o tamanho sem que se note na tela do celular. Vídeos verticais também são respeitados. O resultado sai em MP4 (o mais compatível) ou WebM e mostramos quanto diminuiu; se não for possível reduzir, devolvemos o original sem alterações. Tudo acontece no seu dispositivo: os vídeos não são enviados a nenhum servidor.",
       "faq": {
         "q1": "Quais opções escolho?",
         "a1": "Para mandar por mensagem, qualidade média e 720p é um bom equilíbrio. Se ainda ficar grande, tente qualidade baixa ou 480p. Para manter os detalhes, qualidade alta e resolução original.",
         "q2": "Por que às vezes quase não diminui?",
-        "a2": "Se o vídeo já estava muito comprimido (por exemplo, baixado de uma rede social), recomprimir economiza pouco. Nesse caso o resultado avisa que não ficou menor: baixe a resolução para ganhar mais.",
+        "a2": "Se o vídeo já estava muito comprimido (por exemplo, baixado de uma rede social), recomprimir economiza pouco. Nesse caso devolvemos o original sem alterações, com seu formato e resolução, e o resultado avisa: tente uma resolução menor para ganhar mais.",
         "q3": "Quanto tempo leva?",
         "a3": "Cada quadro é decodificado e codificado de novo com o codec do seu navegador: num computador costuma ser mais rápido que a duração do vídeo; em celulares antigos pode demorar mais. Você pode cancelar a qualquer momento.",
         "q4": "Existe algum limite?",
@@ -3455,7 +3455,8 @@
     "original": "Original",
     "note": "A resolução é medida no lado mais curto, então também serve para vídeos verticais. Nunca é ampliada. Processado no seu dispositivo.",
     "size": "{width} × {height} px.",
-    "notSmaller": "O resultado não ficou menor que o original: tente uma qualidade ou resolução menor."
+    "notSmaller": "O resultado não ficou menor que o original: tente uma qualidade ou resolução menor.",
+    "kept": "Não foi possível reduzir este vídeo: você recebe o original, sem alterações, com seu formato e resolução."
   },
   "TrimVideoTool": {
     "reading": "Lendo o vídeo…",

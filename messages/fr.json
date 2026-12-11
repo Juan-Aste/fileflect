@@ -1726,12 +1726,12 @@
       "title": "Compresser une vidéo",
       "description": "Réduisez le poids de vos vidéos MP4, MOV, MKV ou WebM en baissant la qualité ou la résolution, dans votre navigateur.",
       "action": "Compresser la vidéo",
-      "about": "Allégez vos vidéos pour les envoyer par WhatsApp ou par e-mail, les déposer dans un formulaire ou libérer de l’espace sur votre téléphone. Choisissez la qualité (haute, moyenne ou basse) et, si vous le souhaitez, une résolution plus faible : passer une vidéo de 1080p à 720p réduit souvent beaucoup le poids sans que cela se voie sur un écran de téléphone. Les vidéos verticales sont aussi prises en compte. Le résultat sort en MP4 (le plus compatible) ou WebM et nous indiquons le gain. Tout se passe sur votre appareil : les vidéos ne sont envoyées à aucun serveur.",
+      "about": "Allégez vos vidéos pour les envoyer par WhatsApp ou par e-mail, les déposer dans un formulaire ou libérer de l’espace sur votre téléphone. Choisissez la qualité (haute, moyenne ou basse) et, si vous le souhaitez, une résolution plus faible : passer une vidéo de 1080p à 720p réduit souvent beaucoup le poids sans que cela se voie sur un écran de téléphone. Les vidéos verticales sont aussi prises en compte. Le résultat sort en MP4 (le plus compatible) ou WebM et nous indiquons le gain ; si la vidéo ne peut pas être allégée, vous récupérez l’original inchangé. Tout se passe sur votre appareil : les vidéos ne sont envoyées à aucun serveur.",
       "faq": {
         "q1": "Quelles options choisir ?",
         "a1": "Pour une messagerie, qualité moyenne et 720p sont un bon équilibre. Si c’est encore trop lourd, essayez la qualité basse ou 480p. Pour garder les détails, qualité haute et résolution d’origine.",
         "q2": "Pourquoi le poids baisse-t-il parfois à peine ?",
-        "a2": "Si la vidéo était déjà très compressée (par exemple téléchargée depuis un réseau social), la recompresser fait peu gagner. Le résultat l’indique alors : baissez la résolution pour gagner davantage.",
+        "a2": "Si la vidéo était déjà très compressée (par exemple téléchargée depuis un réseau social), la recompresser fait peu gagner. Vous récupérez alors l’original inchangé, dans son format et sa résolution, et le résultat l’indique : essayez une résolution plus basse pour gagner davantage.",
         "q3": "Combien de temps cela prend-il ?",
         "a3": "Chaque image est décodée puis réencodée avec le codec de votre navigateur : sur un ordinateur, c’est souvent plus rapide que la durée de la vidéo ; sur un ancien téléphone, cela peut être plus long. Vous pouvez annuler à tout moment.",
         "q4": "Y a-t-il une limite ?",
@@ -3455,7 +3455,8 @@
     "original": "Originale",
     "note": "La résolution se mesure sur le côté le plus court : cela fonctionne aussi pour les vidéos verticales. Jamais d’agrandissement. Traitement sur votre appareil.",
     "size": "{width} × {height} px.",
-    "notSmaller": "Le résultat n’est pas plus léger que l’original : essayez une qualité ou une résolution plus basse."
+    "notSmaller": "Le résultat n’est pas plus léger que l’original : essayez une qualité ou une résolution plus basse.",
+    "kept": "Cette vidéo n’a pas pu être allégée : vous récupérez l’original, inchangé, dans son format et sa résolution."
   },
   "TrimVideoTool": {
     "reading": "Lecture de la vidéo…",

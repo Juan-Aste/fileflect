@@ -89,6 +89,8 @@ export default function CompressVideoTool() {
           const { data, width, height } = result.value;
           const blob = new Blob([data as Uint8Array<ArrayBuffer>], { type: videoMime[target] });
           const smaller = blob.size < file.size;
+          // Not smaller and nothing was cut: the original is the better file, so hand it back untouched.
+          if (!smaller && !range) return { kind: "file", name: file.name, blob: file, message: { ok: true, text: t("kept") } };
           const trimmed = range ? `${ta("trimmed", { from: formatTime(range.start), to: formatTime(Math.min(range.end, range.start + result.value.duration)) })} ` : "";
           const text = trimmed + (smaller
             ? `${tu("reduced", { before: formatBytes(file.size, locale), after: formatBytes(blob.size, locale), percent: formatPercent(savedFraction(file.size, blob.size), locale) })} ${t("size", { width, height })}`
