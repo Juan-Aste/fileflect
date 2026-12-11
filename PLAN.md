@@ -731,7 +731,7 @@ Texto original: «Armar `tests/fixtures/eval/` y un script `scripts/eval/run.ts`
 - [x] 21.2c4 [sonnet] (hecha 2026-12-11, CI verde sobre 05ac584: `scripts/eval/media.ts`, `families/{audiovideo,fondo}.ts`, `docs/eval/resultados/{audio,video,quitar-fondo}.json`, `docs/eval/capturas/quitar-fondo-borde-person.png`; las herramientas usan mediabunny/WebCodecs, no ffmpeg.wasm; Transcribir audio no se midió (necesita bajar el modelo)) (parte 4) Mismo banco: audio y video (ffmpeg.wasm; mirar `audio-tools.spec.ts` y `video-tools.spec.ts`; el archivo grande se genera con ffmpeg o con sharp/wav a mano, no se sube) y Quitar fondo (solo medir tiempo, memoria y bordes con las fotos de `tests/fixtures/people`; el diagnóstico es 21.4).
 
 ### 21.3 Evaluación por familia
-- [ ] 21.3a [sonnet] PDF (todas las herramientas de la familia PDF) → `docs/eval/pdf.md`.
+- [x] 21.3a [sonnet] (hecha 2026-12-11: `docs/eval/pdf.md`; 11 herramientas calificadas con el banco (bien, salvo Comprimir y PDF a PowerPoint: regular) y 8 «sin medir» con lo que falta para medirlas) PDF (todas las herramientas de la familia PDF) → `docs/eval/pdf.md`.
 - [ ] 21.3b [sonnet] Imágenes (conversor, comprimir, redimensionar, recortar, mejorar foto, foto carnet, etc.; Quitar fondo queda para 21.4) → `docs/eval/imagenes.md`.
 - [ ] 21.3c [sonnet] Documentos de oficina, libros electrónicos y OCR → `docs/eval/documentos.md`.
 - [ ] 21.3d [sonnet] Audio, video y subtítulos → `docs/eval/audio-video.md`.
