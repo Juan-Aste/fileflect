@@ -4612,3 +4612,10 @@ FASE 20 TERMINADA
 - Test e2e nuevo: `video.webm` y `video.mkv` vuelven idénticos byte a byte; los e2e de compress-video pasan (3/3). Lint, typecheck, build y tests de mensajes/config OK. CI `check` en verde (1 corrida).
 - Revisión de Opus: marcó pérdida de formato/resolución sin aviso (el texto `kept` y el FAQ ahora lo dicen), afirmaciones desactualizadas (corregidas) y «您»→«你» en zh (corregido). No corregí: `trackTool` mide el tamaño del recodificado descartado (estadística menor, queda para 22.13 si interesa).
 - No corrí families/clickable por tiempo (solo cambió un texto). Duración ~45 min.
+
+## 2026-12-11: Fase 22.4 (Sonnet)
+- Markdown → HTML lexea una sola vez y saca el título del primer h1 de los tokens (sin `DOMParser` sobre toda la página); se mantiene DOMPurify. Aviso visible (`role="status"`, ×5 idiomas) al elegir un archivo de más de 1 MB.
+- Tests: unitarios de título (setext, anidado, HTML crudo, comentario) y cuerpo idéntico al de antes; e2e del aviso. Lint, typecheck, build, e2e de markup y tests de config/ebook OK. CI `check` en verde (1 corrida).
+- Banco `scripts/eval/alt/markdown.ts` (modo nuevo `tokens`): `large.md` en Chromium 8,3 → 6,5 s (título 363 → 6 ms); DOMPurify sigue siendo ~5,8 s. Calificación sigue «regular», con el aviso, en `datos-y-otros.md`.
+- Revisión Opus: dos observaciones (título desde HTML crudo no saneado; test débil); corregidas.
+- No corrí clickable/a11y completos (solo un texto condicional). Duración ~55 min.
