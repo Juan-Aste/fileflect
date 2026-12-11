@@ -4626,3 +4626,9 @@ FASE 20 TERMINADA
 - Tests: unitarios nuevos, e2e de PDF rotos, EPUB y M4A en verde; lint y typecheck OK. `tables.test.ts` falla solo por el xlsx local de reemplazo (ya fallaba antes). CI `check` en verde (1 corrida).
 - Revisión Opus: PowerPoint tapaba fallos de red (corregido), `ftyp` sin `mdat` como HEIC marcaba roto (corregido), tests débiles (corregidos).
 - Duración ~50 min. Siguiente: 22.6.
+
+## 2026-12-11: Fase 22.6 (Sonnet)
+- OCR: las imágenes de hasta 1.500 px cuyas líneas de texto son diminutas (banda de tinta < 7 px) se amplían hasta ×3 antes de Tesseract; el resto no se toca (`src/lib/ocr/text.ts`, `client.ts`). Medido con los parámetros reales de la página: ~70 dpi pasa de 21,4 % a 82,5 % (×1,8; ×2,5 daba 76,5 %); 100/200 dpi y el banco quedan igual (docs en `documentos.md` y `alternativas.md`, `scripts/eval/alt/ocr.ts` actualizado).
+- Tests: unitarios del medidor y e2e nuevo de página de ~70 dpi (55 de 60 líneas); e2e de ocr-tools en Chromium 8/8; lint, typecheck y build OK. CI `check` en verde (1 corrida).
+- Revisión Opus: OK; nota menor (poco texto con mucho margen no se amplía, queda comentado). No corrí families/clickable: no cambió ninguna pantalla.
+- Duración ~35 min. Siguiente: 22.7 (Opus).
