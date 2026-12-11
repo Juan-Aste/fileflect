@@ -4588,3 +4588,9 @@ FASE 20 TERMINADA
 - 7 de las 20 no tienen equivalente en los tres (43 % de las impresiones); 16 corren en el navegador (sin subida ni límite diario). Office → PDF (23 %) sube el archivo igual, con tope de 15 MB.
 - No verificado: cuenta obligatoria, límites de Smallpdf, precios de Smallpdf/CloudConvert (cargan con JS), marca de agua; WMA/MPG/WMV (ffmpeg.wasm) sin medir.
 - Para el dueño: nada urgente. Siguiente: 21.7 (Opus, informe final). Duración ~8 min.
+
+## 2026-12-11 — Fase 21, tarea 21.7 hecha (Opus, delegada; verificó Sonnet) — FASE 21 TERMINADA
+- Informe final `docs/eval/informe-fase21.md` (213 líneas): tabla de todas las herramientas, hallazgos por urgencia, propuesta de Fase 22 (28 tareas con etiqueta, esfuerzo y costo) y lista de lo no verificado. Solo docs: sin cambios en `src/` ni `package.json`; sin build/e2e/revisión. No agregué la Fase 22 a PLAN.md.
+- Calificaciones: ninguna mal; 7 regulares (DXF → PDF, PDF a PowerPoint, Quitar fondo, Comprimir video, JSON → XML, Markdown → HTML, Comprimir PDF). Mayor hueco: SheetJS (JSON/Excel/CSV, 712 impresiones) sin medir.
+- Decisiones para el dueño: (D1) Quitar fondo en la nube con Bria, ~US$18/mes con tope, rompe «no sale del navegador»; (D2) dónde medir lo que este entorno no puede (SheetJS 0.20.3, Docker/Gotenberg, modelo de Transcribir, celular real); (D3) Comprimir PDF con Ghostscript (AGPL, L) o extender el motor propio (M).
+- Incluye decisiones ya tomadas: DOMPurify, PDF a PowerPoint con PNG de paleta, voz con Google WaveNet más adelante. Duración ~15 min.
