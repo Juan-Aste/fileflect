@@ -1,0 +1,1380 @@
+{
+  "family": "video",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "video-converter (→ MP4 por defecto)",
+      "fixture": "video.mp4",
+      "kind": "common",
+      "inputBytes": 20376,
+      "outcome": "ok",
+      "ms": 617,
+      "outputBytes": 19929,
+      "rssDeltaMb": 161.7,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp4 (0.02 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 2.00 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2,
+          "frames": 48,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "extract-audio-from-video (por defecto)",
+      "fixture": "video.mp4",
+      "kind": "common",
+      "inputBytes": 20376,
+      "outcome": "ok",
+      "ms": 609,
+      "outputBytes": 17221,
+      "rssDeltaMb": 56.9,
+      "validation": {
+        "valid": true,
+        "detail": "video.m4a (0.02 MB): mov aac 48000 Hz 2 canal(es), 2.00 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "audio": "aac",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "compress-video (por defecto)",
+      "fixture": "video.mp4",
+      "kind": "common",
+      "inputBytes": 20376,
+      "outcome": "ok",
+      "ms": 778,
+      "outputBytes": 19488,
+      "rssDeltaMb": 70.9,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp4 (0.02 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 2.00 s · original 48000 Hz 2 canal(es). Tamaño −4 % respecto del original",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2,
+          "frames": 48,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-video (del 25 % al 75 %, exacto)",
+      "fixture": "video.mp4",
+      "kind": "common",
+      "inputBytes": 20376,
+      "outcome": "ok",
+      "ms": 1363,
+      "outputBytes": 11388,
+      "rssDeltaMb": 190.6,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp4 (0.01 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 1.01 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 1.014667,
+          "frames": 24,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-to-gif (por defecto)",
+      "fixture": "video.mp4",
+      "kind": "common",
+      "inputBytes": 20376,
+      "outcome": "ok",
+      "ms": 1271,
+      "outputBytes": 9813,
+      "rssDeltaMb": 93.3,
+      "validation": {
+        "valid": true,
+        "detail": "video.gif (0.01 MB): gif gif 320x240, 2.00 s (video de 2.0 s)"
+      }
+    },
+    {
+      "tool": "change-video-speed (2× por defecto)",
+      "fixture": "video.mp4",
+      "kind": "common",
+      "inputBytes": 20376,
+      "outcome": "ok",
+      "ms": 932,
+      "outputBytes": 27229,
+      "rssDeltaMb": 82.3,
+      "validation": {
+        "valid": true,
+        "detail": "video-2x.mp4 (0.03 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 1.02 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 1.024,
+          "frames": 48,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "join-videos (+ video.webm)",
+      "fixture": "video.mp4",
+      "kind": "common",
+      "inputBytes": 20376,
+      "outcome": "ok",
+      "ms": 1134,
+      "outputBytes": 102833,
+      "rssDeltaMb": 116.1,
+      "validation": {
+        "valid": true,
+        "detail": "video-joined.mp4 (0.10 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 4.03 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 4.032,
+          "frames": 96,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-converter (→ MP4 por defecto)",
+      "fixture": "video.webm",
+      "kind": "common",
+      "inputBytes": 21828,
+      "outcome": "ok",
+      "ms": 940,
+      "outputBytes": 51672,
+      "rssDeltaMb": 81.6,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp4 (0.05 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 2.05 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2.048,
+          "frames": 48,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "extract-audio-from-video (por defecto)",
+      "fixture": "video.webm",
+      "kind": "common",
+      "inputBytes": 21828,
+      "outcome": "ok",
+      "ms": 609,
+      "outputBytes": 16685,
+      "rssDeltaMb": 50.4,
+      "validation": {
+        "valid": true,
+        "detail": "video.ogg (0.02 MB): ogg opus 48000 Hz 2 canal(es), 2.02 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "ogg",
+          "audio": "opus",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2.02,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "compress-video (por defecto)",
+      "fixture": "video.webm",
+      "kind": "common",
+      "inputBytes": 21828,
+      "outcome": "ok",
+      "ms": 954,
+      "outputBytes": 51699,
+      "rssDeltaMb": 76.5,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp4 (0.05 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 2.05 s · original 48000 Hz 2 canal(es). Tamaño +137 % respecto del original",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2.048,
+          "frames": 48,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-video (del 25 % al 75 %, exacto)",
+      "fixture": "video.webm",
+      "kind": "common",
+      "inputBytes": 21828,
+      "outcome": "ok",
+      "ms": 1851,
+      "outputBytes": 11654,
+      "rssDeltaMb": 95.6,
+      "validation": {
+        "valid": true,
+        "detail": "video.webm (0.01 MB): matroska vp9 opus 320x240 48000 Hz 2 canal(es), 1.04 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "matroska,webm",
+          "video": "vp9",
+          "audio": "opus",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 1.04,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-to-gif (por defecto)",
+      "fixture": "video.webm",
+      "kind": "common",
+      "inputBytes": 21828,
+      "outcome": "ok",
+      "ms": 1296,
+      "outputBytes": 9923,
+      "rssDeltaMb": 90.5,
+      "validation": {
+        "valid": true,
+        "detail": "video.gif (0.01 MB): gif gif 320x240, 2.00 s (video de 2.0 s)"
+      }
+    },
+    {
+      "tool": "change-video-speed (2× por defecto)",
+      "fixture": "video.webm",
+      "kind": "common",
+      "inputBytes": 21828,
+      "outcome": "ok",
+      "ms": 806,
+      "outputBytes": 20948,
+      "rssDeltaMb": 64.7,
+      "validation": {
+        "valid": true,
+        "detail": "video-2x.webm (0.02 MB): matroska vp9 opus 320x240 48000 Hz 2 canal(es), 1.02 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "matroska,webm",
+          "video": "vp9",
+          "audio": "opus",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 1.02,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "join-videos (+ video.webm)",
+      "fixture": "video.webm",
+      "kind": "common",
+      "inputBytes": 21828,
+      "outcome": "ok",
+      "ms": 1312,
+      "outputBytes": 101462,
+      "rssDeltaMb": 107.7,
+      "validation": {
+        "valid": true,
+        "detail": "video-joined.mp4 (0.10 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 4.03 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 4.032,
+          "frames": 96,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-converter (→ MP4 por defecto)",
+      "fixture": "large-1080p-30s.mp4",
+      "kind": "large",
+      "inputBytes": 48550279,
+      "outcome": "ok",
+      "ms": 4188,
+      "outputBytes": 48534064,
+      "rssDeltaMb": 710.5,
+      "validation": {
+        "valid": true,
+        "detail": "large-1080p-30s.mp4 (46.29 MB): mov h264 aac 1920x1080 44100 Hz 1 canal(es), 30.00 s · original 44100 Hz 1 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 1920,
+          "height": 1080,
+          "display": "1920x1080",
+          "sampleRate": 44100,
+          "channels": 1,
+          "duration": 30,
+          "frames": 900,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "extract-audio-from-video (por defecto)",
+      "fixture": "large-1080p-30s.mp4",
+      "kind": "large",
+      "inputBytes": 48550279,
+      "outcome": "ok",
+      "ms": 705,
+      "outputBytes": 265870,
+      "rssDeltaMb": 164,
+      "validation": {
+        "valid": true,
+        "detail": "large-1080p-30s.m4a (0.25 MB): mov aac 44100 Hz 1 canal(es), 30.00 s · original 44100 Hz 1 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "audio": "aac",
+          "sampleRate": 44100,
+          "channels": 1,
+          "duration": 30,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "compress-video (por defecto)",
+      "fixture": "large-1080p-30s.mp4",
+      "kind": "large",
+      "inputBytes": 48550279,
+      "outcome": "ok",
+      "ms": 12756,
+      "outputBytes": 5850471,
+      "rssDeltaMb": 707.7,
+      "validation": {
+        "valid": true,
+        "detail": "large-1080p-30s.mp4 (5.58 MB): mov h264 aac 1280x720 44100 Hz 1 canal(es), 30.00 s · original 44100 Hz 1 canal(es). Tamaño −88 % respecto del original",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 1280,
+          "height": 720,
+          "display": "1280x720",
+          "sampleRate": 44100,
+          "channels": 1,
+          "duration": 30,
+          "frames": 900,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-video (del 25 % al 75 %, exacto)",
+      "fixture": "large-1080p-30s.mp4",
+      "kind": "large",
+      "inputBytes": 48550279,
+      "outcome": "ok",
+      "ms": 8590,
+      "outputBytes": 11529095,
+      "rssDeltaMb": 341.8,
+      "validation": {
+        "valid": true,
+        "detail": "large-1080p-30s.mp4 (11.00 MB): mov h264 aac 1920x1080 44100 Hz 1 canal(es), 15.00 s · original 44100 Hz 1 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 1920,
+          "height": 1080,
+          "display": "1920x1080",
+          "sampleRate": 44100,
+          "channels": 1,
+          "duration": 15.000136,
+          "frames": 450,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-to-gif (por defecto)",
+      "fixture": "large-1080p-30s.mp4",
+      "kind": "large",
+      "inputBytes": 48550279,
+      "outcome": "ok",
+      "ms": 3287,
+      "outputBytes": 587136,
+      "rssDeltaMb": 673,
+      "validation": {
+        "valid": true,
+        "detail": "large-1080p-30s.gif (0.56 MB): gif gif 480x270, 5.00 s (video de 30.0 s)"
+      }
+    },
+    {
+      "tool": "change-video-speed (2× por defecto)",
+      "fixture": "large-1080p-30s.mp4",
+      "kind": "large",
+      "inputBytes": 48550279,
+      "outcome": "ok",
+      "ms": 10136,
+      "outputBytes": 23120249,
+      "rssDeltaMb": 427.1,
+      "validation": {
+        "valid": true,
+        "detail": "large-1080p-30s-2x.mp4 (22.05 MB): mov h264 aac 1920x1080 48000 Hz 1 canal(es), 15.04 s · original 44100 Hz 1 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 1920,
+          "height": 1080,
+          "display": "1920x1080",
+          "sampleRate": 48000,
+          "channels": 1,
+          "duration": 15.04,
+          "frames": 900,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "join-videos (+ video.webm)",
+      "fixture": "large-1080p-30s.mp4",
+      "kind": "large",
+      "inputBytes": 48550279,
+      "outcome": "ok",
+      "ms": 15215,
+      "outputBytes": 23669986,
+      "rssDeltaMb": 942.2,
+      "validation": {
+        "valid": true,
+        "detail": "large-1080p-30s-joined.mp4 (22.57 MB): mov h264 aac 1920x1080 48000 Hz 2 canal(es), 32.04 s · original 44100 Hz 1 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 1920,
+          "height": 1080,
+          "display": "1920x1080",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 32.042667,
+          "frames": 948,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-converter (→ MP4 por defecto)",
+      "fixture": "video-rotated.mp4",
+      "kind": "rare",
+      "inputBytes": 22822,
+      "outcome": "ok",
+      "ms": 1110,
+      "outputBytes": 51846,
+      "rssDeltaMb": 79.2,
+      "validation": {
+        "valid": true,
+        "detail": "video-rotated.mp4 (0.05 MB): mov h264 aac 240x320 48000 Hz 2 canal(es), 2.05 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "240x320",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2.048,
+          "frames": 48,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "extract-audio-from-video (por defecto)",
+      "fixture": "video-rotated.mp4",
+      "kind": "rare",
+      "inputBytes": 22822,
+      "outcome": "ok",
+      "ms": 610,
+      "outputBytes": 16685,
+      "rssDeltaMb": 52.6,
+      "validation": {
+        "valid": true,
+        "detail": "video-rotated.ogg (0.02 MB): ogg opus 48000 Hz 2 canal(es), 2.02 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "ogg",
+          "audio": "opus",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2.02,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "compress-video (por defecto)",
+      "fixture": "video-rotated.mp4",
+      "kind": "rare",
+      "inputBytes": 22822,
+      "outcome": "ok",
+      "ms": 1056,
+      "outputBytes": 51873,
+      "rssDeltaMb": 76,
+      "validation": {
+        "valid": true,
+        "detail": "video-rotated.mp4 (0.05 MB): mov h264 aac 240x320 48000 Hz 2 canal(es), 2.05 s · original 48000 Hz 2 canal(es). Tamaño +127 % respecto del original",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "240x320",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2.048,
+          "frames": 48,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-video (del 25 % al 75 %, exacto)",
+      "fixture": "video-rotated.mp4",
+      "kind": "rare",
+      "inputBytes": 22822,
+      "outcome": "ok",
+      "ms": 2047,
+      "outputBytes": 26830,
+      "rssDeltaMb": 112.3,
+      "validation": {
+        "valid": true,
+        "detail": "video-rotated.mp4 (0.03 MB): mov h264 aac 240x320 48000 Hz 2 canal(es), 1.02 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "240x320",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 1.024,
+          "frames": 25,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-to-gif (por defecto)",
+      "fixture": "video-rotated.mp4",
+      "kind": "rare",
+      "inputBytes": 22822,
+      "outcome": "ok",
+      "ms": 1334,
+      "outputBytes": 10373,
+      "rssDeltaMb": 98.2,
+      "validation": {
+        "valid": true,
+        "detail": "video-rotated.gif (0.01 MB): gif gif 240x320, 2.00 s (video de 2.0 s)"
+      }
+    },
+    {
+      "tool": "change-video-speed (2× por defecto)",
+      "fixture": "video-rotated.mp4",
+      "kind": "rare",
+      "inputBytes": 22822,
+      "outcome": "ok",
+      "ms": 1105,
+      "outputBytes": 27276,
+      "rssDeltaMb": 94.2,
+      "validation": {
+        "valid": true,
+        "detail": "video-rotated-2x.mp4 (0.03 MB): mov h264 aac 240x320 48000 Hz 2 canal(es), 1.05 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 240,
+          "height": 320,
+          "display": "240x320",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 1.045333,
+          "frames": 48,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "join-videos (+ video.webm)",
+      "fixture": "video-rotated.mp4",
+      "kind": "rare",
+      "inputBytes": 22822,
+      "outcome": "ok",
+      "ms": 1173,
+      "outputBytes": 102690,
+      "rssDeltaMb": 109.7,
+      "validation": {
+        "valid": true,
+        "detail": "video-rotated-joined.mp4 (0.10 MB): mov h264 aac 240x320 48000 Hz 2 canal(es), 4.05 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 240,
+          "height": 320,
+          "display": "240x320",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 4.053333,
+          "frames": 96,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-converter (→ MP4 por defecto)",
+      "fixture": "video-no-audio.webm",
+      "kind": "rare",
+      "inputBytes": 1163,
+      "outcome": "ok",
+      "ms": 779,
+      "outputBytes": 1852,
+      "rssDeltaMb": 64.2,
+      "validation": {
+        "valid": true,
+        "detail": "video-no-audio.mp4 (0.00 MB): mov h264 320x240, 1.00 s",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "duration": 1,
+          "frames": 24,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "extract-audio-from-video (por defecto)",
+      "fixture": "video-no-audio.webm",
+      "kind": "rare",
+      "inputBytes": 1163,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file has no audio track.",
+      "cleanError": true,
+      "ms": 305,
+      "rssDeltaMb": 27.9
+    },
+    {
+      "tool": "compress-video (por defecto)",
+      "fixture": "video-no-audio.webm",
+      "kind": "rare",
+      "inputBytes": 1163,
+      "outcome": "ok",
+      "ms": 778,
+      "outputBytes": 1887,
+      "rssDeltaMb": 71.3,
+      "validation": {
+        "valid": true,
+        "detail": "video-no-audio.mp4 (0.00 MB): mov h264 320x240, 1.00 s. Tamaño +62 % respecto del original",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "duration": 1,
+          "frames": 24,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-video (del 25 % al 75 %, exacto)",
+      "fixture": "video-no-audio.webm",
+      "kind": "rare",
+      "inputBytes": 1163,
+      "outcome": "ok",
+      "ms": 1846,
+      "outputBytes": 835,
+      "rssDeltaMb": 88.2,
+      "validation": {
+        "valid": true,
+        "detail": "video-no-audio.webm (0.00 MB): matroska vp9 320x240, 0.50 s",
+        "info": {
+          "format": "matroska,webm",
+          "video": "vp9",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "duration": 0.5,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-to-gif (por defecto)",
+      "fixture": "video-no-audio.webm",
+      "kind": "rare",
+      "inputBytes": 1163,
+      "outcome": "ok",
+      "ms": 1294,
+      "outputBytes": 5238,
+      "rssDeltaMb": 78.1,
+      "validation": {
+        "valid": true,
+        "detail": "video-no-audio.gif (0.00 MB): gif gif 320x240, 1.00 s (video de 1.0 s)"
+      }
+    },
+    {
+      "tool": "change-video-speed (2× por defecto)",
+      "fixture": "video-no-audio.webm",
+      "kind": "rare",
+      "inputBytes": 1163,
+      "outcome": "ok",
+      "ms": 790,
+      "outputBytes": 1119,
+      "rssDeltaMb": 61.9,
+      "validation": {
+        "valid": true,
+        "detail": "video-no-audio-2x.webm (0.00 MB): matroska vp9 320x240, 0.50 s",
+        "info": {
+          "format": "matroska,webm",
+          "video": "vp9",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "duration": 0.5,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "join-videos (+ video.webm)",
+      "fixture": "video-no-audio.webm",
+      "kind": "rare",
+      "inputBytes": 1163,
+      "outcome": "ok",
+      "ms": 1112,
+      "outputBytes": 54071,
+      "rssDeltaMb": 94.4,
+      "validation": {
+        "valid": true,
+        "detail": "video-no-audio-joined.mp4 (0.05 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 3.03 s",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 3.029333,
+          "frames": 72,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-converter (→ MP4 por defecto)",
+      "fixture": "video-60fps.webm",
+      "kind": "rare",
+      "inputBytes": 3507,
+      "outcome": "ok",
+      "ms": 788,
+      "outputBytes": 3621,
+      "rssDeltaMb": 66.2,
+      "validation": {
+        "valid": true,
+        "detail": "video-60fps.mp4 (0.00 MB): mov h264 160x120, 2.00 s",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "width": 160,
+          "height": 120,
+          "display": "160x120",
+          "duration": 2,
+          "frames": 120,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "extract-audio-from-video (por defecto)",
+      "fixture": "video-60fps.webm",
+      "kind": "rare",
+      "inputBytes": 3507,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file has no audio track.",
+      "cleanError": true,
+      "ms": 281,
+      "rssDeltaMb": 31.2
+    },
+    {
+      "tool": "compress-video (por defecto)",
+      "fixture": "video-60fps.webm",
+      "kind": "rare",
+      "inputBytes": 3507,
+      "outcome": "ok",
+      "ms": 795,
+      "outputBytes": 3621,
+      "rssDeltaMb": 66.6,
+      "validation": {
+        "valid": true,
+        "detail": "video-60fps.mp4 (0.00 MB): mov h264 160x120, 2.00 s. Tamaño +3 % respecto del original",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "width": 160,
+          "height": 120,
+          "display": "160x120",
+          "duration": 2,
+          "frames": 120,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-video (del 25 % al 75 %, exacto)",
+      "fixture": "video-60fps.webm",
+      "kind": "rare",
+      "inputBytes": 3507,
+      "outcome": "ok",
+      "ms": 1876,
+      "outputBytes": 2631,
+      "rssDeltaMb": 96.1,
+      "validation": {
+        "valid": true,
+        "detail": "video-60fps.webm (0.00 MB): matroska vp9 160x120, 1.00 s",
+        "info": {
+          "format": "matroska,webm",
+          "video": "vp9",
+          "width": 160,
+          "height": 120,
+          "display": "160x120",
+          "duration": 1,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-to-gif (por defecto)",
+      "fixture": "video-60fps.webm",
+      "kind": "rare",
+      "inputBytes": 3507,
+      "outcome": "ok",
+      "ms": 1281,
+      "outputBytes": 5073,
+      "rssDeltaMb": 75.8,
+      "validation": {
+        "valid": true,
+        "detail": "video-60fps.gif (0.00 MB): gif gif 160x120, 2.00 s (video de 2.0 s)"
+      }
+    },
+    {
+      "tool": "change-video-speed (2× por defecto)",
+      "fixture": "video-60fps.webm",
+      "kind": "rare",
+      "inputBytes": 3507,
+      "outcome": "ok",
+      "ms": 799,
+      "outputBytes": 2637,
+      "rssDeltaMb": 63.3,
+      "validation": {
+        "valid": false,
+        "detail": "video-60fps-2x.webm (0.00 MB): matroska vp9 160x120, 1.03 s — ffmpeg avisa: [null @ 0x55975df0f640] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 1 >= 1",
+        "info": {
+          "format": "matroska,webm",
+          "video": "vp9",
+          "width": 160,
+          "height": 120,
+          "display": "160x120",
+          "duration": 1.033,
+          "decodeErrors": "[null @ 0x55975df0f640] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 1 >= 1"
+        }
+      }
+    },
+    {
+      "tool": "join-videos (+ video.webm)",
+      "fixture": "video-60fps.webm",
+      "kind": "rare",
+      "inputBytes": 3507,
+      "outcome": "ok",
+      "ms": 1275,
+      "outputBytes": 56595,
+      "rssDeltaMb": 104.7,
+      "validation": {
+        "valid": true,
+        "detail": "video-60fps-joined.mp4 (0.05 MB): mov h264 aac 160x120 48000 Hz 2 canal(es), 4.03 s",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 160,
+          "height": 120,
+          "display": "160x120",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 4.032,
+          "frames": 168,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-converter (→ MP4 por defecto)",
+      "fixture": "video.mkv",
+      "kind": "rare",
+      "inputBytes": 15456,
+      "outcome": "ok",
+      "ms": 938,
+      "outputBytes": 54492,
+      "rssDeltaMb": 77.8,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp4 (0.05 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 2.05 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2.048,
+          "frames": 48,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "extract-audio-from-video (por defecto)",
+      "fixture": "video.mkv",
+      "kind": "rare",
+      "inputBytes": 15456,
+      "outcome": "ok",
+      "ms": 606,
+      "outputBytes": 11420,
+      "rssDeltaMb": 52.6,
+      "validation": {
+        "valid": true,
+        "detail": "video.ogg (0.01 MB): ogg vorbis 48000 Hz 2 canal(es), 2.02 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "ogg",
+          "audio": "vorbis",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2.017333,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "compress-video (por defecto)",
+      "fixture": "video.mkv",
+      "kind": "rare",
+      "inputBytes": 15456,
+      "outcome": "ok",
+      "ms": 980,
+      "outputBytes": 54333,
+      "rssDeltaMb": 76.5,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp4 (0.05 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 2.05 s · original 48000 Hz 2 canal(es). Tamaño +252 % respecto del original",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 2.048,
+          "frames": 48,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-video (del 25 % al 75 %, exacto)",
+      "fixture": "video.mkv",
+      "kind": "rare",
+      "inputBytes": 15456,
+      "outcome": "ok",
+      "ms": 1731,
+      "outputBytes": 10565,
+      "rssDeltaMb": 97.8,
+      "validation": {
+        "valid": false,
+        "detail": "video.mkv (0.01 MB): matroska h264 vorbis 320x240 48000 Hz 2 canal(es), 1.04 s · original 48000 Hz 2 canal(es) — ffmpeg avisa: [null @ 0x55de3588f6c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 1 >= 1",
+        "info": {
+          "format": "matroska,webm",
+          "video": "h264",
+          "audio": "vorbis",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 1.045,
+          "decodeErrors": "[null @ 0x55de3588f6c0] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 1 >= 1"
+        }
+      }
+    },
+    {
+      "tool": "video-to-gif (por defecto)",
+      "fixture": "video.mkv",
+      "kind": "rare",
+      "inputBytes": 15456,
+      "outcome": "ok",
+      "ms": 1306,
+      "outputBytes": 9813,
+      "rssDeltaMb": 93.2,
+      "validation": {
+        "valid": true,
+        "detail": "video.gif (0.01 MB): gif gif 320x240, 2.00 s (video de 2.0 s)"
+      }
+    },
+    {
+      "tool": "change-video-speed (2× por defecto)",
+      "fixture": "video.mkv",
+      "kind": "rare",
+      "inputBytes": 15456,
+      "outcome": "ok",
+      "ms": 813,
+      "outputBytes": 22896,
+      "rssDeltaMb": 66.5,
+      "validation": {
+        "valid": true,
+        "detail": "video-2x.mkv (0.02 MB): matroska h264 opus 320x240 48000 Hz 2 canal(es), 1.02 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "matroska,webm",
+          "video": "h264",
+          "audio": "opus",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 1.02,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "join-videos (+ video.webm)",
+      "fixture": "video.mkv",
+      "kind": "rare",
+      "inputBytes": 15456,
+      "outcome": "ok",
+      "ms": 1108,
+      "outputBytes": 104306,
+      "rssDeltaMb": 114.1,
+      "validation": {
+        "valid": true,
+        "detail": "video-joined.mp4 (0.10 MB): mov h264 aac 320x240 48000 Hz 2 canal(es), 4.03 s · original 48000 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "video": "h264",
+          "audio": "aac",
+          "width": 320,
+          "height": 240,
+          "display": "320x240",
+          "sampleRate": 48000,
+          "channels": 2,
+          "duration": 4.032,
+          "frames": 96,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "video-converter (→ MP4 por defecto)",
+      "fixture": "video-truncated.mp4",
+      "kind": "broken",
+      "inputBytes": 10188,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 279,
+      "rssDeltaMb": 26.2
+    },
+    {
+      "tool": "extract-audio-from-video (por defecto)",
+      "fixture": "video-truncated.mp4",
+      "kind": "broken",
+      "inputBytes": 10188,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 283,
+      "rssDeltaMb": 32
+    },
+    {
+      "tool": "compress-video (por defecto)",
+      "fixture": "video-truncated.mp4",
+      "kind": "broken",
+      "inputBytes": 10188,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 281,
+      "rssDeltaMb": 31.7
+    },
+    {
+      "tool": "trim-video (del 25 % al 75 %, exacto)",
+      "fixture": "video-truncated.mp4",
+      "kind": "broken",
+      "inputBytes": 10188,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 20184,
+      "rssDeltaMb": 17.8
+    },
+    {
+      "tool": "video-to-gif (por defecto)",
+      "fixture": "video-truncated.mp4",
+      "kind": "broken",
+      "inputBytes": 10188,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 20227,
+      "rssDeltaMb": 15.4
+    },
+    {
+      "tool": "change-video-speed (2× por defecto)",
+      "fixture": "video-truncated.mp4",
+      "kind": "broken",
+      "inputBytes": 10188,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 283,
+      "rssDeltaMb": 29.9
+    },
+    {
+      "tool": "join-videos (+ video.webm)",
+      "fixture": "video-truncated.mp4",
+      "kind": "broken",
+      "inputBytes": 10188,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 347,
+      "rssDeltaMb": 33.8
+    },
+    {
+      "tool": "video-converter (→ MP4 por defecto)",
+      "fixture": "not-video.mp4",
+      "kind": "broken",
+      "inputBytes": 2000,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 278,
+      "rssDeltaMb": 31
+    },
+    {
+      "tool": "extract-audio-from-video (por defecto)",
+      "fixture": "not-video.mp4",
+      "kind": "broken",
+      "inputBytes": 2000,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 281,
+      "rssDeltaMb": 32.4
+    },
+    {
+      "tool": "compress-video (por defecto)",
+      "fixture": "not-video.mp4",
+      "kind": "broken",
+      "inputBytes": 2000,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 279,
+      "rssDeltaMb": 31.7
+    },
+    {
+      "tool": "trim-video (del 25 % al 75 %, exacto)",
+      "fixture": "not-video.mp4",
+      "kind": "broken",
+      "inputBytes": 2000,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 20101,
+      "rssDeltaMb": 17.6
+    },
+    {
+      "tool": "video-to-gif (por defecto)",
+      "fixture": "not-video.mp4",
+      "kind": "broken",
+      "inputBytes": 2000,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 20253,
+      "rssDeltaMb": 15.4
+    },
+    {
+      "tool": "change-video-speed (2× por defecto)",
+      "fixture": "not-video.mp4",
+      "kind": "broken",
+      "inputBytes": 2000,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 289,
+      "rssDeltaMb": 30.6
+    },
+    {
+      "tool": "join-videos (+ video.webm)",
+      "fixture": "not-video.mp4",
+      "kind": "broken",
+      "inputBytes": 2000,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 298,
+      "rssDeltaMb": 28.6
+    },
+    {
+      "tool": "video-converter (→ MP4 por defecto)",
+      "fixture": "empty.mp4",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: empty.mp4: The file is empty.",
+      "cleanError": true,
+      "ms": 8049,
+      "rssDeltaMb": 2.7
+    },
+    {
+      "tool": "extract-audio-from-video (por defecto)",
+      "fixture": "empty.mp4",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: empty.mp4: The file is empty.",
+      "cleanError": true,
+      "ms": 8035,
+      "rssDeltaMb": 8.9
+    },
+    {
+      "tool": "compress-video (por defecto)",
+      "fixture": "empty.mp4",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: empty.mp4: The file is empty.",
+      "cleanError": true,
+      "ms": 8044,
+      "rssDeltaMb": 8.9
+    },
+    {
+      "tool": "trim-video (del 25 % al 75 %, exacto)",
+      "fixture": "empty.mp4",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: empty.mp4: The file is empty.",
+      "cleanError": true,
+      "ms": 20038,
+      "rssDeltaMb": 9.2
+    },
+    {
+      "tool": "video-to-gif (por defecto)",
+      "fixture": "empty.mp4",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: empty.mp4: The file is empty.",
+      "cleanError": true,
+      "ms": 8037,
+      "rssDeltaMb": 5.8
+    },
+    {
+      "tool": "change-video-speed (2× por defecto)",
+      "fixture": "empty.mp4",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: empty.mp4: The file is empty.",
+      "cleanError": true,
+      "ms": 8036,
+      "rssDeltaMb": 8.3
+    },
+    {
+      "tool": "join-videos (+ video.webm)",
+      "fixture": "empty.mp4",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: empty.mp4: The file is empty.",
+      "cleanError": true,
+      "ms": 20253,
+      "rssDeltaMb": 9.1
+    }
+  ]
+}

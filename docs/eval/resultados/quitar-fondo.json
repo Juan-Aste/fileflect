@@ -1,0 +1,70 @@
+{
+  "family": "quitar-fondo",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "remove-background (modo Personas)",
+      "fixture": "person.jpg",
+      "kind": "common",
+      "inputBytes": 51053,
+      "outcome": "ok",
+      "ms": 2520,
+      "outputBytes": 565423,
+      "rssDeltaMb": 209.7,
+      "validation": {
+        "valid": true,
+        "detail": "person-no-background.png: 480×599, IoU con la máscara de referencia 0.992, 65 % transparente, borde de 2468 px, banda de transición de 0.87 px de ancho promedio"
+      }
+    },
+    {
+      "tool": "remove-background (modo Personas)",
+      "fixture": "person-1920.jpg",
+      "kind": "large",
+      "inputBytes": 438400,
+      "outcome": "ok",
+      "ms": 3716,
+      "outputBytes": 5947174,
+      "rssDeltaMb": 386.5,
+      "validation": {
+        "valid": true,
+        "detail": "person-1920-no-background.png: 1920×2396, IoU con la máscara de referencia 0.990, 65 % transparente, borde de 10030 px, banda de transición de 3.44 px de ancho promedio"
+      }
+    },
+    {
+      "tool": "remove-background (modo Personas)",
+      "fixture": "person-4000.jpg",
+      "kind": "large",
+      "inputBytes": 1236182,
+      "outcome": "ok",
+      "ms": 6135,
+      "outputBytes": 19486295,
+      "rssDeltaMb": 877.4,
+      "validation": {
+        "valid": true,
+        "detail": "person-4000-no-background.png: 4000×4992, IoU con la máscara de referencia 0.991, 65 % transparente, borde de 20972 px, banda de transición de 7.16 px de ancho promedio"
+      }
+    },
+    {
+      "tool": "remove-background (modo Personas)",
+      "fixture": "photo.jpg",
+      "kind": "rare",
+      "inputBytes": 176800,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: We couldn't find a clear person in this photo. The automatic mode only works with people. Use the rectangle mode",
+      "cleanError": true,
+      "ms": 1495,
+      "rssDeltaMb": 177.1
+    },
+    {
+      "tool": "remove-background (modo Personas)",
+      "fixture": "truncated.jpg",
+      "kind": "broken",
+      "inputBytes": 910,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 140,
+      "rssDeltaMb": 0
+    }
+  ]
+}

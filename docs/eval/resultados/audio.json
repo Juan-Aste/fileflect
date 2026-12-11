@@ -1,0 +1,883 @@
+{
+  "family": "audio",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "audio-converter (→ MP3 por defecto)",
+      "fixture": "audio.wav",
+      "kind": "common",
+      "inputBytes": 176478,
+      "outcome": "ok",
+      "ms": 828,
+      "outputBytes": 49057,
+      "rssDeltaMb": 53.8,
+      "validation": {
+        "valid": true,
+        "detail": "audio.mp3 (0.05 MB): mp3 mp3 44100 Hz 2 canal(es), 2.06 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 2,
+          "duration": 2.063673,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "audio-converter (→ M4A AAC)",
+      "fixture": "audio.wav",
+      "kind": "common",
+      "inputBytes": 176478,
+      "outcome": "ok",
+      "ms": 969,
+      "outputBytes": 31760,
+      "rssDeltaMb": 52,
+      "validation": {
+        "valid": true,
+        "detail": "audio.m4a (0.03 MB): mov aac 22050 Hz 2 canal(es), 2.09 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "audio": "aac",
+          "sampleRate": 22050,
+          "channels": 2,
+          "duration": 2.089796,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-audio (del 25 % al 75 %)",
+      "fixture": "audio.wav",
+      "kind": "common",
+      "inputBytes": 176478,
+      "outcome": "ok",
+      "ms": 746,
+      "outputBytes": 88278,
+      "rssDeltaMb": 56.9,
+      "validation": {
+        "valid": true,
+        "detail": "audio.wav (0.08 MB): wav pcm_s16le 22050 Hz 2 canal(es), 1.00 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "wav",
+          "audio": "pcm_s16le",
+          "sampleRate": 22050,
+          "channels": 2,
+          "duration": 1,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "adjust-audio (mono, 22,05 kHz)",
+      "fixture": "audio.wav",
+      "kind": "common",
+      "inputBytes": 176478,
+      "outcome": "ok",
+      "ms": 795,
+      "outputBytes": 33174,
+      "rssDeltaMb": 57.8,
+      "validation": {
+        "valid": true,
+        "detail": "audio.mp3 (0.03 MB): mp3 mp3 22050 Hz 1 canal(es), 2.09 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 22050,
+          "channels": 1,
+          "duration": 2.089796,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "normalize-audio (nivel de pico)",
+      "fixture": "audio.wav",
+      "kind": "common",
+      "inputBytes": 176478,
+      "outcome": "ok",
+      "ms": 730,
+      "outputBytes": 176478,
+      "rssDeltaMb": 55.8,
+      "validation": {
+        "valid": true,
+        "detail": "audio.wav (0.17 MB): wav pcm_s16le 22050 Hz 2 canal(es), 2.00 s · original 22050 Hz 2 canal(es). Pico -18.1 → -1 dB."
+      }
+    },
+    {
+      "tool": "join-audio (+ audio.mp3)",
+      "fixture": "audio.wav",
+      "kind": "common",
+      "inputBytes": 176478,
+      "outcome": "ok",
+      "ms": 1039,
+      "outputBytes": 98585,
+      "rssDeltaMb": 60.7,
+      "validation": {
+        "valid": true,
+        "detail": "audio-joined.mp3 (0.09 MB): mp3 mp3 44100 Hz 2 canal(es), 4.13 s · original 22050 Hz 2 canal(es) (suma de las partes 4.06 s)"
+      }
+    },
+    {
+      "tool": "audio-converter (→ MP3 por defecto)",
+      "fixture": "audio.mp3",
+      "kind": "common",
+      "inputBytes": 16762,
+      "outcome": "ok",
+      "ms": 811,
+      "outputBytes": 50346,
+      "rssDeltaMb": 55,
+      "validation": {
+        "valid": true,
+        "detail": "audio.mp3 (0.05 MB): mp3 mp3 44100 Hz 2 canal(es), 2.12 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 2,
+          "duration": 2.115918,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "audio-converter (→ M4A AAC)",
+      "fixture": "audio.mp3",
+      "kind": "common",
+      "inputBytes": 16762,
+      "outcome": "ok",
+      "ms": 1023,
+      "outputBytes": 35833,
+      "rssDeltaMb": 56.4,
+      "validation": {
+        "valid": true,
+        "detail": "audio.m4a (0.03 MB): mov aac 22050 Hz 2 canal(es), 2.14 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "audio": "aac",
+          "sampleRate": 22050,
+          "channels": 2,
+          "duration": 2.136236,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-audio (del 25 % al 75 %)",
+      "fixture": "audio.mp3",
+      "kind": "common",
+      "inputBytes": 16762,
+      "outcome": "ok",
+      "ms": 965,
+      "outputBytes": 25268,
+      "rssDeltaMb": 70.8,
+      "validation": {
+        "valid": true,
+        "detail": "audio.mp3 (0.02 MB): mp3 mp3 44100 Hz 2 canal(es), 1.07 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 2,
+          "duration": 1.07102,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "adjust-audio (mono, 22,05 kHz)",
+      "fixture": "audio.mp3",
+      "kind": "common",
+      "inputBytes": 16762,
+      "outcome": "ok",
+      "ms": 883,
+      "outputBytes": 34045,
+      "rssDeltaMb": 68.6,
+      "validation": {
+        "valid": true,
+        "detail": "audio.mp3 (0.03 MB): mp3 mp3 22050 Hz 1 canal(es), 2.14 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 22050,
+          "channels": 1,
+          "duration": 2.142041,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "normalize-audio (nivel de pico)",
+      "fixture": "audio.mp3",
+      "kind": "common",
+      "inputBytes": 16762,
+      "outcome": "ok",
+      "ms": 859,
+      "outputBytes": 50346,
+      "rssDeltaMb": 60,
+      "validation": {
+        "valid": true,
+        "detail": "audio.mp3 (0.05 MB): mp3 mp3 44100 Hz 2 canal(es), 2.12 s · original 22050 Hz 2 canal(es). Pico -18.4 → -1.3 dB."
+      }
+    },
+    {
+      "tool": "join-audio (+ audio.mp3)",
+      "fixture": "audio.mp3",
+      "kind": "common",
+      "inputBytes": 16762,
+      "outcome": "ok",
+      "ms": 964,
+      "outputBytes": 99839,
+      "rssDeltaMb": 58.6,
+      "validation": {
+        "valid": true,
+        "detail": "audio-joined.mp3 (0.10 MB): mp3 mp3 44100 Hz 2 canal(es), 4.18 s · original 22050 Hz 2 canal(es) (suma de las partes 4.13 s)"
+      }
+    },
+    {
+      "tool": "audio-converter (→ MP3 por defecto)",
+      "fixture": "large-10min.wav",
+      "kind": "large",
+      "inputBytes": 105840078,
+      "outcome": "ok",
+      "ms": 11159,
+      "outputBytes": 14400939,
+      "rssDeltaMb": 258,
+      "validation": {
+        "valid": true,
+        "detail": "large-10min.mp3 (13.73 MB): mp3 mp3 44100 Hz 2 canal(es), 600.06 s · original 44100 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 2,
+          "duration": 600.058776,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-audio (del 25 % al 75 %)",
+      "fixture": "large-10min.wav",
+      "kind": "large",
+      "inputBytes": 105840078,
+      "outcome": "ok",
+      "ms": 6404,
+      "outputBytes": 52920078,
+      "rssDeltaMb": 621.6,
+      "validation": {
+        "valid": true,
+        "detail": "large-10min.wav (50.47 MB): wav pcm_s16le 44100 Hz 2 canal(es), 300.00 s · original 44100 Hz 2 canal(es)",
+        "info": {
+          "format": "wav",
+          "audio": "pcm_s16le",
+          "sampleRate": 44100,
+          "channels": 2,
+          "duration": 300,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "adjust-audio (mono, 22,05 kHz)",
+      "fixture": "large-10min.wav",
+      "kind": "large",
+      "inputBytes": 105840078,
+      "outcome": "ok",
+      "ms": 4737,
+      "outputBytes": 9601096,
+      "rssDeltaMb": 185.9,
+      "validation": {
+        "valid": true,
+        "detail": "large-10min.mp3 (9.16 MB): mp3 mp3 22050 Hz 1 canal(es), 600.08 s · original 44100 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 22050,
+          "channels": 1,
+          "duration": 600.084898,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "normalize-audio (nivel de pico)",
+      "fixture": "large-10min.wav",
+      "kind": "large",
+      "inputBytes": 105840078,
+      "outcome": "ok",
+      "ms": 11738,
+      "outputBytes": 105840078,
+      "rssDeltaMb": 1142.8,
+      "validation": {
+        "valid": true,
+        "detail": "large-10min.wav (100.94 MB): wav pcm_s16le 44100 Hz 2 canal(es), 600.00 s · original 44100 Hz 2 canal(es). Pico -21.1 → -1 dB."
+      }
+    },
+    {
+      "tool": "audio-converter (→ MP3 por defecto)",
+      "fixture": "audio.m4a",
+      "kind": "rare",
+      "inputBytes": 17233,
+      "outcome": "ok",
+      "ms": 857,
+      "outputBytes": 50311,
+      "rssDeltaMb": 56.7,
+      "validation": {
+        "valid": true,
+        "detail": "audio.mp3 (0.05 MB): mp3 mp3 44100 Hz 2 canal(es), 2.12 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 2,
+          "duration": 2.115918,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "audio-converter (→ M4A AAC)",
+      "fixture": "audio.m4a",
+      "kind": "rare",
+      "inputBytes": 17233,
+      "outcome": "ok",
+      "ms": 1040,
+      "outputBytes": 36155,
+      "rssDeltaMb": 54.3,
+      "validation": {
+        "valid": true,
+        "detail": "audio.m4a (0.03 MB): mov aac 22050 Hz 2 canal(es), 2.09 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "audio": "aac",
+          "sampleRate": 22050,
+          "channels": 2,
+          "duration": 2.089796,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-audio (del 25 % al 75 %)",
+      "fixture": "audio.m4a",
+      "kind": "rare",
+      "inputBytes": 17233,
+      "outcome": "ok",
+      "ms": 978,
+      "outputBytes": 17117,
+      "rssDeltaMb": 65.3,
+      "validation": {
+        "valid": true,
+        "detail": "audio.m4a (0.02 MB): mov aac 22050 Hz 2 canal(es), 1.07 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "audio": "aac",
+          "sampleRate": 22050,
+          "channels": 2,
+          "duration": 1.068118,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "adjust-audio (mono, 22,05 kHz)",
+      "fixture": "audio.m4a",
+      "kind": "rare",
+      "inputBytes": 17233,
+      "outcome": "ok",
+      "ms": 901,
+      "outputBytes": 34010,
+      "rssDeltaMb": 52.9,
+      "validation": {
+        "valid": true,
+        "detail": "audio.mp3 (0.03 MB): mp3 mp3 22050 Hz 1 canal(es), 2.14 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 22050,
+          "channels": 1,
+          "duration": 2.142041,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "normalize-audio (nivel de pico)",
+      "fixture": "audio.m4a",
+      "kind": "rare",
+      "inputBytes": 17233,
+      "outcome": "ok",
+      "ms": 1045,
+      "outputBytes": 36146,
+      "rssDeltaMb": 59.8,
+      "validation": {
+        "valid": true,
+        "detail": "audio.m4a (0.03 MB): mov aac 22050 Hz 2 canal(es), 2.09 s · original 22050 Hz 2 canal(es). Pico -10.8 → -1 dB."
+      }
+    },
+    {
+      "tool": "join-audio (+ audio.mp3)",
+      "fixture": "audio.m4a",
+      "kind": "rare",
+      "inputBytes": 17233,
+      "outcome": "ok",
+      "ms": 1045,
+      "outputBytes": 99839,
+      "rssDeltaMb": 61.5,
+      "validation": {
+        "valid": true,
+        "detail": "audio-joined.mp3 (0.10 MB): mp3 mp3 44100 Hz 2 canal(es), 4.18 s · original 22050 Hz 2 canal(es) (suma de las partes 4.06 s)"
+      }
+    },
+    {
+      "tool": "audio-converter (→ MP3 por defecto)",
+      "fixture": "audio-24.aif",
+      "kind": "rare",
+      "inputBytes": 132354,
+      "outcome": "ok",
+      "ms": 662,
+      "outputBytes": 25233,
+      "rssDeltaMb": 56.2,
+      "validation": {
+        "valid": true,
+        "detail": "audio-24.mp3 (0.02 MB): mp3 mp3 44100 Hz 2 canal(es), 1.07 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 2,
+          "duration": 1.07102,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "audio-converter (→ M4A AAC)",
+      "fixture": "audio-24.aif",
+      "kind": "rare",
+      "inputBytes": 132354,
+      "outcome": "ok",
+      "ms": 852,
+      "outputBytes": 16962,
+      "rssDeltaMb": 56.6,
+      "validation": {
+        "valid": true,
+        "detail": "audio-24.m4a (0.02 MB): mov aac 22050 Hz 2 canal(es), 1.07 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "audio": "aac",
+          "sampleRate": 22050,
+          "channels": 2,
+          "duration": 1.068118,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-audio (del 25 % al 75 %)",
+      "fixture": "audio-24.aif",
+      "kind": "rare",
+      "inputBytes": 132354,
+      "outcome": "ok",
+      "ms": 791,
+      "outputBytes": 44154,
+      "rssDeltaMb": 52,
+      "validation": {
+        "valid": true,
+        "detail": "audio-24.aiff (0.04 MB): aiff pcm_s16be 22050 Hz 2 canal(es), 0.50 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "aiff",
+          "audio": "pcm_s16be",
+          "sampleRate": 22050,
+          "channels": 2,
+          "duration": 0.5,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "adjust-audio (mono, 22,05 kHz)",
+      "fixture": "audio-24.aif",
+      "kind": "rare",
+      "inputBytes": 132354,
+      "outcome": "ok",
+      "ms": 821,
+      "outputBytes": 17292,
+      "rssDeltaMb": 57.1,
+      "validation": {
+        "valid": true,
+        "detail": "audio-24.mp3 (0.02 MB): mp3 mp3 22050 Hz 1 canal(es), 1.10 s · original 22050 Hz 2 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 22050,
+          "channels": 1,
+          "duration": 1.097143,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "normalize-audio (nivel de pico)",
+      "fixture": "audio-24.aif",
+      "kind": "rare",
+      "inputBytes": 132354,
+      "outcome": "ok",
+      "ms": 679,
+      "outputBytes": 88254,
+      "rssDeltaMb": 55.4,
+      "validation": {
+        "valid": true,
+        "detail": "audio-24.aiff (0.08 MB): aiff pcm_s16be 22050 Hz 2 canal(es), 1.00 s · original 22050 Hz 2 canal(es). Pico -18.1 → -1 dB."
+      }
+    },
+    {
+      "tool": "join-audio (+ audio.mp3)",
+      "fixture": "audio-24.aif",
+      "kind": "rare",
+      "inputBytes": 132354,
+      "outcome": "ok",
+      "ms": 1020,
+      "outputBytes": 74761,
+      "rssDeltaMb": 60.9,
+      "validation": {
+        "valid": true,
+        "detail": "audio-24-joined.mp3 (0.07 MB): mp3 mp3 44100 Hz 2 canal(es), 3.13 s · original 22050 Hz 2 canal(es) (suma de las partes 3.06 s)"
+      }
+    },
+    {
+      "tool": "audio-converter (→ MP3 por defecto)",
+      "fixture": "silence.wav",
+      "kind": "rare",
+      "inputBytes": 16078,
+      "outcome": "ok",
+      "ms": 673,
+      "outputBytes": 25233,
+      "rssDeltaMb": 46.8,
+      "validation": {
+        "valid": true,
+        "detail": "silence.mp3 (0.02 MB): mp3 mp3 44100 Hz 1 canal(es), 1.07 s · original 8000 Hz 1 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 1,
+          "duration": 1.07102,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "audio-converter (→ M4A AAC)",
+      "fixture": "silence.wav",
+      "kind": "rare",
+      "inputBytes": 16078,
+      "outcome": "ok",
+      "ms": 675,
+      "outputBytes": 726,
+      "rssDeltaMb": 50,
+      "validation": {
+        "valid": true,
+        "detail": "silence.m4a (0.00 MB): mov aac 8000 Hz 1 canal(es), 1.15 s · original 8000 Hz 1 canal(es)",
+        "info": {
+          "format": "mov,mp4,m4a,3gp,3g2,mj2",
+          "audio": "aac",
+          "sampleRate": 8000,
+          "channels": 1,
+          "duration": 1.152,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "trim-audio (del 25 % al 75 %)",
+      "fixture": "silence.wav",
+      "kind": "rare",
+      "inputBytes": 16078,
+      "outcome": "ok",
+      "ms": 790,
+      "outputBytes": 8078,
+      "rssDeltaMb": 47.6,
+      "validation": {
+        "valid": true,
+        "detail": "silence.wav (0.01 MB): wav pcm_s16le 8000 Hz 1 canal(es), 0.50 s · original 8000 Hz 1 canal(es)",
+        "info": {
+          "format": "wav",
+          "audio": "pcm_s16le",
+          "sampleRate": 8000,
+          "channels": 1,
+          "duration": 0.5,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "adjust-audio (mono, 22,05 kHz)",
+      "fixture": "silence.wav",
+      "kind": "rare",
+      "inputBytes": 16078,
+      "outcome": "ok",
+      "ms": 725,
+      "outputBytes": 17292,
+      "rssDeltaMb": 50,
+      "validation": {
+        "valid": true,
+        "detail": "silence.mp3 (0.02 MB): mp3 mp3 22050 Hz 1 canal(es), 1.10 s · original 8000 Hz 1 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 22050,
+          "channels": 1,
+          "duration": 1.097143,
+          "decodeErrors": ""
+        }
+      }
+    },
+    {
+      "tool": "normalize-audio (nivel de pico)",
+      "fixture": "silence.wav",
+      "kind": "rare",
+      "inputBytes": 16078,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: The audio is silent: there's nothing to normalize.",
+      "cleanError": true,
+      "ms": 343,
+      "rssDeltaMb": 36.4
+    },
+    {
+      "tool": "join-audio (+ audio.mp3)",
+      "fixture": "silence.wav",
+      "kind": "rare",
+      "inputBytes": 16078,
+      "outcome": "ok",
+      "ms": 1023,
+      "outputBytes": 74761,
+      "rssDeltaMb": 58.8,
+      "validation": {
+        "valid": true,
+        "detail": "silence-joined.mp3 (0.07 MB): mp3 mp3 44100 Hz 2 canal(es), 3.13 s · original 8000 Hz 1 canal(es) (suma de las partes 3.06 s)"
+      }
+    },
+    {
+      "tool": "audio-converter (→ MP3 por defecto)",
+      "fixture": "audio-truncated.m4a",
+      "kind": "broken",
+      "inputBytes": 8616,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file has no audio track.",
+      "cleanError": true,
+      "ms": 314,
+      "rssDeltaMb": 32.3
+    },
+    {
+      "tool": "audio-converter (→ M4A AAC)",
+      "fixture": "audio-truncated.m4a",
+      "kind": "broken",
+      "inputBytes": 8616,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file has no audio track.",
+      "cleanError": true,
+      "ms": 380,
+      "rssDeltaMb": 34.1
+    },
+    {
+      "tool": "trim-audio (del 25 % al 75 %)",
+      "fixture": "audio-truncated.m4a",
+      "kind": "broken",
+      "inputBytes": 8616,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file has no audio track.",
+      "cleanError": true,
+      "ms": 20113,
+      "rssDeltaMb": 15.1
+    },
+    {
+      "tool": "adjust-audio (mono, 22,05 kHz)",
+      "fixture": "audio-truncated.m4a",
+      "kind": "broken",
+      "inputBytes": 8616,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file has no audio track.",
+      "cleanError": true,
+      "ms": 407,
+      "rssDeltaMb": 32.2
+    },
+    {
+      "tool": "normalize-audio (nivel de pico)",
+      "fixture": "audio-truncated.m4a",
+      "kind": "broken",
+      "inputBytes": 8616,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file has no audio track.",
+      "cleanError": true,
+      "ms": 445,
+      "rssDeltaMb": 35.2
+    },
+    {
+      "tool": "join-audio (+ audio.mp3)",
+      "fixture": "audio-truncated.m4a",
+      "kind": "broken",
+      "inputBytes": 8616,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file has no audio track.",
+      "cleanError": true,
+      "ms": 293,
+      "rssDeltaMb": 35.4
+    },
+    {
+      "tool": "audio-converter (→ MP3 por defecto)",
+      "fixture": "audio-truncated.aiff",
+      "kind": "broken",
+      "inputBytes": 88227,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 291,
+      "rssDeltaMb": 37.1
+    },
+    {
+      "tool": "audio-converter (→ M4A AAC)",
+      "fixture": "audio-truncated.aiff",
+      "kind": "broken",
+      "inputBytes": 88227,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 379,
+      "rssDeltaMb": 36
+    },
+    {
+      "tool": "trim-audio (del 25 % al 75 %)",
+      "fixture": "audio-truncated.aiff",
+      "kind": "broken",
+      "inputBytes": 88227,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 20190,
+      "rssDeltaMb": 24.8
+    },
+    {
+      "tool": "adjust-audio (mono, 22,05 kHz)",
+      "fixture": "audio-truncated.aiff",
+      "kind": "broken",
+      "inputBytes": 88227,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 479,
+      "rssDeltaMb": 22.3
+    },
+    {
+      "tool": "normalize-audio (nivel de pico)",
+      "fixture": "audio-truncated.aiff",
+      "kind": "broken",
+      "inputBytes": 88227,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 366,
+      "rssDeltaMb": 43.8
+    },
+    {
+      "tool": "join-audio (+ audio.mp3)",
+      "fixture": "audio-truncated.aiff",
+      "kind": "broken",
+      "inputBytes": 88227,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This file is damaged or incomplete. Try another copy.",
+      "cleanError": true,
+      "ms": 368,
+      "rssDeltaMb": 37.7
+    },
+    {
+      "tool": "audio-converter (→ MP3 por defecto)",
+      "fixture": "not-audio.mp3",
+      "kind": "broken",
+      "inputBytes": 1920,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 308,
+      "rssDeltaMb": 37.6
+    },
+    {
+      "tool": "audio-converter (→ M4A AAC)",
+      "fixture": "not-audio.mp3",
+      "kind": "broken",
+      "inputBytes": 1920,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 362,
+      "rssDeltaMb": 36.7
+    },
+    {
+      "tool": "trim-audio (del 25 % al 75 %)",
+      "fixture": "not-audio.mp3",
+      "kind": "broken",
+      "inputBytes": 1920,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 20113,
+      "rssDeltaMb": 16.6
+    },
+    {
+      "tool": "adjust-audio (mono, 22,05 kHz)",
+      "fixture": "not-audio.mp3",
+      "kind": "broken",
+      "inputBytes": 1920,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 394,
+      "rssDeltaMb": 31.3
+    },
+    {
+      "tool": "normalize-audio (nivel de pico)",
+      "fixture": "not-audio.mp3",
+      "kind": "broken",
+      "inputBytes": 1920,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 367,
+      "rssDeltaMb": 38.7
+    },
+    {
+      "tool": "join-audio (+ audio.mp3)",
+      "fixture": "not-audio.mp3",
+      "kind": "broken",
+      "inputBytes": 1920,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: This format can't be converted this way.",
+      "cleanError": true,
+      "ms": 303,
+      "rssDeltaMb": 35.3
+    },
+    {
+      "tool": "audio-converter (→ MP3 por defecto)",
+      "fixture": "empty.wav",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: empty.wav: The file is empty.",
+      "cleanError": true,
+      "ms": 8052,
+      "rssDeltaMb": 3.9
+    },
+    {
+      "tool": "join-audio (+ audio.mp3)",
+      "fixture": "empty.wav",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: empty.wav: The file is empty.",
+      "cleanError": true,
+      "ms": 20275,
+      "rssDeltaMb": 9.2
+    }
+  ]
+}
