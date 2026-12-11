@@ -6,7 +6,9 @@
 // Usage: see scripts/eval/run-browser.ts. The site must be built (`npm run build`); the runner starts
 // `next start` itself unless BASE_URL is set. CHROME_PATH picks the browser (default: Playwright's own).
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { ROOT } from "./fixtures";
 import type { EvalFixture, EvalResult, Validation } from "./lib";
@@ -46,9 +48,19 @@ function browserRssMb(): number {
 
 /** Puts the fixtures in the page's file input. */
 export async function pick(page: Page, fixtures: EvalFixture[]) {
-  await page.locator('input[type="file"]').first().setInputFiles(
-    fixtures.map((f) => ({ name: f.name, mimeType: "application/octet-stream", buffer: Buffer.from(f.bytes) })),
-  );
+  // Playwright refuses in-memory buffers over 50 MB: then all the files go through temp files with their own names.
+  const input = page.locator('input[type="file"]').first();
+  if (fixtures.some((f) => f.bytes.length > 40 * 1024 * 1024)) {
+    const dir = mkdtempSync(join(tmpdir(), "eval-"));
+    const paths = fixtures.map((f) => {
+      const path = join(dir, f.name);
+      writeFileSync(path, f.bytes);
+      return path;
+    });
+    await input.setInputFiles(paths);
+    return;
+  }
+  await input.setInputFiles(fixtures.map((f) => ({ name: f.name, mimeType: "application/octet-stream", buffer: Buffer.from(f.bytes) })));
 }
 
 /** Reads the bytes behind a download link (blob URL) without depending on the download event. */

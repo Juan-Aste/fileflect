@@ -1,11 +1,12 @@
 // Browser bench (phase 21.2c). Usage:
 //   npm run build
 //   CHROME_PATH=/usr/bin/google-chrome npx vite-node --config vitest.config.ts scripts/eval/run-browser.ts [family ...]
-// Writes docs/eval/resultados/<family>.json. Families: imagenes-navegador, comprimidos-navegador, cad-png, libros.
+// Writes docs/eval/resultados/<family>.json. Families: imagenes-navegador, comprimidos-navegador, cad-png, libros, ocr-escaneo, pdf-imagenes.
 // BASE_URL points it to an already running site; otherwise it starts `next start` on EVAL_PORT (3123).
 import { launchBrowser, runBrowserCase, startSite, type BrowserCase } from "./browser";
 import { archiveBrowserCase, archiveBrowserFixtures, dxfBrowserFixtures, dxfPngCase, imageBrowserGroup } from "./families/navegador";
 import { createEpubCase, createEpubFixtures, epubCases, epubFixtures } from "./families/libros";
+import { imageToTextCase, imageToTextFixtures, ocrPdfCases, ocrPdfFixtures, pdfPictureFixtures, pdfToPptxCase, extractImagesCase, scanDocCase, scanDocFixtures } from "./families/ocr";
 import { ROOT } from "./fixtures";
 import { type EvalFixture, type EvalResult, writeResults } from "./lib";
 
@@ -15,6 +16,12 @@ interface Group {
 }
 
 const families: Record<string, Group[]> = {
+  "ocr-escaneo": [
+    { cases: [imageToTextCase], fixtures: imageToTextFixtures },
+    { cases: ocrPdfCases, fixtures: ocrPdfFixtures },
+    { cases: [scanDocCase], fixtures: scanDocFixtures },
+  ],
+  "pdf-imagenes": [{ cases: [pdfToPptxCase, extractImagesCase], fixtures: pdfPictureFixtures }],
   "imagenes-navegador": [imageBrowserGroup],
   "comprimidos-navegador": [{ cases: [archiveBrowserCase], fixtures: archiveBrowserFixtures }],
   "cad-png": [{ cases: [dxfPngCase], fixtures: dxfBrowserFixtures }],

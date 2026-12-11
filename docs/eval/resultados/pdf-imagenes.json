@@ -1,0 +1,209 @@
+{
+  "family": "pdf-imagenes",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "pdf-to-powerpoint",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 949,
+      "outputBytes": 94083,
+      "rssDeltaMb": 76.2,
+      "validation": {
+        "valid": true,
+        "detail": "document.pptx: 3 diapositivas de 3 páginas, 0.1 MB"
+      }
+    },
+    {
+      "tool": "extract-pdf-images",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene imágenes para extraer (o solo tiene imágenes muy pequeñas).",
+      "cleanError": true,
+      "ms": 386,
+      "rssDeltaMb": 29.1
+    },
+    {
+      "tool": "pdf-to-powerpoint",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 953,
+      "outputBytes": 141834,
+      "rssDeltaMb": 74.8,
+      "validation": {
+        "valid": true,
+        "detail": "document-images.pptx: 2 diapositivas de 2 páginas, 0.1 MB"
+      }
+    },
+    {
+      "tool": "extract-pdf-images",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 726,
+      "outputBytes": 26577,
+      "rssDeltaMb": 63.7,
+      "validation": {
+        "valid": true,
+        "detail": "1 imágenes (jpeg 640×480)"
+      }
+    },
+    {
+      "tool": "pdf-to-powerpoint",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "ok",
+      "ms": 19260,
+      "outputBytes": 135527018,
+      "rssDeltaMb": 1746,
+      "validation": {
+        "valid": true,
+        "detail": "large-300-pages.pptx: 300 diapositivas de 300 páginas, 129.2 MB"
+      }
+    },
+    {
+      "tool": "extract-pdf-images",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413834,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene imágenes para extraer (o solo tiene imágenes muy pequeñas).",
+      "cleanError": true,
+      "ms": 1435,
+      "rssDeltaMb": 165.4
+    },
+    {
+      "tool": "pdf-to-powerpoint",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 3169,
+      "outputBytes": 11230473,
+      "rssDeltaMb": 712.2,
+      "validation": {
+        "valid": true,
+        "detail": "large-12-photos.pptx: 12 diapositivas de 12 páginas, 10.7 MB"
+      }
+    },
+    {
+      "tool": "extract-pdf-images",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 5019,
+      "outputBytes": 56015246,
+      "rssDeltaMb": 519.3,
+      "validation": {
+        "valid": true,
+        "detail": "12 imágenes (jpeg 3000×2000, jpeg 3000×2000, jpeg 3000×2000, jpeg 3000×2000…)"
+      }
+    },
+    {
+      "tool": "pdf-to-powerpoint",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 709,
+      "outputBytes": 41055,
+      "rssDeltaMb": 53.1,
+      "validation": {
+        "valid": true,
+        "detail": "scan.pptx: 1 diapositivas de 1 páginas, 0.0 MB"
+      }
+    },
+    {
+      "tool": "extract-pdf-images",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 792,
+      "outputBytes": 3970,
+      "rssDeltaMb": 47.7,
+      "validation": {
+        "valid": true,
+        "detail": "1 imágenes (jpeg 320×240)"
+      }
+    },
+    {
+      "tool": "pdf-to-powerpoint",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 724,
+      "outputBytes": 30014,
+      "rssDeltaMb": 63.5,
+      "validation": {
+        "valid": true,
+        "detail": "form-xfa.pptx: 1 diapositivas de 1 páginas, 0.0 MB"
+      }
+    },
+    {
+      "tool": "extract-pdf-images",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene imágenes para extraer (o solo tiene imágenes muy pequeñas).",
+      "cleanError": true,
+      "ms": 369,
+      "rssDeltaMb": 47.1
+    },
+    {
+      "tool": "pdf-to-powerpoint",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: No se pudo convertir este archivo.",
+      "cleanError": true,
+      "ms": 532,
+      "rssDeltaMb": 50.7
+    },
+    {
+      "tool": "extract-pdf-images",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 356,
+      "rssDeltaMb": 37.2
+    },
+    {
+      "tool": "pdf-to-powerpoint",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: No se pudo convertir este archivo.",
+      "cleanError": true,
+      "ms": 449,
+      "rssDeltaMb": 52.4
+    },
+    {
+      "tool": "extract-pdf-images",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 432,
+      "rssDeltaMb": 39.7
+    }
+  ]
+}
