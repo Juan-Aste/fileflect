@@ -750,3 +750,49 @@ Texto original: «Armar `tests/fixtures/eval/` y un script `scripts/eval/run.ts`
 
 ### 21.7 Informe final
 - [x] 21.7 [opus] (hecha 2026-12-11: `docs/eval/informe-fase21.md`, 213 líneas; 7 regulares, ninguna mal, propuesta de Fase 22 con 28 tareas) `docs/eval/informe-fase21.md`: tabla de todas las herramientas (bien / regular / mal y motivo en una línea), lo más urgente primero, y una propuesta de Fase 22 con tareas del tamaño de una ejecución, cada una con su etiqueta de modelo, costo estimado (si hay servicios pagos) y lo que tiene que decidir el dueño. No agregar la Fase 22 a PLAN.md: la aprueba el dueño.
+
+## Fase 22: arreglos y mediciones del informe de la Fase 21 (aprobada por el dueño el 2026-12-11)
+Base: `docs/eval/informe-fase21.md`, sección 4. El detalle de cada tarea (archivos, criterios de aceptación) está ahí con el mismo número; acá van las decisiones del dueño y el orden. Decisiones del 2026-12-11: **D1 no** (sin Quitar fondo en la nube por ahora: se borran 22.25 y 22.26), **D3 no** (sin Ghostscript: se borra 22.27; Comprimir PDF mejora con el motor propio), **D2 sí, contra el sitio real**: las mediciones que el entorno de la tarea no puede hacer se corren desde GitHub Actions contra `https://fileflect.com`, con un workflow que **solo lanza el dueño a mano**.
+
+### Reglas para todas las tareas de la fase
+- Las de la Fase 20 que apliquen (5 idiomas, axe, detector de clics, CLS, sin perder opciones, URLs y slugs igual, sin tocar la indexación).
+- Cada arreglo termina volviendo a correr la familia del banco de `scripts/eval/` que corresponde y actualizando su calificación en `docs/eval/`.
+- Producción: la tarea programada nunca prueba contra fileflect.com. La única excepción es el workflow `eval-prod.yml` de 22.19, que lanza el dueño. Ese workflow es el único cambio permitido en `.github/workflows/` en esta fase.
+- Sin dependencias nuevas salvo el cuantizador de 22.8, si pasa la regla de licencias.
+
+### Bloque A: arreglos chicos
+- [ ] 22.1 [sonnet] DXF → PDF en tandas (informe §4, 22.1).
+- [ ] 22.2 [sonnet] JSON → XML: `maxNestedTags` y error limpio (22.2).
+- [ ] 22.3 [sonnet] Comprimir video devuelve el original si no achica (22.3).
+- [ ] 22.4 [sonnet] Markdown → HTML: título desde los tokens y aviso desde ~1 MB; se mantiene DOMPurify (22.4).
+- [ ] 22.5 [sonnet] Mensajes de archivo roto (22.5).
+- [ ] 22.6 [sonnet] OCR: ampliar imágenes de baja resolución (22.6).
+- [ ] 22.7 [opus] Quitar fondo: isocontorno suave (b3) en `cutAlpha` (22.7).
+
+### Bloque B: regulares de esfuerzo M
+- [ ] 22.8 [sonnet] PDF a PowerPoint: elegir el cuantizador (22.8).
+- [ ] 22.9 [opus] PDF a PowerPoint: formato por página (22.9).
+- [ ] 22.10 [sonnet] PDF a PowerPoint: aviso de peso y memoria (22.10).
+- [ ] 22.11 [opus] Comprimir PDF: Flate con predictor PNG (22.11).
+- [ ] 22.12 [sonnet] Comprimir PDF: imágenes repetidas (22.12).
+- [ ] 22.13 [sonnet] Comprimir video: tope de bitrate según el original (22.13).
+
+### Bloque C: medir lo que se puede medir acá
+- [ ] 22.14 [sonnet] Banco de ffmpeg.wasm (22.14).
+- [ ] 22.15 [sonnet] Banco de PDF → Word (22.15).
+- [ ] 22.16 [sonnet] Banco de PDF a Excel, Proteger y Desbloquear (22.16).
+- [ ] 22.17 [sonnet] Banco por interfaz de Editar, Firmar y Rellenar (22.17).
+- [ ] 22.18 [sonnet] Arreglos del banco (22.18).
+
+### Bloque D: medición contra fileflect.com y en el celular (D2)
+- [ ] 22.19 [opus] Workflow `.github/workflows/eval-prod.yml`, **solo `workflow_dispatch`** (sin `push`, `pull_request` ni `schedule`), con una entrada `base_url` que por defecto es `https://fileflect.com`. Corre con Playwright, contra esa URL, las familias del banco que el entorno de la tarea no pudo correr: Hojas de cálculo (Convertir, Unir, Separar, JSON → Excel, Excel → CSV, Excel → JSON), Office → PDF por Gotenberg (Word, Excel, PowerPoint, OpenDocument), Markdown/HTML/EPUB → PDF, PDF a PDF/A (con veraPDF en el runner si se puede instalar con licencia compatible; si no, solo que abra) y Transcribir audio (tiempo, memoria, peso del modelo y WER con 2–3 audios generados). Con cuidado: como mucho 3 archivos por herramienta, uno detrás del otro, sin archivos de más de 20 MB contra el servidor, y respetando los límites diarios del sitio (si responde que se alcanzó el límite, se anota y se sigue). Guarda los JSON y capturas como artefacto de la corrida (`actions/upload-artifact`). Nada de claves: el sitio es público. Documentar en `docs/eval/README.md` cómo lanzarlo (Actions → eval-prod → Run workflow). La tarea no lo lanza.
+- [ ] 22.20 [sonnet] Analizar la primera corrida de `eval-prod`: bajar el artefacto con `gh api` (`actions/runs?event=workflow_dispatch`, luego `artifacts`) y calificar esas herramientas en `docs/eval/datos-y-otros.md`, `documentos.md` y `audio-video.md`, con el motivo y la evidencia; si algo sale regular o mal, agregar sus tareas de arreglo a esta fase (antes de 22.28, con etiqueta). Si todavía no hay ninguna corrida de `eval-prod` posterior a 22.19, marcar esta tarea `- [!] (esperando que el dueño lance eval-prod)`, anotarlo en PROGRESS.md y seguir con la siguiente; cuando haya una corrida, volver a ponerla `- [ ]`.
+- [ ] 22.21 [sonnet] Lista para probar en el celular (`docs/eval/celular.md`): 5 pruebas en fileflect.com con archivos que el dueño tenga (foto de 12 MP del celular, audio largo, video 1080p, PDF largo a PowerPoint, Markdown grande), qué anotar en cada una (si terminó, cuánto tardó, si la pestaña se cerró o recargó) y una tabla vacía para completar. Corta y en lenguaje simple.
+- [ ] 22.22 [sonnet] Volcar en `docs/eval/` los resultados del celular que el dueño anote en `docs/eval/celular.md`. Si la tabla sigue vacía, marcar `- [!] (esperando las pruebas del dueño en el celular)` y seguir.
+
+### Quitar fondo: matting
+- [ ] 22.23 [opus] Banco de fotos reales con máscara (informe 22.23). Solo con fotos que el dueño deje en `tests/fixtures/eval/fondo-reales/` o fotos CC0 con procedencia verificable y anotada; si no hay ≥ 10, marcar `- [!] (esperando fotos)` y seguir.
+- [ ] 22.24 [opus] Matting en la banda (c3) calibrado (informe 22.24), partida en 2–3 tareas al empezar. Depende de 22.23: si 22.23 está en `[!]`, esta también.
+
+### Cierre
+- [ ] 22.28 [sonnet] Verificación final de la Fase 22 (informe 22.28), con las tareas `[!]` listadas en «Pendiente del dueño» de PROGRESS.md.
