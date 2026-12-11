@@ -45,7 +45,7 @@ export async function imageBrowserFixtures(): Promise<EvalFixture[]> {
 type Page = Parameters<BrowserCase["drive"]>[0];
 
 /** Presses a button; when the page shows no button (e.g. «El archivo está vacío») returns what it shows instead. */
-async function press(page: Page, name: string): Promise<Driven | undefined> {
+export async function press(page: Page, name: string): Promise<Driven | undefined> {
   const button = page.getByRole("button", { name, exact: true });
   try {
     await button.waitFor({ timeout: 5000 });

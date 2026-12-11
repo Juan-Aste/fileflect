@@ -31,6 +31,8 @@ npx vite-node --config vitest.config.ts scripts/eval/run.ts pdf
 | `imagenes-navegador` | Comprimir, redimensionar (400 px de ancho) y convertir a WEBP/PNG/JPG/AVIF desde la portada (códecs @jsquash y HEIC) con Chromium: JPG, PNG, WEBP, AVIF, HEIC, PNG con alfa, JPG de 12 MP y 5 archivos rotos (21.2c1) |
 | `comprimidos-navegador` | Extraer 7z y RAR (libarchive WASM): 7z, RAR4, RAR5, RAR5 Unicode; cortados y con contraseña. Sin archivo grande: no hay `7z`/`rar` en el entorno para generarlo (21.2c1) |
 | `cad-png` | DXF → PNG de 4.000 px (canvas): plano común, 20.000 líneas, capas ocultas, cortado, binario y no-DXF (21.2c1) |
+| `oficina` | Word/Excel/PowerPoint/OpenDocument/RTF/CSV/TXT → PDF con **LibreOffice 24.2 local** (`soffice --headless`), 18 archivos: 12 comunes, 1 raro, 3 grandes generados (Word de 6.000 párrafos, Excel de 50.000 filas, CSV de 200.000 filas) y 3 rotos (21.2c2). **No mide Gotenberg**: ver abajo |
+| `libros` | EPUB → HTML y TXT (7 EPUB: común, EPUB 2, grande de 400 capítulos, DRM, cortado, sin container, entidades XML) y Crear EPUB (Markdown, HTML, TXT, Markdown de 400 capítulos, HTML con solo un script, vacío), en Chromium (21.2c2) |
 | `hojas` | **pendiente**: el banco está escrito (`families/hojas.ts`) pero el entorno de esta ejecución no pudo instalar SheetJS 0.20.3 (`cdn.sheetjs.com` bloqueado) y con la 0.18.5 el motor lee 0 filas (no existe `!data` denso). Correrlo donde esté instalada la dependencia real |
 
 ## Cómo correr las familias de 21.2b
@@ -54,3 +56,8 @@ CHROME_PATH=/usr/bin/google-chrome npx vite-node --config vitest.config.ts scrip
 - `cleanError: true` = la página mostró un mensaje legible; `false` = no respondió o la página tiró una excepción.
 - Los motores se prueban por la interfaz, así que un fallo del banco (`Error del banco`) significaría que cambió la página, no el motor.
 - Entorno: sin red salvo los paquetes; el sitio se compila con SheetJS 0.18.5 local (solo afecta hojas).
+
+## Oficina y libros (21.2c2): qué se mide y qué no
+- `oficina` corre `soffice --convert-to pdf` directo, con el mismo nombre neutro (`document.<ext>`) y el mismo tope de 90 s que usa la ruta `/api/convert/document` con Gotenberg. Es el **mismo motor** (LibreOffice) pero **no mide**: la cola ni el salto HTTP de Gotenberg, la conversión PDF → Word (`pdfToDocx`, que no usa LibreOffice), los límites por plan ni el mensaje que el sitio le muestra a la persona (en el banco los fallos son `ConversionError` armados por el script, no los reales de la ruta). Tampoco se midió Markdown/HTML → PDF, PDF/A ni EPUB → PDF, que imprimen con el Chromium de Gotenberg: **no medibles acá** (no hay Docker daemon ni red hacia la imagen). Para medirlos hay que levantar `docker compose up gotenberg`, poner `GOTENBERG_URL` y correr `tests/e2e/gotenberg-tools.spec.ts`.
+- `libros` va por la interfaz con Chromium como el resto de las familias del navegador: `ms` incluye lectura del EPUB, armado y enlace de descarga.
+- Comando: `npx vite-node --config vitest.config.ts scripts/eval/run.ts oficina` (necesita `soffice` instalado) y `CHROME_PATH=/usr/bin/google-chrome npx vite-node --config vitest.config.ts scripts/eval/run-browser.ts libros` (con `npm run build` hecho).

@@ -1,10 +1,11 @@
 // Browser bench (phase 21.2c). Usage:
 //   npm run build
 //   CHROME_PATH=/usr/bin/google-chrome npx vite-node --config vitest.config.ts scripts/eval/run-browser.ts [family ...]
-// Writes docs/eval/resultados/<family>.json. Families: imagenes-navegador, comprimidos-navegador, cad-png.
+// Writes docs/eval/resultados/<family>.json. Families: imagenes-navegador, comprimidos-navegador, cad-png, libros.
 // BASE_URL points it to an already running site; otherwise it starts `next start` on EVAL_PORT (3123).
 import { launchBrowser, runBrowserCase, startSite, type BrowserCase } from "./browser";
 import { archiveBrowserCase, archiveBrowserFixtures, dxfBrowserFixtures, dxfPngCase, imageBrowserGroup } from "./families/navegador";
+import { createEpubCase, createEpubFixtures, epubCases, epubFixtures } from "./families/libros";
 import { ROOT } from "./fixtures";
 import { type EvalFixture, type EvalResult, writeResults } from "./lib";
 
@@ -17,6 +18,10 @@ const families: Record<string, Group[]> = {
   "imagenes-navegador": [imageBrowserGroup],
   "comprimidos-navegador": [{ cases: [archiveBrowserCase], fixtures: archiveBrowserFixtures }],
   "cad-png": [{ cases: [dxfPngCase], fixtures: dxfBrowserFixtures }],
+  libros: [
+    { cases: epubCases, fixtures: epubFixtures },
+    { cases: [createEpubCase], fixtures: createEpubFixtures },
+  ],
 };
 
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith("-"));

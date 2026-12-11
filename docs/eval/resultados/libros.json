@@ -1,0 +1,256 @@
+{
+  "family": "libros",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "epub-converter → html",
+      "fixture": "book.epub",
+      "kind": "common",
+      "inputBytes": 3302,
+      "outcome": "ok",
+      "ms": 616,
+      "outputBytes": 2726,
+      "rssDeltaMb": 30.9,
+      "validation": {
+        "valid": true,
+        "detail": "book.html, 2713 caracteres"
+      }
+    },
+    {
+      "tool": "epub-converter → txt",
+      "fixture": "book.epub",
+      "kind": "common",
+      "inputBytes": 3302,
+      "outcome": "ok",
+      "ms": 632,
+      "outputBytes": 414,
+      "rssDeltaMb": 23.3,
+      "validation": {
+        "valid": true,
+        "detail": "book.txt, 403 caracteres"
+      }
+    },
+    {
+      "tool": "epub-converter → html",
+      "fixture": "book-epub2.epub",
+      "kind": "rare",
+      "inputBytes": 1809,
+      "outcome": "ok",
+      "ms": 594,
+      "outputBytes": 1772,
+      "rssDeltaMb": 23.6,
+      "validation": {
+        "valid": true,
+        "detail": "book-epub2.html, 1765 caracteres"
+      }
+    },
+    {
+      "tool": "epub-converter → txt",
+      "fixture": "book-epub2.epub",
+      "kind": "rare",
+      "inputBytes": 1809,
+      "outcome": "ok",
+      "ms": 642,
+      "outputBytes": 154,
+      "rssDeltaMb": 23.7,
+      "validation": {
+        "valid": true,
+        "detail": "book-epub2.txt, 146 caracteres"
+      }
+    },
+    {
+      "tool": "epub-converter → html",
+      "fixture": "large-400-chapters.epub",
+      "kind": "large",
+      "inputBytes": 262771,
+      "outcome": "ok",
+      "ms": 1581,
+      "outputBytes": 4598029,
+      "rssDeltaMb": 208.5,
+      "validation": {
+        "valid": true,
+        "detail": "large-400-chapters.html, 4357229 caracteres, 800 menciones de «Capítulo»"
+      }
+    },
+    {
+      "tool": "epub-converter → txt",
+      "fixture": "large-400-chapters.epub",
+      "kind": "large",
+      "inputBytes": 262771,
+      "outcome": "ok",
+      "ms": 1429,
+      "outputBytes": 4318145,
+      "rssDeltaMb": 159.3,
+      "validation": {
+        "valid": true,
+        "detail": "large-400-chapters.txt, 4077745 caracteres, 400 menciones de «Capítulo»"
+      }
+    },
+    {
+      "tool": "epub-converter → html",
+      "fixture": "ebook-drm.epub",
+      "kind": "broken",
+      "inputBytes": 3645,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este libro tiene DRM (protección anticopia): no se puede convertir. Solo funcionan los EPUB sin DRM.",
+      "cleanError": true,
+      "ms": 275,
+      "rssDeltaMb": 19.7
+    },
+    {
+      "tool": "epub-converter → txt",
+      "fixture": "ebook-drm.epub",
+      "kind": "broken",
+      "inputBytes": 3645,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este libro tiene DRM (protección anticopia): no se puede convertir. Solo funcionan los EPUB sin DRM.",
+      "cleanError": true,
+      "ms": 324,
+      "rssDeltaMb": 23.7
+    },
+    {
+      "tool": "epub-converter → html",
+      "fixture": "ebook-truncated.epub",
+      "kind": "broken",
+      "inputBytes": 1651,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 284,
+      "rssDeltaMb": 19.7
+    },
+    {
+      "tool": "epub-converter → txt",
+      "fixture": "ebook-truncated.epub",
+      "kind": "broken",
+      "inputBytes": 1651,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 320,
+      "rssDeltaMb": 21.4
+    },
+    {
+      "tool": "epub-converter → html",
+      "fixture": "ebook-no-container.epub",
+      "kind": "broken",
+      "inputBytes": 3006,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 272,
+      "rssDeltaMb": 26.3
+    },
+    {
+      "tool": "epub-converter → txt",
+      "fixture": "ebook-no-container.epub",
+      "kind": "broken",
+      "inputBytes": 3006,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 300,
+      "rssDeltaMb": 27.2
+    },
+    {
+      "tool": "epub-converter → html",
+      "fixture": "ebook-entities.epub",
+      "kind": "broken",
+      "inputBytes": 3338,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 246,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "epub-converter → txt",
+      "fixture": "ebook-entities.epub",
+      "kind": "broken",
+      "inputBytes": 3338,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
+      "cleanError": true,
+      "ms": 294,
+      "rssDeltaMb": 27.6
+    },
+    {
+      "tool": "create-epub",
+      "fixture": "document.md",
+      "kind": "common",
+      "inputBytes": 340,
+      "outcome": "ok",
+      "ms": 610,
+      "outputBytes": 2640,
+      "rssDeltaMb": 21.1,
+      "validation": {
+        "valid": true,
+        "detail": "document.epub: mimetype primero, 1 capítulos"
+      }
+    },
+    {
+      "tool": "create-epub",
+      "fixture": "page.html",
+      "kind": "common",
+      "inputBytes": 627,
+      "outcome": "ok",
+      "ms": 590,
+      "outputBytes": 2585,
+      "rssDeltaMb": 16.3,
+      "validation": {
+        "valid": true,
+        "detail": "page.epub: mimetype primero, 1 capítulos"
+      }
+    },
+    {
+      "tool": "create-epub",
+      "fixture": "text.txt",
+      "kind": "rare",
+      "inputBytes": 85,
+      "outcome": "ok",
+      "ms": 600,
+      "outputBytes": 2385,
+      "rssDeltaMb": 15.9,
+      "validation": {
+        "valid": true,
+        "detail": "text.epub: mimetype primero, 1 capítulos"
+      }
+    },
+    {
+      "tool": "create-epub",
+      "fixture": "large-400-chapters.md",
+      "kind": "large",
+      "inputBytes": 2955091,
+      "outcome": "ok",
+      "ms": 2629,
+      "outputBytes": 278179,
+      "rssDeltaMb": 248.8,
+      "validation": {
+        "valid": true,
+        "detail": "large-400-chapters.epub: mimetype primero, 400 capítulos"
+      }
+    },
+    {
+      "tool": "create-epub",
+      "fixture": "script-only.html",
+      "kind": "broken",
+      "inputBytes": 18,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: No pudimos leer el contenido. Revisa que el formato sea válido (comillas, comas y llaves).",
+      "cleanError": true,
+      "ms": 296,
+      "rssDeltaMb": 17.7
+    },
+    {
+      "tool": "create-epub",
+      "fixture": "empty.md",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: la página no ofrece el botón «Crear EPUB»: Crear EPUB Convierte Markdown o HTML en un libro EPUB con índice, capítulos e imágenes, listo para cualquier lector. En ",
+      "cleanError": true,
+      "ms": 5036,
+      "rssDeltaMb": 8.2
+    }
+  ]
+}
