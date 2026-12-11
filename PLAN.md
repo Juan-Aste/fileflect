@@ -767,7 +767,7 @@ Base: `docs/eval/informe-fase21.md`, sección 4. El detalle de cada tarea (archi
 - [x] 22.4 [sonnet] (hecha 2026-12-11: `src/lib/markup/markdown.ts` lexea una vez y saca el título de los tokens, aviso ≥ 1 MB en `MarkdownTools.tsx`, textos ×5, tests unitarios y e2e) Markdown → HTML: título desde los tokens y aviso desde ~1 MB; se mantiene DOMPurify (22.4).
 - [x] 22.5 [sonnet] (hecha 2026-12-11: `ops.ts` y `compress.ts` con `fileDamaged`, PDF a PowerPoint, `audio/mp4.ts` para M4A cortado, código nuevo `noBookContent` ×5; tests `ops.test.ts`, `mp4.test.ts`, `build.test.ts` y e2e) Mensajes de archivo roto (22.5).
 - [x] 22.6 [sonnet] (hecha 2026-12-11: `src/lib/ocr/text.ts` con `estimateLineHeight`/`ocrEnlargeFactor`, `client.ts` mide y amplía, tests en `text.test.ts` y e2e de página de ~70 dpi) OCR: ampliar imágenes de baja resolución (22.6).
-- [ ] 22.7 [opus] Quitar fondo: isocontorno suave (b3) en `cutAlpha` (22.7).
+- [x] 22.7 [opus] (hecha 2026-12-11: `src/lib/bg-remove/cutout.ts` con isocontorno suave, `cutout.test.ts` nuevo, banco `fondo-mejoras.ts` y `quitar-fondo.md` actualizados; MAD 0,117 → 0,106, transición 2,29 → 1,0 px) Quitar fondo: isocontorno suave (b3) en `cutAlpha` (22.7).
 
 ### Bloque B: regulares de esfuerzo M
 - [ ] 22.8 [sonnet] PDF a PowerPoint: elegir el cuantizador (22.8).

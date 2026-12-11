@@ -4632,3 +4632,9 @@ FASE 20 TERMINADA
 - Tests: unitarios del medidor y e2e nuevo de página de ~70 dpi (55 de 60 líneas); e2e de ocr-tools en Chromium 8/8; lint, typecheck y build OK. CI `check` en verde (1 corrida).
 - Revisión Opus: OK; nota menor (poco texto con mucho margen no se amplía, queda comentado). No corrí families/clickable: no cambió ninguna pantalla.
 - Duración ~35 min. Siguiente: 22.7 (Opus).
+
+## 2026-12-11: Fase 22.7 (Opus, verificada por Sonnet)
+- Quitar fondo: `cutAlpha` usa el isocontorno suave (b3): gauss extra (σ total 1,5, descontando el `softMask`), bilineal y rampa de 1,5 px; se quitó `sharpenAlpha` (`src/lib/bg-remove/cutout.ts`). Test nuevo `cutout.test.ts` (7).
+- Banco `fondo-mejoras.ts` (20 imágenes, modo Personas): MAD de borde 0,117 → 0,106, transición 2,29 → 1,00 px; `cutAlpha` no es más lento (27 vs 28 ms a 1440×1080). Pelo/pelaje y `person-1920` empeoran un poco (0,122 → 0,125) y las esquinas vivas se redondean; calificación sigue «regular». Capturas antes/después en `docs/eval/capturas/` y sección «22.7: aplicado» en `quitar-fondo.md`.
+- Tests: `bg-remove` 32/32, lint y typecheck OK, build OK, e2e `bg-tools` y `fake-bg` 10/10 en Chromium. CI `check` en verde (1 corrida). Revisión: la hizo este diff por separado de quien lo escribió, sin problemas.
+- No corrí e2e en firefox/webkit/móviles. Duración ~50 min. Siguiente: 22.8.
