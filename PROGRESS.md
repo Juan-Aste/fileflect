@@ -4619,3 +4619,10 @@ FASE 20 TERMINADA
 - Banco `scripts/eval/alt/markdown.ts` (modo nuevo `tokens`): `large.md` en Chromium 8,3 → 6,5 s (título 363 → 6 ms); DOMPurify sigue siendo ~5,8 s. Calificación sigue «regular», con el aviso, en `datos-y-otros.md`.
 - Revisión Opus: dos observaciones (título desde HTML crudo no saneado; test débil); corregidas.
 - No corrí clickable/a11y completos (solo un texto condicional). Duración ~55 min.
+
+## 2026-12-11: Fase 22.5 (Sonnet)
+- PDF roto: Unir, Dividir, Rotar, Organizar, Eliminar, Extraer y Comprimir dan `fileDamaged` (`ops.ts`, `compress.ts`); PDF a PowerPoint también (sin tapar fallos de conexión). M4A cortado: `src/lib/audio/mp4.ts` dice «dañado o incompleto» en vez de «sin pista de audio». Crear EPUB sin texto: código nuevo `noBookContent` (×5 idiomas).
+- Banco `pdf` vuelto a correr: todos los rotos con `cleanError: true` (PDF a texto lo traduce la pantalla). Docs actualizados en `pdf.md`, `audio-video.md`, `documentos.md`. Bancos de navegador de audio/libros no re-corridos (lo cubren e2e).
+- Tests: unitarios nuevos, e2e de PDF rotos, EPUB y M4A en verde; lint y typecheck OK. `tables.test.ts` falla solo por el xlsx local de reemplazo (ya fallaba antes). CI `check` en verde (1 corrida).
+- Revisión Opus: PowerPoint tapaba fallos de red (corregido), `ftyp` sin `mdat` como HEIC marcaba roto (corregido), tests débiles (corregidos).
+- Duración ~50 min. Siguiente: 22.6.
