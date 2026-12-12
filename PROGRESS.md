@@ -4706,3 +4706,9 @@ FASE 20 TERMINADA
 - Punto 15 cerrado: `scripts/eval/empty-files.ts` abre Comprimir imagen, Redimensionar imagen, Crear EPUB e Imagen a texto con un archivo de 0 bytes: las 4 muestran «El archivo está vacío.» (capturas `docs/eval/capturas/vacio-*.png`, `resultados/archivos-vacios.json`). Era una limitación del banco, no un fallo de la página.
 - `datos.json` y `utilidades.json` regenerados; `datos-y-otros.md`, `imagenes.md`, `documentos.md` y `README.md` actualizados. Calificaciones sin cambios.
 - Solo scripts y docs: sin e2e ni revisión Opus; lint OK. CI `check` en verde (1 corrida). Duración ~50 min. Siguiente: 22.18b.
+
+## 2026-12-12: Fase 22.18b (Sonnet)
+- «Extraer audio» con la opción Original en WMV, MPG, AVI y FLV ya no falla: `copyAudioTrack` (`src/lib/audio/convert.ts`) devuelve `null` si el archivo es de un formato viejo y la página convierte a MP3 con el rescate de ffmpeg.wasm. 3GP sigue copiándose como M4A.
+- Tests: `copy-track.test.ts` (3, nuevo) y e2e en `legacy-media.spec.ts` eligiendo «Original» a propósito; banco `formatos-viejos` vuelto a correr: los 4 formatos pasan de error a MP3 válido (queda solo el texto falso con extensión .wmv, que falla con mensaje claro). `audio-video.md`: formatos viejos «bien».
+- Revisión Opus: el e2e no elegía «Original» (quedaba MP3 del paso anterior); corregido. Nota para el dueño: `originalNote` dice «copia sin recodificar», no vale para los formatos viejos (no lo toqué).
+- Lint, typecheck y build OK; CI `check` en verde (1 corrida). Duración ~40 min. Siguiente: 22.19 (Opus).

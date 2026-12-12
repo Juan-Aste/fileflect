@@ -31,7 +31,7 @@ Caveats generales: los videos y audios sanos son sintéticos (tonos, barras de c
 | Sincronizar subtítulos (`subtitle-sync`) | bien | Desfase y 25 → 23,976 fps exactos; conserva el formato; 50.000 subtítulos en 0,3 s |
 | Transcribir audio (`audio-to-text`) | sin medir | Whisper en el navegador (modelo descargado); 4 e2e; sin medición de calidad (WER) ni de tiempo (hallazgo 5) |
 | Escuchar (`text-to-speech`) | sin medir | Voces del navegador; la «Voz IA (nube)» necesita clave; sin banco |
-| Formatos viejos (AVI, WMV, FLV, 3GP, AMR…) | bien (con una reserva) | Fase 22.14: WMV, MPG, AVI, FLV, 3GP y WMA → MP4 o MP3 válidos en 2–4 s (6 s de clip, +165–305 MB); un AVI de 720p y 60 s (60 MB) → MP4 de 22 MB en 54 s, +564 MB. Reserva: «Extraer audio» con la opción por defecto (original) falla en WMV, MPG, AVI y FLV (hallazgo 8) |
+| Formatos viejos (AVI, WMV, FLV, 3GP, AMR…) | bien | Fase 22.14 y 22.18b: WMV, MPG, AVI, FLV, 3GP y WMA → MP4 o MP3 válidos en 2–4 s (6 s de clip, +165–305 MB); un AVI de 720p y 60 s (60 MB) → MP4 de 22 MB en 54 s, +564 MB. «Extraer audio» con la opción por defecto (Original) en WMV, MPG, AVI y FLV ahora convierte a MP3 (hallazgo 8, arreglado en 22.18b) |
 
 ## Hallazgos concretos, lo más urgente primero
 
@@ -95,4 +95,4 @@ Nada salió **mal**: ninguna salida corrupta ni cuelgue con un archivo sano, y t
 - Para 21.6: Comprimir video es la única candidata a alternativa; comparar el bitrate objetivo y la tasa de compresión de mediabunny/WebCodecs contra ffmpeg.wasm (los builds con x264 son GPL: **no usarlos sin aprobación del dueño**) y contra codificadores con licencia permisiva; con el banco actual el 1080p de 30 s (patrón sintético) sirve de línea base.
 
 ### 8. Extraer audio: la opción «original» falla con formatos viejos (regular)
-- Con la opción por defecto («Original»), «Extraer audio» da «This format can't be converted this way.» en WMV, MPG, AVI y FLV, pero con MP3 elegido los mismos archivos salen bien. Causa: `copyAudioTrack` (`src/lib/audio/convert.ts`, ~línea 399) lanza `unsupportedFormat` apenas mediabunny no abre el archivo, sin pasar por el rescate de ffmpeg.wasm que sí usan `convertAudio` y `openAudio`. 3GP funciona porque mediabunny lo lee. Un arreglo chico: que la copia devuelva `null` (y la página convierta) cuando el archivo es de un formato viejo. Tarea 22.18b.
+- Con la opción por defecto («Original»), «Extraer audio» da «This format can't be converted this way.» en WMV, MPG, AVI y FLV, pero con MP3 elegido los mismos archivos salen bien. Causa: `copyAudioTrack` (`src/lib/audio/convert.ts`, ~línea 399) lanza `unsupportedFormat` apenas mediabunny no abre el archivo, sin pasar por el rescate de ffmpeg.wasm que sí usan `convertAudio` y `openAudio`. 3GP funciona porque mediabunny lo lee. **Arreglado en 22.18b**: la copia devuelve `null` para formatos viejos y la página convierte a MP3; el banco `formatos-viejos` da ahora «bien» en los cuatro (3GP sigue copiándose como M4A).
