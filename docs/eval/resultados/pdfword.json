@@ -1,0 +1,87 @@
+{
+  "family": "pdfword",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "pdf-to-word",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 356,
+      "outputBytes": 9675,
+      "rssDeltaMb": 77,
+      "validation": {
+        "valid": true,
+        "detail": "100 % de las 33 palabras del PDF están en el Word; 8 párrafos (0 títulos), 3 págs.; 0 tablas reales, 0 imágenes"
+      }
+    },
+    {
+      "tool": "pdf-to-word",
+      "fixture": "two-columns.pdf",
+      "kind": "common",
+      "inputBytes": 3609,
+      "outcome": "ok",
+      "ms": 39,
+      "outputBytes": 9985,
+      "rssDeltaMb": 0.4,
+      "validation": {
+        "valid": true,
+        "detail": "100 % de las 776 palabras del PDF están en el Word; 5 párrafos (2 títulos), 2 págs.; 0 tablas reales, 0 imágenes; columnas mezcladas (95 cambios de lado en 96 marcas)"
+      }
+    },
+    {
+      "tool": "pdf-to-word",
+      "fixture": "table.pdf",
+      "kind": "common",
+      "inputBytes": 2954,
+      "outcome": "ok",
+      "ms": 25,
+      "outputBytes": 9849,
+      "rssDeltaMb": 0.1,
+      "validation": {
+        "valid": true,
+        "detail": "100 % de las 127 palabras del PDF están en el Word; 2 párrafos (1 títulos), 1 págs.; 0 tablas reales, 0 imágenes; 21 filas del PDF → 2 párrafos"
+      }
+    },
+    {
+      "tool": "pdf-to-word",
+      "fixture": "images.pdf",
+      "kind": "common",
+      "inputBytes": 218842,
+      "outcome": "ok",
+      "ms": 15,
+      "outputBytes": 9670,
+      "rssDeltaMb": 0.2,
+      "validation": {
+        "valid": true,
+        "detail": "100 % de las 33 palabras del PDF están en el Word; 4 párrafos (1 títulos), 1 págs.; 0 tablas reales, 0 imágenes"
+      }
+    },
+    {
+      "tool": "pdf-to-word",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "error",
+      "error": "PdfHasNoTextError: The PDF has no extractable text (scanned?)",
+      "cleanError": false,
+      "ms": 2,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "pdf-to-word",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413837,
+      "outcome": "ok",
+      "ms": 1209,
+      "outputBytes": 56873,
+      "rssDeltaMb": 35.3,
+      "validation": {
+        "valid": true,
+        "detail": "100 % de las 247500 palabras del PDF están en el Word; 599 párrafos (0 títulos), 300 págs.; 0 tablas reales, 0 imágenes"
+      }
+    }
+  ]
+}

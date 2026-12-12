@@ -17,7 +17,7 @@ Caveats generales: el validador de oficina comprueba que el PDF **abre con pdf.j
 | Herramienta | Calificación | Motivo en una línea |
 |---|---|---|
 | Word, Excel, PowerPoint, OpenDocument, RTF, TXT y CSV → PDF (portada, `/api/convert/document`) | bien (con reserva) | 15/15 archivos sanos dan PDF válido con texto (Word de 125 págs. en 1,6 s, Excel de 50.000 filas en 3 s); los dos rotos fallan con `conversionFailed`. **Gotenberg y la fidelidad visual no se midieron** |
-| PDF → Word (`pdfToDocx`) | sin medir | Sin banco; por código reconstruye párrafos y títulos y avisa que simplifica columnas, tablas e imágenes (hallazgo 4) |
+| PDF → Word (`pdfToDocx`) | regular | Banco `pdfword` (22.15): conserva el 100 % de las palabras (300 págs. de texto en 1,2 s) pero **junta cada tabla en un solo párrafo, mezcla las dos columnas línea a línea y descarta las imágenes**; los escaneos dan `pdfHasNoText`. Sirve para texto corrido, no para maquetados |
 | Markdown a PDF (`markdown-to-pdf`), HTML a PDF (`html-to-pdf`) | sin medir | Necesitan Gotenberg (Chromium); 5 e2e con servicio simulado o real, sin banco |
 | PDF a PDF/A (`pdf-to-pdfa`) | sin medir | Gotenberg (LibreOffice); e2e comprueba PDF/A-1b y mismas páginas; sin validador (veraPDF) |
 | EPUB a HTML o TXT (`epub-converter`) | bien | 400 capítulos en 1,6 s; DRM, cortados, sin container y con entidades XML dan mensaje claro |
@@ -45,9 +45,11 @@ Nada salió **mal** ni se encontró una salida corrupta, un cuelgue o un resulta
 - Un HTML con solo `<script>` (`script-only.html`) muestra «No pudimos leer el contenido. Revisa que el formato sea válido (comillas, comas y llaves).» (`messages/es.json:215`, clave `invalidData`): es el texto de los formatos de datos (JSON/YAML), no corresponde a un libro. Es un caso raro, pero el mensaje confunde.
 - Un `.md` vacío (0 bytes): el banco no encontró el botón «Crear EPUB» y esperó 5 s. Por el código, el selector de archivos rechaza los archivos vacíos con «El archivo está vacío» (`shell/state.ts:42`, `FileList.tsx:117`). **No lo verifiqué en pantalla**: el banco no leyó ese aviso, por lo que no se debe dar por faltante hasta mirar una captura (igual criterio que en `docs/eval/imagenes.md`).
 
-### 4. PDF → Word: se desconoce la calidad
+### 4. PDF → Word: conserva el texto, pierde la maqueta (medido en 22.15)
 - `pdfToDocx` (`src/lib/server/pdf-to-docx.ts`) extrae el texto con pdf.js y rehace párrafos y títulos con la librería `docx`; hasta **300 páginas**, una página de Word por página del PDF. No hace OCR (un PDF escaneado da el error `pdfHasNoText`, que se muestra al usuario) y la propia herramienta avisa que simplifica columnas, tablas e imágenes.
-- No tiene banco ni e2e propio en `gotenberg-tools.spec.ts`. Es la herramienta con más tráfico potencial de «PDF a Word» y la que más compara con competidores: conviene medirla con un PDF de dos columnas, uno con tabla y uno con imágenes (**falta**).
+- Banco `pdfword` (`scripts/eval/families/pdfword.ts`, resultados en `docs/eval/resultados/pdfword.json`): corre `pdfToDocx` en Node sobre PDF generados (`tests/fixtures/eval/pdfword/`) y abre el `.docx` con JSZip. Mide palabras del PDF presentes en el Word, párrafos, tablas reales, imágenes y orden de columnas. **No mide cómo se ve en Microsoft Word**, solo el XML.
+- Resultados: texto simple (3 págs.) y 300 págs. de texto denso (247.500 palabras): 100 % de las palabras, 1,2 s para las 300. **Dos columnas** (2 págs.): 100 % de las palabras pero **mezcladas** (95 cambios de lado en 96 marcas): una línea de la izquierda, una de la derecha, y así. **Tabla** de 4 × 20 con líneas: las 21 filas quedan en **un solo párrafo** (sin tabla de Word, sin saltos entre filas). **Imágenes** (3 fotos): el Word sale con **0 imágenes**; solo queda el texto. **Escaneo**: `PdfHasNoTextError` (no es `ConversionError`, pero la ruta lo traduce al aviso «sin texto»).
+- Motivo de la calificación «regular»: es útil si el PDF es texto corrido; en cuanto hay columnas, tablas o fotos el resultado exige rehacer el documento a mano, aunque la página lo avisa. Las mejoras posibles (agrupar por columnas con `text-layout.ts`, filas con tabs o tablas de `docx`, incrustar las imágenes) son tareas aparte que decide el dueño; no se agregaron a la fase.
 
 ### 5. OCR: memoria y alcance
 - OCR de 15 páginas: **+315–326 MB** de memoria y 8–9 s (≈0,6 s por página, extrapolando linealmente 100 páginas serían ~1 min, **no medido**). El tope es 100 páginas (`OcrPdfTool.tsx:21`) y se avisa antes de empezar (e2e «more than 100 pages is refused before any OCR»).
