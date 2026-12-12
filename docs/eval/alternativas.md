@@ -138,6 +138,40 @@ Otras muestras (150 DPI, gifenc 4 bits contra JPEG q90): `scan.pdf` 6 KB contra 
 
 **Para 22.9:** agregar a `encodeIndexedPng` el empaquetado a 4 bits (y 2 y 1 si la paleta lo permite) cuando la paleta tiene ≤ 16 entradas, probando antes que la imagen de las páginas de texto se vea igual (captura). Los datos crudos están en `docs/eval/resultados/alternativas-pptx.json` y el prototipo en `scripts/eval/alt/pptx.ts`.
 
+#### 22.9: aplicado (2026-12-12)
+
+**Qué cambió.**
+- `encodeIndexedPng` (`src/lib/image/png-indexed.ts`) empaqueta los índices a 1, 2 o 4 bits por píxel cuando la paleta tiene ≤ 2, ≤ 4 o ≤ 16 colores (cada fila alineada a byte, filtro 0); con más de 16 sigue a 8 bits. Lo usa también el compresor de imágenes (`quantizedPng`, que después pasa por oxipng) y el modo blanco y negro de Escanear documento: con 2 colores ahora sale a 1 bit.
+- Detector nuevo, `src/lib/pdf/page-format.ts` (`pageColorStats`, `choosePageFormat`): mira una grilla de ~300 píxeles de lado **de los píxeles reales de la página**, no una miniatura achicada (achicar mezcla el texto con el blanco y lo llena de grises). Reduce cada color a 5 bits por canal y cuenta qué parte de la página queda fuera de los 16 colores más comunes. PNG con paleta si queda fuera ≤ 8 % en total **y** ≤ 0,5 % en color (gris = canales a ≤ 24 de distancia); si no, JPEG.
+- `buildPptx` (`src/lib/pdf/pptx.ts`) acepta `{ data, format: "jpeg" | "png" }` (y sigue aceptando `{ jpeg }`), declara `png` en `[Content_Types].xml` y guarda `ppt/media/imageN.png` o `.jpeg` según cada diapositiva; un mazo puede mezclar los dos.
+- `PdfToPowerPointTool.tsx`: tras dibujar la página lee el canvas (`getImageData`), decide, y escribe PNG con `quantizedPng(…, 16)` o JPEG q0,78 (antes 0,9). Se mantienen 150/220 DPI, la galería y los errores.
+
+**Por qué esos umbrales** (`scripts/eval/alt/pptx-format.ts`, `alternativas-pptx-formato.json`, 150 DPI):
+
+| Archivo | Fuera de los 16 colores | De eso, en color | Formato |
+|---|---|---|---|
+| `document.pdf` (texto) | 0,08 % | 0 % | PNG |
+| `large-300-pages.pdf` (texto denso) | 2,7 % | 0 % | PNG |
+| `scan.pdf` (degradado de color) | 12,6 % | 12,5 % | JPEG |
+| `document-images.pdf` (texto + foto) | 28 % | 28 % | JPEG |
+| `large-12-photos.pdf` (fotos) | 95 % | 81 % | JPEG |
+
+El texto denso con antialias queda 3 veces por debajo del 8 %; lo que más se acerca del otro lado (`scan.pdf`) supera 25 veces el 0,5 % en color. Una foto en gris (sin color) cae por el 8 % (un degradado gris da ~50 %, test unitario). Tests sintéticos: texto negro con antialias y texto en dos tintas planas → PNG; degradado, ruido de foto, degradado gris y una foto sobre el 6 % de una página de texto → JPEG.
+
+**Resultado** (banco `pdf-imagenes` en Chromium, sitio compilado):
+
+| Archivo | Antes (JPEG q90) | Ahora | Memoria extra |
+|---|---|---|---|
+| `large-300-pages.pdf` | 129,2 MB, 19,3 s | **4,8 MB** (300 PNG), 36,7 s | 1.746 → 278 MB |
+| `large-12-photos.pdf` | 10,7 MB | 7,3 MB (12 JPEG q78) | 712 → 605 MB |
+| `document.pdf` | 94 KB | 32 KB | — |
+| `document-images.pdf` | 142 KB | 99 KB | — |
+| `scan.pdf` | 41 KB | 32 KB | — |
+
+El script de Node da lo mismo (124,9 → 4,6 MB con `large-300-pages.pdf`). **A la vista no empeora:** `docs/eval/capturas/pdf-a-pptx-texto-antes-despues.png` y `pdf-a-pptx-foto-antes-despues.png` (recortes 1:1, izquierda antes y derecha ahora). PSNR contra la página renderizada, en toda la página: texto 44,1 dB (JPEG q90) → 44,7 dB (PNG de 16); foto 43,5 dB (q90) → 42,5 dB (q78).
+
+**Costo y pendientes.** Leer el canvas, cuantizar y comprimir el PNG corre en el hilo principal: ~60 ms por página, por eso 300 páginas pasan de 19 s a 37 s. Si molesta, se puede llevar a un worker (con `OffscreenCanvas` o pasando el `ImageData`). El aviso de peso queda para 22.10. Límite conocido: un degradado gris chico (menos del ~8 % de la página) iría a la paleta de 16 y se vería en escalones.
+
 ### 5. Comprimir PDF (solo recomprime ciertas imágenes)
 
 **Problema medido.** El sitio solo toca imágenes de 8 bits RGB o gris, DCT o Flate **sin predictor**. Con PDF de texto devuelve el original (`pdf.md`, hallazgo 2).
@@ -221,7 +255,7 @@ Candidatos y licencias:
 | 2 | JSON → XML | `maxNestedTags` = `MAX_DEPTH` y `try` → `invalidData` | Medido: el límite real es 98 niveles, con el arreglo 208 | S | Bajo | No | — |
 | 3 | Comprimir video | Devolver el original si no achica y poner tope al bitrate según el original | Causa leída en mediabunny; **efecto no medido** | S/M | Bajo | No | — |
 | 4 | Markdown → HTML | Título desde los tokens, tope o aviso de tamaño; opcional: sin DOMPurify y con HTML escapado | Medido: DOMPurify 5,9 de 7,4 s en Chromium; la variante escapada tarda ~1–2 s | S (S/M opcional) | Bajo (medio opcional) | No | Si el HTML incrustado pasa a verse como texto |
-| 5 | PDF a PowerPoint | PNG con paleta en páginas de pocos colores y JPEG q75–80 en el resto; aviso de peso | Medido: 124 MB → ~4 MB (texto) | M | Bajo | Un cuantizador chico (a elegir) | — |
+| 5 | PDF a PowerPoint | PNG con paleta en páginas de pocos colores y JPEG q75–80 en el resto; aviso de peso | **Aplicado en 22.9:** 129 MB → 4,8 MB (texto, banco en Chromium); falta el aviso (22.10) | M | Bajo | gifenc (ya en el sitio) | — |
 | 6 | OCR | Ampliar imágenes de baja resolución antes del OCR | Medido: 65,9 % → 82,7 % | S | Bajo | No | — |
 | 7 | Comprimir PDF | Predictor PNG, imágenes duplicadas y CMYK en el motor propio | Cota con Ghostscript: 2–16 % en esos casos; **sin prototipo** | M | Bajo (CMYK: color) | No | — |
 | 8 | PDF a PowerPoint | Salida «editable» con LibreOffice en el servidor | Medido: 0,6 MB, 16.500 textos editables, 16–19 s; fidelidad visual no medida | L | Medio (privacidad, servidor) | LibreOffice (servicio propio, no Gotenberg) | Sí: el archivo sale del navegador |

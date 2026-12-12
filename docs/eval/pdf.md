@@ -25,7 +25,7 @@ Caveats generales: los tiempos y la memoria del banco de Node (`rssDeltaMb`) son
 | Marca de agua (`pdf-watermark`) | bien | Salida válida en los 7 PDF válidos, 300 págs. en 0,16 s |
 | Recortar PDF (`crop-pdf`) | bien | Salida válida; el contenido recortado **sigue en el archivo** (la propia página lo avisa) |
 | Imágenes a PDF (`images-to-pdf`) | bien | JPG y PNG con alfa válidos; el JPG cortado lo frena la interfaz con «dañado» |
-| PDF a PowerPoint (`pdf-to-powerpoint`) | **regular** | Bien con PDF chicos; 300 págs. de texto = 129 MB de .pptx y ~1,7 GB de memoria |
+| PDF a PowerPoint (`pdf-to-powerpoint`) | bien (desde 22.9; antes regular) | Formato por página: 300 págs. de texto = **4,8 MB** de .pptx (antes 129 MB) y +278 MB de memoria (antes ~1,7 GB); tarda el doble (36,7 s contra 19,3 s). Falta el aviso de peso (22.10) |
 | Extraer imágenes de PDF (`extract-pdf-images`) | bien | Devuelve los JPG originales (3000×2000, sin recomprimir); sin imágenes, mensaje claro |
 | Escanear documento (`scan-document`) | bien (calidad sin medir) | Arma el PDF con las 3 fotos y falla claro con las 2 rotas; el enderezado fino no se midió |
 | Editar PDF, Firmar PDF, Rellenar formulario | sin medir | Hay unit tests y e2e; el banco no los cubre |
@@ -38,6 +38,7 @@ Caveats generales: los tiempos y la memoria del banco de Node (`rssDeltaMb`) son
 ## Hallazgos concretos, lo más urgente primero
 
 ### 1. PDF a PowerPoint: memoria y peso con PDF largos (regular, mal para PDF grandes)
+- **Después del arreglo (22.9, 2026-12-12):** cada página elige su formato (`src/lib/pdf/page-format.ts`): si tiene pocos colores (texto, dibujos planos) va como PNG con paleta de 16 colores empaquetado a 4 bits; si no (fotos, degradados), JPEG q78. Banco vuelto a correr en Chromium (`pdf-imagenes.json`): `large-300-pages.pdf` → **4,8 MB** (300 diapositivas PNG) en 36,7 s y +278 MB de memoria; 12 fotos → 7,3 MB (JPEG, antes 10,7 MB); `document.pdf` 94 KB → 32 KB; `document-images.pdf` 142 KB → 99 KB (JPEG); `scan.pdf` 41 KB → 32 KB (JPEG). Se ve igual: capturas `docs/eval/capturas/pdf-a-pptx-texto-antes-despues.png` y `pdf-a-pptx-foto-antes-despues.png` (izquierda antes, derecha ahora). Contra la página renderizada, el texto queda a 44,7 dB de PSNR (JPEG q90: 44,1) y la foto a 42,5 dB (antes 43,5). Lo que sigue es el hallazgo original.
 - `pdf-imagenes.json`: `large-300-pages.pdf` (413 KB, solo texto) → **.pptx de 129,2 MB** (300 diapositivas) en 19,3 s y **~1.746 MB de memoria extra** en Chromium. Un PDF de 56 MB con 12 fotos: 10,7 MB y 712 MB.
 - La causa está en el diseño: cada página se dibuja como una imagen JPEG (`src/lib/pdf/pptx.ts`: «one picture per slide»), así que el peso crece con el número de páginas, no con el contenido, y el texto no queda editable. La página lo dice («como imagen de alta calidad»), pero no avisa del peso que saldrá.
 - Con PDF chicos anda bien: 3 págs. en 0,9 s y 0,1 MB; escaneo de 1 pág. 0,7 s.

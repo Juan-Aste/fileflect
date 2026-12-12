@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-12-12T00:18:52.168Z",
+  "node": "v22.23.5",
+  "note": "Fase 22.9. Mazo completo con buildPptx: antes JPEG q90 en todas las páginas; ahora PNG con paleta de 16 colores (gifenc, 4 bits) si la página tiene pocos colores, si no JPEG q78. JPEG con sharp, no con el canvas del navegador.",
+  "rows": [
+    {
+      "fixture": "document.pdf",
+      "pages": 3,
+      "dpi": 150,
+      "formats": {
+        "png": 3,
+        "jpeg": 0
+      },
+      "firstPagesStats": [
+        {
+          "samples": 60651,
+          "colors": 46,
+          "outside": 0.0008408764900826038,
+          "outsideColored": 0
+        },
+        {
+          "samples": 60651,
+          "colors": 47,
+          "outside": 0.0008738520387132941,
+          "outsideColored": 0
+        },
+        {
+          "samples": 60651,
+          "colors": 47,
+          "outside": 0.000857364264397949,
+          "outsideColored": 0
+        }
+      ],
+      "msPerPageFormatAndEncode": 120,
+      "deckMbJpeg90": 0.09,
+      "deckMbPerPage": 0.03
+    },
+    {
+      "fixture": "document-images.pdf",
+      "pages": 2,
+      "dpi": 150,
+      "formats": {
+        "png": 0,
+        "jpeg": 2
+      },
+      "firstPagesStats": [
+        {
+          "samples": 60651,
+          "colors": 1901,
+          "outside": 0.28479332574895716,
+          "outsideColored": 0.2820728429869252
+        },
+        {
+          "samples": 60651,
+          "colors": 1902,
+          "outside": 0.28485927684621853,
+          "outsideColored": 0.2820728429869252
+        }
+      ],
+      "msPerPageFormatAndEncode": 23,
+      "deckMbJpeg90": 0.14,
+      "deckMbPerPage": 0.1
+    },
+    {
+      "fixture": "large-300-pages.pdf",
+      "pages": 300,
+      "dpi": 150,
+      "formats": {
+        "png": 300,
+        "jpeg": 0
+      },
+      "firstPagesStats": [
+        {
+          "samples": 60651,
+          "colors": 32,
+          "outside": 0.026561804422021072,
+          "outsideColored": 0
+        },
+        {
+          "samples": 60651,
+          "colors": 32,
+          "outside": 0.02703994987716608,
+          "outsideColored": 0
+        },
+        {
+          "samples": 60651,
+          "colors": 32,
+          "outside": 0.02718833984600419,
+          "outsideColored": 0
+        }
+      ],
+      "msPerPageFormatAndEncode": 63,
+      "deckMbJpeg90": 124.92,
+      "deckMbPerPage": 4.64
+    },
+    {
+      "fixture": "large-12-photos.pdf",
+      "pages": 12,
+      "dpi": 150,
+      "formats": {
+        "png": 0,
+        "jpeg": 12
+      },
+      "firstPagesStats": [
+        {
+          "samples": 45414,
+          "colors": 3844,
+          "outside": 0.9531642224864579,
+          "outsideColored": 0.8161580129475492
+        },
+        {
+          "samples": 45414,
+          "colors": 3829,
+          "outside": 0.952151318976527,
+          "outsideColored": 0.8125688113797508
+        },
+        {
+          "samples": 45414,
+          "colors": 3826,
+          "outside": 0.9532523010525389,
+          "outsideColored": 0.8154754040604218
+        }
+      ],
+      "msPerPageFormatAndEncode": 28,
+      "deckMbJpeg90": 10.69,
+      "deckMbPerPage": 7.27
+    },
+    {
+      "fixture": "scan.pdf",
+      "pages": 1,
+      "dpi": 150,
+      "formats": {
+        "png": 0,
+        "jpeg": 1
+      },
+      "firstPagesStats": [
+        {
+          "samples": 60651,
+          "colors": 1768,
+          "outside": 0.12558737695998418,
+          "outsideColored": 0.1253070847966233
+        }
+      ],
+      "msPerPageFormatAndEncode": 38,
+      "deckMbJpeg90": 0.04,
+      "deckMbPerPage": 0.03
+    }
+  ]
+}

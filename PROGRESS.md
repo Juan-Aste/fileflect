@@ -4644,3 +4644,10 @@ FASE 20 TERMINADA
 - Hallazgo: el problema es el escritor `encodeIndexedPng` (8 bits por píxel). 300 págs. a 150 DPI: 8 bits = 126 KB/diapositiva (36,9 MB); a 4 bits = 15 KB (4,3 MB); sharp de referencia 13 KB. Los filtros Sub/Up/Paeth no ayudan. Para 22.9: empaquetado a 4 bits cuando la paleta tiene ≤ 16 colores.
 - Solo script de evaluación y docs (`scripts/eval/alt/pptx.ts`, `alternativas.md`, resultados JSON): sin cambios en `src/`, sin build/e2e/revisión. CI `check` en verde (1 corrida).
 - Duración ~35 min. Siguiente: 22.9 (Opus).
+
+## 2026-12-12: Fase 22.9 (Opus, verificada por Sonnet)
+- PDF a PowerPoint elige formato por página: PNG de paleta de 16 colores (gifenc, 4 bits) si la página tiene pocos colores, JPEG q78 si no (`src/lib/pdf/page-format.ts`, `pptx.ts`, `PdfToPowerPointTool.tsx`). `encodeIndexedPng` empaqueta a 1/2/4 bits (afecta también al compresor de imágenes y a Escanear en B/N; e2e en verde).
+- Banco `pdf-imagenes`: `large-300-pages.pdf` 129,2 MB → 4,8 MB; memoria extra 1.746 → 278 MB. Costo: 36,7 s contra 19,3 s (PNG en el hilo principal; un worker queda como mejora). PSNR y capturas antes/después sin diferencia visible. `pdf.md`: PDF a PowerPoint pasa de regular a bien.
+- Tests: unitarios de empaquetado, detector y pptx mixto; e2e de pdf-to-powerpoint, image-tools y scan-tools en Chromium. Lint y typecheck OK. `tables.test.ts` falla solo por el xlsx local. CI `check` en verde (1 corrida).
+- Revisión: la hizo otro modelo al escribirlo y la verifiqué leyendo el diff; sin problemas. No corrí families/clickable.
+- Límite conocido: un degradado gris chico (<8 % de la página) iría a paleta. Duración ~25 min. Siguiente: 22.10.
