@@ -1,7 +1,7 @@
 // Browser bench (phase 21.2c). Usage:
 //   npm run build
 //   CHROME_PATH=/usr/bin/google-chrome npx vite-node --config vitest.config.ts scripts/eval/run-browser.ts [family ...]
-// Writes docs/eval/resultados/<family>.json. Families: pdf-editar, formatos-viejos, imagenes-navegador, comprimidos-navegador, cad-png, libros, ocr-escaneo, pdf-imagenes, audio, video, quitar-fondo.
+// Writes docs/eval/resultados/<family>.json (or EVAL_OUT/<family>.json). Families: servidor-oficina, servidor-markup, servidor-pdfa, transcribir (22.19, for eval-prod.yml), pdf-editar, formatos-viejos, imagenes-navegador, comprimidos-navegador, cad-png, libros, ocr-escaneo, pdf-imagenes, audio, video, quitar-fondo.
 // BASE_URL points it to an already running site; otherwise it starts `next start` on EVAL_PORT (3123).
 import { launchBrowser, runBrowserCase, startSite, type BrowserCase } from "./browser";
 import { archiveBrowserCase, archiveBrowserFixtures, dxfBrowserFixtures, dxfPngCase, imageBrowserGroup } from "./families/navegador";
@@ -10,6 +10,7 @@ import { imageToTextCase, imageToTextFixtures, ocrPdfCases, ocrPdfFixtures, pdfP
 import { audioCases, audioFixtures, legacyCases, legacyFixtures, videoCases, videoFixtures } from "./families/audiovideo";
 import { pdfEditarCases, pdfEditarFixtures } from "./families/pdfeditar";
 import { backgroundFixtures, removeBackgroundCase } from "./families/fondo";
+import { markupServerCases, markupServerFixtures, officeServerCases, officeServerFixtures, pdfaServerCase, pdfaServerFixtures, speechFixtures, transcribeCases } from "./families/produccion";
 import { ROOT } from "./fixtures";
 import { type EvalFixture, type EvalResult, writeResults } from "./lib";
 
@@ -37,6 +38,11 @@ const families: Record<string, Group[]> = {
     { cases: epubCases, fixtures: epubFixtures },
     { cases: [createEpubCase], fixtures: createEpubFixtures },
   ],
+  // 22.19: what only the real site can measure (Gotenberg, the Whisper model's download). See eval-prod.yml.
+  "servidor-oficina": [{ cases: officeServerCases, fixtures: officeServerFixtures }],
+  "servidor-markup": [{ cases: markupServerCases, fixtures: markupServerFixtures }],
+  "servidor-pdfa": [{ cases: [pdfaServerCase], fixtures: pdfaServerFixtures }],
+  transcribir: [{ cases: transcribeCases, fixtures: speechFixtures }],
 };
 
 const wanted = process.argv.slice(2).filter((a) => !a.startsWith("-"));
