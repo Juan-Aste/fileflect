@@ -1,0 +1,226 @@
+{
+  "family": "pdfclave",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "protect-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 64,
+      "outputBytes": 3421,
+      "rssDeltaMb": 2.1,
+      "validation": {
+        "valid": true,
+        "detail": "pdf.js pide clave: sí; 3/3 págs. con la clave; qpdf nativo: AES-256 (R=6), sin errores; tamaño 147 % del original"
+      }
+    },
+    {
+      "tool": "unlock-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "error",
+      "error": "ConversionError: pdfNotProtected",
+      "cleanError": true,
+      "ms": 2,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "protect-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 963,
+      "outputBytes": 56021151,
+      "rssDeltaMb": 100.6,
+      "validation": {
+        "valid": true,
+        "detail": "pdf.js pide clave: sí; 12/12 págs. con la clave; qpdf nativo: AES-256 (R=6), sin errores; tamaño 100 % del original"
+      }
+    },
+    {
+      "tool": "protect-pdf",
+      "fixture": "big-100mb.pdf",
+      "kind": "large",
+      "inputBytes": 100002538,
+      "outcome": "ok",
+      "ms": 4869,
+      "outputBytes": 100035250,
+      "rssDeltaMb": 119.2,
+      "validation": {
+        "valid": true,
+        "detail": "pdf.js pide clave: sí; 20/20 págs. con la clave; qpdf nativo: AES-256 (R=6), sin errores; tamaño 100 % del original"
+      }
+    },
+    {
+      "tool": "protect-pdf",
+      "fixture": "big-195mb.pdf",
+      "kind": "large",
+      "inputBytes": 195003886,
+      "outcome": "ok",
+      "ms": 9125,
+      "outputBytes": 195066732,
+      "rssDeltaMb": 327.6,
+      "validation": {
+        "valid": true,
+        "detail": "pdf.js pide clave: sí; 39/39 págs. con la clave; qpdf nativo: AES-256 (R=6), sin errores; tamaño 100 % del original"
+      }
+    },
+    {
+      "tool": "protect-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 53,
+      "outputBytes": 6108,
+      "rssDeltaMb": 1.5,
+      "validation": {
+        "valid": true,
+        "detail": "pdf.js pide clave: sí; 1/1 págs. con la clave; qpdf nativo: AES-256 (R=6), sin errores; tamaño 120 % del original"
+      }
+    },
+    {
+      "tool": "protect-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 1,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "protect-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 0,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "unlock-pdf",
+      "fixture": "locked-aes256.pdf",
+      "kind": "rare",
+      "inputBytes": 3421,
+      "outcome": "ok",
+      "ms": 44,
+      "outputBytes": 2450,
+      "rssDeltaMb": 0.6,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs.; ya no pide clave: sí; qpdf nativo: sin cifrado, sin errores"
+      }
+    },
+    {
+      "tool": "unlock-pdf",
+      "fixture": "locked-aes128.pdf",
+      "kind": "rare",
+      "inputBytes": 3107,
+      "outcome": "ok",
+      "ms": 39,
+      "outputBytes": 2384,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs.; ya no pide clave: sí; qpdf nativo: sin cifrado, sin errores"
+      }
+    },
+    {
+      "tool": "unlock-pdf",
+      "fixture": "locked-rc4-40.pdf",
+      "kind": "rare",
+      "inputBytes": 2661,
+      "outcome": "ok",
+      "ms": 28,
+      "outputBytes": 2384,
+      "rssDeltaMb": 0.5,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs.; ya no pide clave: sí; qpdf nativo: sin cifrado, sin errores"
+      }
+    },
+    {
+      "tool": "unlock-pdf",
+      "fixture": "locked-permissions-only.pdf",
+      "kind": "rare",
+      "inputBytes": 3424,
+      "outcome": "ok",
+      "ms": 48,
+      "outputBytes": 2450,
+      "rssDeltaMb": 0.5,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs.; ya no pide clave: sí; qpdf nativo: sin cifrado, sin errores"
+      }
+    },
+    {
+      "tool": "unlock-pdf",
+      "fixture": "locked-wrong-password.pdf",
+      "kind": "rare",
+      "inputBytes": 3421,
+      "outcome": "error",
+      "error": "ConversionError: pdfWrongPassword",
+      "cleanError": true,
+      "ms": 43,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "unlock-pdf",
+      "fixture": "locked-big-100mb.pdf",
+      "kind": "large",
+      "inputBytes": 100035250,
+      "outcome": "ok",
+      "ms": 2282,
+      "outputBytes": 100033751,
+      "rssDeltaMb": 317,
+      "validation": {
+        "valid": true,
+        "detail": "20 págs.; ya no pide clave: sí; qpdf nativo: sin cifrado, sin errores"
+      }
+    },
+    {
+      "tool": "unlock-pdf",
+      "fixture": "locked-big-195mb.pdf",
+      "kind": "large",
+      "inputBytes": 195066732,
+      "outcome": "ok",
+      "ms": 4312,
+      "outputBytes": 195064625,
+      "rssDeltaMb": 294.8,
+      "validation": {
+        "valid": true,
+        "detail": "39 págs.; ya no pide clave: sí; qpdf nativo: sin cifrado, sin errores"
+      }
+    },
+    {
+      "tool": "unlock-pdf",
+      "fixture": "locked-broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 2,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "unlock-pdf",
+      "fixture": "locked-broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
+      "ms": 1,
+      "rssDeltaMb": 0
+    }
+  ]
+}

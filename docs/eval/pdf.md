@@ -28,9 +28,10 @@ Caveats generales: los tiempos y la memoria del banco de Node (`rssDeltaMb`) son
 | PDF a PowerPoint (`pdf-to-powerpoint`) | bien (desde 22.9; antes regular) | Formato por página: 300 págs. de texto = **4,8 MB** de .pptx (antes 129 MB) y +278 MB de memoria (antes ~1,7 GB); tarda el doble (36,7 s contra 19,3 s). Falta el aviso de peso (22.10) |
 | Extraer imágenes de PDF (`extract-pdf-images`) | bien | Devuelve los JPG originales (3000×2000, sin recomprimir); sin imágenes, mensaje claro |
 | Escanear documento (`scan-document`) | bien (calidad sin medir) | Arma el PDF con las 3 fotos y falla claro con las 2 rotas; el enderezado fino no se midió |
-| Editar PDF, Firmar PDF, Rellenar formulario | sin medir | Hay unit tests y e2e; el banco no los cubre |
-| Proteger PDF, Desbloquear PDF | sin medir | qpdf en WASM; unit tests y e2e, sin medición de tiempo ni memoria |
-| PDF a Excel (`pdf-to-excel`) | sin medir | Detección de tablas por posición del texto; solo unit tests con 3 PDF sintéticos |
+| Editar PDF, Firmar PDF, Rellenar formulario | sin medir | Hay unit tests y e2e; el banco no los cubre (22.17) |
+| Proteger PDF (`protect-pdf`) | bien | Banco `pdfclave` (22.16): AES-256 (R=6) comprobado con qpdf nativo y pdf.js en los 5 PDF válidos, también con 100 MB (4,2 s) y 195 MB (8,0 s, el límite es 200 MB); mismo número de páginas y sin errores; PDF rotos → `fileDamaged` |
+| Desbloquear PDF (`unlock-pdf`) | bien | Banco `pdfclave`: AES-256, AES-128, RC4 de 40 bits y «solo permisos» quedan sin cifrado y sin errores; 100 MB en 1,7 s y 195 MB en 3,1 s; clave equivocada → `pdfWrongPassword`, PDF sin cifrar → `pdfNotProtected`, rotos → `fileDamaged` (todos errores limpios) |
+| PDF a Excel (`pdf-to-excel`) | **regular** | Banco `pdftablas` (22.16): tablas sin líneas, dos tablas en una página y un extracto de 2 páginas con encabezado repetido salen 100 % idénticas (31/31, 9/9 y 46/46 filas); pero si los títulos de columna están a la izquierda y los números alineados a la derecha, un movimiento con una celda vacía (Débito/Crédito) cae en la columna equivocada: 32/46 filas bien. Escaneo → `pdfIsScanned`, rotos → `fileDamaged`; 300 págs. en 1,3 s |
 | PDF a PDF/A (`pdf-to-pdfa`) | sin medir | Va por el servidor (Gotenberg/LibreOffice); no hay Docker en el entorno de evaluación |
 
 (OCR de PDF escaneado está medido en `ocr-escaneo.json`, pero lo califica 21.3c junto con el resto del OCR.)
@@ -107,3 +108,20 @@ Ver hallazgo 1.
 2. Decidir qué hacer con PDF a PowerPoint con PDF largos: avisar el peso estimado, bajar la resolución con muchas páginas o limitar páginas.
 3. Unificar el mensaje de PDF roto (`fileDamaged`) en Unir, Numerar, Marca de agua, Recortar, PDF a texto y PDF a PowerPoint: es un arreglo chico y de bajo riesgo en `src/lib/pdf/client.ts`.
 4. Armar el banco por interfaz de Editar, Firmar, Rellenar, Proteger, Desbloquear, PDF a Excel y PDF/A (este último con Gotenberg) para poder calificarlos.
+
+## Hallazgos de la Fase 22.16 (PDF a Excel, Proteger y Desbloquear; 2026-12-12)
+
+Bancos nuevos, ambos en Node con el motor real de cada herramienta: `npx vite-node --config vitest.config.ts scripts/eval/run.ts pdftablas pdfclave`. Resultados en `docs/eval/resultados/pdftablas.json` y `pdfclave.json`. Los PDF de tablas se generan con pdf-lib y se guardan en `tests/fixtures/eval/pdftablas/`; los grandes de `pdfclave` se generan en cada corrida y no se guardan.
+
+### 5. PDF a Excel: bien con tablas alineadas, regular con celdas vacías bajo títulos desalineados
+- Cada PDF se dibuja desde una verdad conocida; el .xlsx de salida se lee con SheetJS y se compara fila por fila.
+- Sin líneas, 5 columnas × 30 filas con números `1.234,50`: 31/31 filas idénticas (los números salen como número). Dos tablas separadas por párrafos: 9/9. Extracto de 2 páginas con texto suelto arriba, encabezado repetido y celdas vacías: 46/46.
+- **Falla:** el mismo extracto con los títulos pegados a la izquierda de la columna y los números alineados a la derecha (común en extractos reales) da 32/46 filas bien, 88 % de las celdas en su lugar: cada ingreso (Débito vacío) queda en la columna Débito y deja Crédito vacío. La columna se decide por la posición del borde izquierdo del texto, y una celda sola queda más cerca del título equivocado. Archivo: `tests/fixtures/eval/pdftablas/statement-left-header.pdf`. No se agregó tarea de arreglo: queda para que el dueño decida si vale la pena (decidir la columna por el borde derecho cuando el valor es un número).
+- Sin tablas (`document.pdf`, 300 págs.): devuelve las líneas como filas (0 «detectadas»); escaneo → `pdfIsScanned`; rotos → `fileDamaged`. 300 págs. en 1,3 s.
+- No se midió con un PDF real de un banco (datos personales; no entran en el repo) ni con tablas con celdas combinadas.
+
+### 6. Proteger y Desbloquear: bien, incluso en el límite de 200 MB
+- Proteger: AES-256 con clave de apertura. Validado con pdf.js (pide clave, mismo número de páginas con ella) y con el qpdf nativo (`--show-encryption`: R=6, AESv3; `--check`: sin errores). PDF de 95 MB en 4,2 s y de 185 MB en 8,0 s; el tamaño casi no cambia (100 %).
+- Desbloquear: cuatro tipos de cifrado hechos con el qpdf nativo (AES-256, AES-128, RC4 de 40 bits, solo permisos con clave de propietario) salen sin cifrado y sin errores; 95 MB en 1,7 s y 186 MB en 3,1 s.
+- Errores limpios (`ConversionError`): clave equivocada `pdfWrongPassword`, PDF sin cifrar `pdfNotProtected`, rotos `fileDamaged`.
+- Memoria: el pico medido en Node (RSS, orientativo y con mucho ruido por el recolector) fue +312 MB al proteger 185 MB y +635 MB al desbloquear 186 MB; en un navegador de celular podría no entrar. No se midió en el navegador ni en un dispositivo real (22.21).
