@@ -1,7 +1,8 @@
-import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
+import { zlibSync } from "fflate";
+import { PDFDict, PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { compressPdf, type Recompressor, type SourceImage } from "./compress";
+import { compressPdf, unPngPredictor, unTiffPredictor, type Recompressor, type SourceImage } from "./compress";
 
 async function pdfWithImages() {
   const doc = await PDFDocument.create();
@@ -63,5 +64,182 @@ describe("compressPdf", () => {
       throw new Error("boom");
     });
     expect(imagesRecompressed).toBe(0);
+  });
+});
+
+/** Deterministic photo-like pixels: smooth gradients plus a little noise. */
+function pixels(width: number, height: number, comps: number) {
+  const data = new Uint8Array(width * height * comps);
+  let seed = 7;
+  for (let i = 0; i < data.length; i++) {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    const p = Math.floor(i / comps);
+    data[i] = ((p % width) * 3 + Math.floor(p / width) * 2 + (i % comps) * 40 + (seed % 9)) & 255;
+  }
+  return data;
+}
+
+/** PNG-filters `data` row by row, using filter `y % 5` on row y (None, Sub, Up, Average, Paeth). */
+function pngFilter(data: Uint8Array, rowBytes: number, bpp: number, tags = (y: number) => y % 5) {
+  const rows = data.length / rowBytes;
+  const out = new Uint8Array((rowBytes + 1) * rows);
+  for (let y = 0; y < rows; y++) {
+    const tag = tags(y);
+    out[y * (rowBytes + 1)] = tag;
+    for (let x = 0; x < rowBytes; x++) {
+      const i = y * rowBytes + x;
+      const a = x >= bpp ? data[i - bpp]! : 0;
+      const b = y ? data[i - rowBytes]! : 0;
+      const c = y && x >= bpp ? data[i - rowBytes - bpp]! : 0;
+      const p = a + b - c;
+      const paeth = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
+      const pred = [0, a, b, (a + b) >> 1, paeth][tag]!;
+      out[y * (rowBytes + 1) + 1 + x] = (data[i]! - pred) & 255;
+    }
+  }
+  return out;
+}
+
+function tiffFilter(data: Uint8Array, rowBytes: number, bpp: number) {
+  const out = data.slice();
+  for (let i = 0; i < data.length; i++) if (i % rowBytes >= bpp) out[i] = (data[i]! - data[i - bpp]!) & 255;
+  return out;
+}
+
+/** A one-page PDF with a single hand-written Flate image (`parms` as given, `indirect` registers them apart). */
+async function flatePdf(stored: Uint8Array, width: number, height: number, gray: boolean, parms: unknown, indirect = false) {
+  const doc = await PDFDocument.create();
+  const entries: Record<string, unknown> = { Type: "XObject", Subtype: "Image", Width: width, Height: height, BitsPerComponent: 8 };
+  entries.ColorSpace = gray ? "DeviceGray" : "DeviceRGB";
+  entries.Filter = "FlateDecode";
+  const dict = doc.context.obj(entries as never) as unknown as PDFDict;
+  if (parms !== undefined) {
+    const value = doc.context.obj(parms as never);
+    dict.set(PDFName.of("DecodeParms"), indirect ? doc.context.register(value) : value);
+  }
+  dict.set(PDFName.of("SMask"), doc.context.obj([]));
+  const ref = doc.context.register(PDFRawStream.of(dict, zlibSync(stored)));
+  const page = doc.addPage([width, height]);
+  page.node.setXObject(PDFName.of("Im0"), ref);
+  page.node.set(PDFName.of("Contents"), doc.context.register(doc.context.flateStream(`q ${width} 0 0 ${height} 0 0 cm /Im0 Do Q`)));
+  return doc.save();
+}
+
+function recorder() {
+  const seen: SourceImage[] = [];
+  const recompress: Recompressor = async (image, settings) => {
+    seen.push(image);
+    return fake(image, settings);
+  };
+  return { seen, recompress };
+}
+
+describe("unPngPredictor", () => {
+  it("undoes all five PNG filters", () => {
+    const data = pixels(13, 10, 3);
+    expect(unPngPredictor(pngFilter(data, 39, 3), 39, 3, 10)).toEqual(data);
+  });
+
+  it("matches the rows sharp writes into a real PNG", async () => {
+    const [width, height] = [37, 23];
+    const data = pixels(width, height, 3);
+    const png = await sharp(Buffer.from(data), { raw: { width, height, channels: 3 } }).png({ adaptiveFiltering: true, compressionLevel: 9 }).toBuffer();
+    // Concatenate the IDAT chunks and inflate: that is exactly a Flate + PNG predictor stream.
+    const idat: Uint8Array[] = [];
+    for (let at = 8; at < png.length; ) {
+      const len = png.readUInt32BE(at);
+      if (png.toString("latin1", at + 4, at + 8) === "IDAT") idat.push(png.subarray(at + 8, at + 8 + len));
+      at += 12 + len;
+    }
+    const { unzlibSync } = await import("fflate");
+    const filtered = unzlibSync(Buffer.concat(idat));
+    expect(unPngPredictor(filtered, width * 3, 3, height)).toEqual(data);
+  });
+
+  it("rejects truncated, oversized and unknown-tag data", () => {
+    const filtered = pngFilter(pixels(8, 4, 1), 8, 1);
+    expect(unPngPredictor(filtered.subarray(0, filtered.length - 1), 8, 1, 4)).toBeNull();
+    expect(unPngPredictor(new Uint8Array(filtered.length + 9), 8, 1, 4)).toBeNull();
+    const bad = filtered.slice();
+    bad[9] = 5;
+    expect(unPngPredictor(bad, 8, 1, 4)).toBeNull();
+  });
+
+  it("undoes the TIFF predictor", () => {
+    const data = pixels(9, 5, 3);
+    expect(unTiffPredictor(tiffFilter(data, 27, 3), 27, 3, 5)).toEqual(data);
+    expect(unTiffPredictor(data.subarray(1), 27, 3, 5)).toBeNull();
+  });
+});
+
+describe("compressPdf with Flate predictors", () => {
+  const cases = [
+    { label: "RGB, direct parms", gray: false, wrap: (p: object) => p, indirect: false },
+    { label: "gray, indirect parms", gray: true, wrap: (p: object) => p, indirect: true },
+    { label: "RGB, parms in a one-element array", gray: false, wrap: (p: object) => [p], indirect: false },
+  ];
+  for (const { label, gray, wrap, indirect } of cases) {
+    it(`hands the recompressor the original pixels (PNG predictor, ${label})`, async () => {
+      const [width, height, comps] = [60, 40, gray ? 1 : 3];
+      const data = pixels(width, height, comps);
+      const parms = wrap({ Predictor: 15, Colors: comps, BitsPerComponent: 8, Columns: width });
+      const input = await flatePdf(pngFilter(data, width * comps, comps), width, height, gray, parms, indirect);
+      const { seen, recompress } = recorder();
+      const { bytes, imagesRecompressed } = await compressPdf(input, "recommended", recompress);
+      expect(seen).toEqual([{ kind: "raw", data, width, height, gray }]);
+      expect(imagesRecompressed).toBe(1);
+      expect(bytes.length).toBeLessThan(input.length);
+      const out = await PDFDocument.load(bytes);
+      const image = out.context.enumerateIndirectObjects().map(([, o]) => o).find((o): o is PDFRawStream => o instanceof PDFRawStream && o.dict.has(PDFName.of("Subtype")));
+      expect(image?.dict.get(PDFName.of("Filter"))?.toString()).toBe("/DCTDecode");
+      expect(image?.dict.has(PDFName.of("DecodeParms"))).toBe(false);
+      expect(image?.dict.has(PDFName.of("SMask"))).toBe(true);
+    });
+  }
+
+  it("handles the TIFF predictor and explicit Predictor 1", async () => {
+    const [width, height] = [50, 30];
+    const data = pixels(width, height, 3);
+    for (const [stored, parms] of [
+      [tiffFilter(data, width * 3, 3), { Predictor: 2, Colors: 3, Columns: width }],
+      [data, { Predictor: 1 }],
+      [data, null],
+    ] as const) {
+      const { seen, recompress } = recorder();
+      await compressPdf(await flatePdf(stored, width, height, false, parms), "recommended", recompress);
+      expect(seen).toEqual([{ kind: "raw", data, width, height, gray: false }]);
+    }
+  });
+
+  it("leaves images with inconsistent or unsupported parms alone", async () => {
+    const [width, height] = [40, 20];
+    const data = pixels(width, height, 3);
+    const filtered = pngFilter(data, width * 3, 3);
+    const bad = [
+      { stored: filtered, parms: { Predictor: 15, Colors: 3, Columns: width + 1 } }, // wrong Columns
+      { stored: filtered, parms: { Predictor: 15, Columns: width } }, // Colors defaults to 1
+      { stored: filtered, parms: { Predictor: 15, Colors: 3, BitsPerComponent: 16, Columns: width } },
+      { stored: filtered.subarray(0, filtered.length - 7), parms: { Predictor: 15, Colors: 3, Columns: width } }, // truncated
+      { stored: filtered, parms: { Predictor: 7, Colors: 3, Columns: width } },
+      { stored: filtered, parms: [{ Predictor: 15, Colors: 3, Columns: width }, null] },
+    ];
+    for (const { stored, parms } of bad) {
+      const { seen, recompress } = recorder();
+      const input = await flatePdf(stored, width, height, false, parms);
+      const { bytes, imagesRecompressed } = await compressPdf(input, "recommended", recompress);
+      expect(seen).toEqual([]);
+      expect(imagesRecompressed).toBe(0);
+      expect(bytes.length).toBeLessThanOrEqual(input.length);
+    }
+  });
+
+  it("never returns something bigger when the recompressor gains nothing", async () => {
+    const [width, height] = [60, 40];
+    const parms = { Predictor: 15, Colors: 3, Columns: width };
+    const input = await flatePdf(pngFilter(pixels(width, height, 3), width * 3, 3), width, height, false, parms);
+    const big: Recompressor = async (image) => ({ bytes: new Uint8Array(input.length * 2), width: image.kind === "raw" ? image.width : 1, height });
+    const { bytes, imagesRecompressed } = await compressPdf(input, "strong", big);
+    expect(imagesRecompressed).toBe(0);
+    expect(bytes.length).toBeLessThanOrEqual(input.length);
   });
 });
