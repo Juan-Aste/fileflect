@@ -28,7 +28,7 @@ Caveats generales: los tiempos y la memoria del banco de Node (`rssDeltaMb`) son
 | PDF a PowerPoint (`pdf-to-powerpoint`) | bien (desde 22.9; antes regular) | Formato por página: 300 págs. de texto = **4,8 MB** de .pptx (antes 129 MB) y +278 MB de memoria (antes ~1,7 GB); tarda el doble (36,7 s contra 19,3 s). Falta el aviso de peso (22.10) |
 | Extraer imágenes de PDF (`extract-pdf-images`) | bien | Devuelve los JPG originales (3000×2000, sin recomprimir); sin imágenes, mensaje claro |
 | Escanear documento (`scan-document`) | bien (calidad sin medir) | Arma el PDF con las 3 fotos y falla claro con las 2 rotas; el enderezado fino no se midió |
-| Editar PDF, Firmar PDF, Rellenar formulario | sin medir | Hay unit tests y e2e; el banco no los cubre (22.17) |
+| Editar PDF, Firmar PDF, Rellenar formulario | bien (memoria alta con PDF de fotos pesadas) | Banco por interfaz (22.17): 31 de 31 salidas válidas con 11 PDF; 300 págs. en 2,6 s; guardan sin contraseña un PDF abierto con clave; con 56 MB de fotos Editar usa +1,4 GB (hallazgo 7) |
 | Proteger PDF (`protect-pdf`) | bien | Banco `pdfclave` (22.16): AES-256 (R=6) comprobado con qpdf nativo y pdf.js en los 5 PDF válidos, también con 100 MB (4,2 s) y 195 MB (8,0 s, el límite es 200 MB); mismo número de páginas y sin errores; PDF rotos → `fileDamaged` |
 | Desbloquear PDF (`unlock-pdf`) | bien | Banco `pdfclave`: AES-256, AES-128, RC4 de 40 bits y «solo permisos» quedan sin cifrado y sin errores; 100 MB en 1,7 s y 195 MB en 3,1 s; clave equivocada → `pdfWrongPassword`, PDF sin cifrar → `pdfNotProtected`, rotos → `fileDamaged` (todos errores limpios) |
 | PDF a Excel (`pdf-to-excel`) | **regular** | Banco `pdftablas` (22.16): tablas sin líneas, dos tablas en una página y un extracto de 2 páginas con encabezado repetido salen 100 % idénticas (31/31, 9/9 y 46/46 filas); pero si los títulos de columna están a la izquierda y los números alineados a la derecha, un movimiento con una celda vacía (Débito/Crédito) cae en la columna equivocada: 32/46 filas bien. Escaneo → `pdfIsScanned`, rotos → `fileDamaged`; 300 págs. en 1,3 s |
@@ -98,7 +98,7 @@ Ver hallazgo 1.
 - Lo que **no** se midió: el banco usa las esquinas que propone la página sin arrastrarlas, así que la calidad del enderezado y el contraste no están evaluados; las tres salidas son A4 apaisado (842×595), también las de fotos que pueden ser verticales: falta comprobar con una hoja vertical real si la página sale girada.
 
 ### Herramientas sin medir
-- Editar PDF, Firmar PDF, Rellenar formulario (`edit.test.ts`, `sign.test.ts`, `form.test.ts`, `tests/e2e/edit-pdf.spec.ts`, `sign-pdf.spec.ts`, `fill-pdf-form.spec.ts`): se necesita un banco por interfaz con PDF de formularios reales (XFA híbrido, firmas existentes, campos con fuentes no latinas).
+- Editar PDF, Firmar PDF, Rellenar formulario: medidos en la 22.17 (hallazgo 7). Sigue sin medirse con formularios reales (XFA híbrido, firmas ya existentes, campos con fuentes no latinas).
 - Proteger/Desbloquear (`password.test.ts`, `pdf-password.spec.ts`, `pdf-locked.spec.ts`): qpdf en WASM; falta medir tiempo y memoria con 100–200 MB (el tope es `PDF_PASSWORD_MAX_BYTES` = 200 MB) y con cifrado AES-256.
 - PDF a Excel (`tables.test.ts` con 3 PDF sintéticos): la calidad real (extractos bancarios, facturas, tablas sin líneas) no está medida. Es la herramienta con más riesgo de «mal» sin evidencia.
 - PDF a PDF/A (`/api/convert/pdfa`): para medirlo hay que levantar Gotenberg (ver `docs/eval/README.md`, sección Oficina).
@@ -107,7 +107,7 @@ Ver hallazgo 1.
 1. Medir Comprimir con PDF reales de cada tipo de imagen (CMYK, 1 bit, Flate con predictor, JBIG2) y comparar con qpdf/Ghostscript/MuPDF solo como referencia de lo posible (licencias: qpdf Apache-2.0 ya está; Ghostscript es AGPL, no entra).
 2. Decidir qué hacer con PDF a PowerPoint con PDF largos: avisar el peso estimado, bajar la resolución con muchas páginas o limitar páginas.
 3. Unificar el mensaje de PDF roto (`fileDamaged`) en Unir, Numerar, Marca de agua, Recortar, PDF a texto y PDF a PowerPoint: es un arreglo chico y de bajo riesgo en `src/lib/pdf/client.ts`.
-4. Armar el banco por interfaz de Editar, Firmar, Rellenar, Proteger, Desbloquear, PDF a Excel y PDF/A (este último con Gotenberg) para poder calificarlos.
+4. (Hecho en 22.16 y 22.17, salvo PDF/A) Armar el banco por interfaz de Editar, Firmar, Rellenar, Proteger, Desbloquear, PDF a Excel y PDF/A (este último con Gotenberg) para poder calificarlos.
 
 ## Hallazgos de la Fase 22.16 (PDF a Excel, Proteger y Desbloquear; 2026-12-12)
 
@@ -125,3 +125,16 @@ Bancos nuevos, ambos en Node con el motor real de cada herramienta: `npx vite-no
 - Desbloquear: cuatro tipos de cifrado hechos con el qpdf nativo (AES-256, AES-128, RC4 de 40 bits, solo permisos con clave de propietario) salen sin cifrado y sin errores; 95 MB en 1,7 s y 186 MB en 3,1 s.
 - Errores limpios (`ConversionError`): clave equivocada `pdfWrongPassword`, PDF sin cifrar `pdfNotProtected`, rotos `fileDamaged`.
 - Memoria: el pico medido en Node (RSS, orientativo y con mucho ruido por el recolector) fue +312 MB al proteger 185 MB y +635 MB al desbloquear 186 MB; en un navegador de celular podría no entrar. No se midió en el navegador ni en un dispositivo real (22.21).
+
+## Hallazgos de la Fase 22.17 (Editar, Firmar y Rellenar por interfaz; 2026-12-12)
+
+Familia nueva `pdf-editar` del banco en Chromium (`scripts/eval/families/pdfeditar.ts`): maneja la página como una persona (elige el archivo, espera el editor, pone un texto y un resaltado, dibuja la firma y toca la página, escribe en los campos, aprieta guardar y lee el archivo de la descarga). Comando: `npm run build` y `CHROME_PATH=/usr/bin/google-chrome npx vite-node --config vitest.config.ts scripts/eval/run-browser.ts pdf-editar` (~7 min). Resultados: `docs/eval/resultados/pdf-editar.json` (49 filas). Validadores independientes del motor: pdf.js (páginas, texto, imágenes dibujadas con su posición, valor de los campos, rotación) y `pdftoppm` (si el resaltado pintó píxeles que antes no estaban). 14 archivos: `document.pdf`, `document-images.pdf`, 1 página, escaneo, uno con la primera página girada, `form-sample.pdf`, XFA, un formulario generado de 30 págs. y 180 campos, 300 págs. de texto, 12 fotos (56 MB), uno con contraseña de apertura (AES-256, hecho con el qpdf nativo), dos rotos y uno vacío.
+
+### 7. Editar, Firmar y Rellenar: bien; una observación de memoria y una de contraseña
+- **Editar PDF** (texto + resaltado): 11 de 11 PDF válidos dan salida correcta (mismo número de páginas, texto agregado, texto original intacto, píxeles del resaltado cambiados); 1–6 s. 300 págs. en 2,6 s; formulario de 180 campos en 1,9 s. En modo «Organizar páginas» (girar la 1 y eliminar la 2) 5 de 5 correctos, también con las 300 págs. (2,1 s) y con la primera página ya girada (90° → 180°).
+- **Firmar PDF**: la firma dibujada, tocada en el 25 %/80 % de la página 1, queda a 25 %/80 % con 30 % de ancho en 11 de 11 PDF, incluida la página girada (la posición se mide sobre la página como se ve) y el escaneo.
+- **Rellenar formulario**: `form-sample.pdf` (8 campos) y el de 180 campos se rellenan en las dos variantes (editable y aplanado): primer y último campo correctos; el aplanado queda sin campos. Los PDF sin formulario, XFA, escaneo, 300 págs. y fotos muestran el mensaje claro «no tiene campos…» (con enlace a Editar PDF; el XFA tiene su mensaje propio). 3,3 s para 180 campos editable y 3,6 s aplanado.
+- **PDF con contraseña de apertura**: las tres herramientas piden la clave en la propia página, la abren y funcionan, pero **el archivo guardado sale sin contraseña** (se comprobó con pdf.js) y ningún texto de la página lo avisa (`lockedPdf` solo dice que la clave se usa en el dispositivo y no se guarda). Conviene un aviso («el PDF guardado ya no tendrá contraseña; usa Proteger PDF») o conservar el cifrado; lo decide el dueño.
+- **Memoria**: con el PDF de 12 fotos de 56 MB, Editar sube el pico de los procesos de Chromium en +1.377 MB (Firmar +909 MB; guardar tarda 4,5 s); con 300 págs. de texto +206 MB y con el formulario de 180 campos +142 MB. En un celular, un PDF de fotos pesadas puede no entrar: no se midió en el celular (22.21 lo cubre).
+- **Errores**: PDF cortado o sin estructura → «No se pudo leer este PDF. ¿Está dañado o protegido con contraseña?» en las tres herramientas; archivo vacío → «El archivo está vacío» (en la fila del archivo, no como alerta); sin cuelgues ni excepciones de la página.
+- No se midió: tocar con un dedo real en un celular (lo cubre `edit-pdf.spec.ts`), texto con tildes o chino en Editar (el banco usa un texto latino sin tildes), firma subida como foto, ni formularios reales con XFA híbrido, firmas existentes o fuentes no latinas.
