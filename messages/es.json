@@ -3905,7 +3905,8 @@
     "wordLink": "¿Necesitas editar el texto? Pasa el PDF a Word.",
     "quality": "Calidad de las imágenes",
     "standard": "Estándar (150 ppp)",
-    "high": "Alta (220 ppp, archivo más pesado)"
+    "high": "Alta (220 ppp, archivo más pesado)",
+    "sizeWarning": "Son {pages} páginas en total. Los archivos finales pueden pesar entre unos {min} MB (páginas de texto) y unos {max} MB (páginas con muchas fotos), y convertirlos puede tardar varios minutos y usar bastante memoria."
   },
   "TranscribeTool": {
     "whereNote": "Se transcribe en tu navegador con Whisper: el audio no sale de tu dispositivo.",

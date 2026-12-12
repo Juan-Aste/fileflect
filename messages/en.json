@@ -3905,7 +3905,8 @@
     "wordLink": "Need to edit the text? Convert the PDF to Word.",
     "quality": "Picture quality",
     "standard": "Standard (150 dpi)",
-    "high": "High (220 dpi, larger file)"
+    "high": "High (220 dpi, larger file)",
+    "sizeWarning": "That is {pages} pages in total. The final files may weigh from about {min} MB (text pages) to about {max} MB (pages full of photos) altogether, and converting them can take several minutes and use a lot of memory."
   },
   "TranscribeTool": {
     "whereNote": "Transcribed in your browser with Whisper: the audio never leaves your device.",

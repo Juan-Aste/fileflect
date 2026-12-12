@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { conversionSlug } from "@/config/conversion-pages";
 import { Link } from "@/i18n/navigation";
@@ -9,6 +9,7 @@ import { ConversionError, errorCode, unexpectedErrorCode } from "@/lib/convert-e
 import { quantizedPng } from "@/lib/image/png-indexed";
 import { choosePageFormat, PAGE_PALETTE_COLORS } from "@/lib/pdf/page-format";
 import { buildPptx, type SlideImage } from "@/lib/pdf/pptx";
+import { estimatePptxMb, PPTX_WARN_PAGES } from "@/lib/pdf/pptx-estimate";
 import { canvasToBlob, openPdf, renderPage } from "@/lib/pdf/render";
 import { trackTool } from "@/lib/stats-client";
 import ChoiceGroup from "./ChoiceGroup";
@@ -60,6 +61,31 @@ export default function PdfToPowerPointTool() {
   const tu = useTranslations("ToolUi");
   const locale = useLocale() as Locale;
   const [quality, setQuality] = useState<Quality>("standard");
+  const [picked, setPicked] = useState<File[]>([]);
+  const [pages, setPages] = useState(0);
+
+  // Count the pages of the picked files (cheap: nothing is rendered) to warn about the size of long decks.
+  useEffect(() => {
+    let cancelled = false;
+    setPages(0);
+    (async () => {
+      let total = 0;
+      for (const file of picked) {
+        try {
+          const doc = await openPdf(file);
+          total += doc.numPages;
+          void doc.loadingTask.destroy();
+        } catch {
+          // Damaged or locked: the run (or the unlock step) reports it.
+        }
+      }
+      if (!cancelled) setPages(total);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [picked]);
+  const estimate = pages >= PPTX_WARN_PAGES ? estimatePptxMb(pages, quality === "high") : null;
 
   return (
     <ToolShell
@@ -67,6 +93,7 @@ export default function PdfToPowerPointTool() {
       input={{ kind: "files", extensions: ["pdf"], multiple: true }}
       actionLabel={tt("action")}
       zipName="fileflect-pptx.zip"
+      onFilesChange={setPicked}
       filePreview={(file) => <PdfFilePreview file={file} name={file.name} />}
       options={
         <div className="flex flex-col gap-3">
@@ -79,6 +106,11 @@ export default function PdfToPowerPointTool() {
               {t("wordLink")}
             </Link>
           </p>
+          {estimate && (
+            <p role="status" className="rounded-xl bg-surface-2 px-3 py-2 text-sm">
+              {t("sizeWarning", { pages, min: estimate.min, max: estimate.max })}
+            </p>
+          )}
           <ChoiceGroup
             legend={t("quality")}
             value={quality}

@@ -5,6 +5,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { strFromU8, unzipSync } from "fflate";
+import { PDFDocument } from "pdf-lib";
 import { expect, fileOf, openWithFiles, runTool, test } from "./support";
 
 test.afterEach(({ serverCalls }) => {
@@ -14,6 +15,24 @@ test.afterEach(({ serverCalls }) => {
 const soffice = ["soffice", "libreoffice"].find((bin) => spawnSync(bin, ["--version"]).status === 0);
 
 test.describe("tool: pdf-to-powerpoint", () => {
+  test("long PDFs show an estimated size before converting; short ones do not", async ({ page }) => {
+    await openWithFiles(page, "/es/pdf-a-powerpoint", ["document.pdf"]);
+    await expect(page.getByAltText("Primera página de document.pdf")).toBeVisible();
+    await expect(page.getByText(/Los archivos finales pueden pesar/)).toHaveCount(0);
+
+    const doc = await PDFDocument.create();
+    for (let i = 0; i < 60; i++) doc.addPage([595, 842]).drawText(`Page ${i + 1}`, { x: 50, y: 700 });
+    const buffer = Buffer.from(await doc.save());
+    await page.locator('input[type="file"]').first().setInputFiles({ name: "long.pdf", mimeType: "application/pdf", buffer });
+    const warning = page.getByRole("status").filter({ hasText: "Son 63 páginas en total" });
+    await expect(warning).toBeVisible();
+    await expect(warning).toContainText("1 MB");
+    await expect(warning).toContainText("38 MB");
+    // The pages of all picked files add up; high quality weighs more (about 2x).
+    await page.getByText("Alta (220 ppp, archivo más pesado)").click();
+    await expect(warning).toContainText("81 MB");
+  });
+
   test("one picture slide per page, the size of the page @xb", async ({ page }) => {
     await openWithFiles(page, "/es/pdf-a-powerpoint", ["document.pdf"]);
     await expect(page.getByText("el texto no se puede editar")).toBeVisible();

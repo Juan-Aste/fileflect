@@ -3905,7 +3905,8 @@
     "wordLink": "需要编辑文字？把 PDF 转为 Word。",
     "quality": "图片质量",
     "standard": "标准（150 dpi）",
-    "high": "高（220 dpi，文件更大）"
+    "high": "高（220 dpi，文件更大）",
+    "sizeWarning": "共 {pages} 页。生成的文件总大小可能在约 {min} MB（纯文字页面）到约 {max} MB（满是照片的页面）之间，转换可能需要几分钟，并占用较多内存。"
   },
   "TranscribeTool": {
     "whereNote": "使用 Whisper 在你的浏览器中转写：音频不会离开你的设备。",

@@ -3905,7 +3905,8 @@
     "wordLink": "Besoin de modifier le texte ? Convertissez le PDF en Word.",
     "quality": "Qualité des images",
     "standard": "Standard (150 ppp)",
-    "high": "Haute (220 ppp, fichier plus lourd)"
+    "high": "Haute (220 ppp, fichier plus lourd)",
+    "sizeWarning": "Cela fait {pages} pages au total. Les fichiers finaux peuvent peser d'environ {min} Mo (pages de texte) à environ {max} Mo (pages pleines de photos) en tout, et la conversion peut prendre plusieurs minutes et utiliser beaucoup de mémoire."
   },
   "TranscribeTool": {
     "whereNote": "Transcription dans votre navigateur avec Whisper : l’audio ne quitte pas votre appareil.",
