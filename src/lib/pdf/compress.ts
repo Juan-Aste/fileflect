@@ -1,7 +1,7 @@
 // PDF compression by re-encoding embedded photos: the usual reason a PDF is
 // heavy is a few full-resolution camera images. Text and vectors are kept.
 import { unzlibSync } from "fflate";
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNull, PDFNumber, PDFRawStream, type PDFObject } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNull, PDFNumber, PDFRawStream, PDFRef, type PDFObject } from "pdf-lib";
 import { ConversionError } from "@/lib/convert-error";
 
 export type CompressionLevel = "low" | "recommended" | "strong";
@@ -153,6 +153,62 @@ export function sourceImage(doc: PDFDocument, stream: PDFRawStream): SourceImage
   return data ? { kind: "raw", data, width, height, gray: comps === 1 } : null;
 }
 
+const imageKey = (stream: PDFRawStream) => {
+  // The dictionary text includes references (e.g. /SMask 7 0 R), so two images only match once their masks have merged.
+  const c = stream.contents;
+  let h = 2166136261;
+  for (let i = 0; i < c.length; i++) h = Math.imul(h ^ c[i]!, 16777619);
+  return `${c.length}:${h >>> 0}:${stream.dict.toString()}`;
+};
+
+const sameBytes = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+/** Replaces every reference to a duplicate by its first copy and drops the duplicates. */
+function remap(doc: PDFDocument, map: Map<PDFRef, PDFRef>) {
+  const fix = (obj: PDFObject | undefined): void => {
+    if (obj instanceof PDFDict || obj instanceof PDFRawStream) {
+      const dict = obj instanceof PDFRawStream ? obj.dict : obj;
+      for (const [key, value] of dict.entries()) {
+        if (value instanceof PDFRef) {
+          const to = map.get(value);
+          if (to) dict.set(key, to);
+        } else fix(value);
+      }
+    } else if (obj instanceof PDFArray) {
+      for (let i = 0; i < obj.size(); i++) {
+        const value = obj.get(i);
+        if (value instanceof PDFRef) {
+          const to = map.get(value);
+          if (to) obj.set(i, to);
+        } else fix(value);
+      }
+    }
+  };
+  for (const [, obj] of doc.context.enumerateIndirectObjects()) fix(obj);
+  for (const ref of map.keys()) doc.context.delete(ref);
+}
+
+/** Merges image streams with identical bytes and dictionary (same file merged several times, repeated logos). */
+export function dedupeImages(doc: PDFDocument): number {
+  let removed = 0;
+  for (let round = 0; round < 6; round++) {
+    const seen = new Map<string, [PDFRef, PDFRawStream][]>();
+    const map = new Map<PDFRef, PDFRef>();
+    for (const [ref, obj] of doc.context.enumerateIndirectObjects()) {
+      if (!(obj instanceof PDFRawStream) || name(obj.dict, "Subtype") !== "/Image") continue;
+      const key = imageKey(obj);
+      const group = seen.get(key) ?? [];
+      const first = group.find(([, other]) => sameBytes(other.contents, obj.contents));
+      if (first) map.set(ref, first[0]);
+      else seen.set(key, [...group, [ref, obj]]);
+    }
+    if (!map.size) break;
+    remap(doc, map);
+    removed += map.size;
+  }
+  return removed;
+}
+
 export interface CompressResult {
   bytes: Uint8Array;
   imagesRecompressed: number;
@@ -199,6 +255,7 @@ export async function compressPdf(
     onProgress?.((i + 1) / (streams.length || 1));
   }
 
+  dedupeImages(doc);
   const bytes = await doc.save({ useObjectStreams: true });
   // Never hand back something bigger than what the user gave us.
   return bytes.length < input.length ? { bytes, imagesRecompressed } : { bytes: input, imagesRecompressed: 0 };

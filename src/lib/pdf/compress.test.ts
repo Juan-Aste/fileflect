@@ -2,7 +2,7 @@ import { zlibSync } from "fflate";
 import { PDFDict, PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { compressPdf, unPngPredictor, unTiffPredictor, type Recompressor, type SourceImage } from "./compress";
+import { compressPdf, dedupeImages, unPngPredictor, unTiffPredictor, type Recompressor, type SourceImage } from "./compress";
 
 async function pdfWithImages() {
   const doc = await PDFDocument.create();
@@ -241,5 +241,59 @@ describe("compressPdf with Flate predictors", () => {
     const { bytes, imagesRecompressed } = await compressPdf(input, "strong", big);
     expect(imagesRecompressed).toBe(0);
     expect(bytes.length).toBeLessThanOrEqual(input.length);
+  });
+});
+
+describe("duplicate images", () => {
+  async function merged(times: number) {
+    const src = await pdfWithImages();
+    const out = await PDFDocument.create();
+    for (let i = 0; i < times; i++) {
+      const doc = await PDFDocument.load(src);
+      for (const page of await out.copyPages(doc, doc.getPageIndices())) out.addPage(page);
+    }
+    return out.save();
+  }
+
+  it("keeps a single copy of identical images and every page still points to one", async () => {
+    const input = await merged(10);
+    expect((await images(input)).length).toBe(20);
+    const doc = await PDFDocument.load(input);
+    expect(dedupeImages(doc)).toBe(18);
+    const out = await PDFDocument.load(await doc.save({ useObjectStreams: true }));
+    expect(out.getPageCount()).toBe(10);
+    expect((await images(await out.save())).length).toBe(2);
+    for (const page of out.getPages()) {
+      const xobjects = page.node.Resources()!.lookup(PDFName.of("XObject"), PDFDict);
+      expect(xobjects.keys().length).toBe(2);
+      for (const key of xobjects.keys()) expect(xobjects.lookup(key)).toBeInstanceOf(PDFRawStream);
+    }
+  });
+
+  it("makes the merged file much smaller and never bigger than the input", async () => {
+    const input = await merged(10);
+    const { bytes } = await compressPdf(input, "recommended", async () => null);
+    expect(bytes.length).toBeLessThan(input.length * 0.3);
+    expect((await images(bytes)).length).toBe(2);
+  });
+
+  it("does not merge images that only look alike", async () => {
+    const doc = await PDFDocument.load(await pdfWithImages());
+    const [a] = doc.context.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFRawStream && o.dict.get(PDFName.of("Subtype"))?.toString() === "/Image");
+    const copy = PDFRawStream.of(a![1] instanceof PDFRawStream ? a![1].dict.clone(doc.context) : (undefined as never), new Uint8Array((a![1] as PDFRawStream).contents).map((v, i) => (i === 10 ? v ^ 1 : v)));
+    doc.context.register(copy);
+    expect(dedupeImages(doc)).toBe(0);
+  });
+
+  it("merges soft masks first so the images that use them can merge too", async () => {
+    const doc = await PDFDocument.create();
+    const px = await sharp({ create: { width: 40, height: 40, channels: 4, background: { r: 200, g: 30, b: 30, alpha: 0.5 } } }).png().toBuffer();
+    const img = await doc.embedPng(px);
+    doc.addPage([100, 100]).drawImage(img, { x: 0, y: 0, width: 50, height: 50 });
+    const dup = await doc.embedPng(px);
+    doc.addPage([100, 100]).drawImage(dup, { x: 0, y: 0, width: 50, height: 50 });
+    expect((await images(await doc.save())).length).toBe(4);
+    expect(dedupeImages(doc)).toBe(2);
+    expect((await images(await doc.save())).length).toBe(2);
   });
 });
