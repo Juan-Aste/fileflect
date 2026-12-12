@@ -4670,3 +4670,10 @@ FASE 20 TERMINADA
 - Tests: 17/17 en `compress.test.ts` (4 nuevos: páginas apuntan a una sola copia, tamaño, no une casi iguales, máscaras); lint OK. `tables.test.ts` falla solo por el xlsx local. CI `check` en verde (1 corrida). Sin build/e2e: no cambió ninguna pantalla.
 - Revisión Opus: sin errores; corregí un comentario y una línea inútil. Nota: `imagesRecompressed` no cuenta duplicados (no se muestra en la UI).
 - `pdf.md` y `alternativas.md` actualizados (sigue «regular»). Duración ~40 min. Siguiente: 22.13.
+
+## 2026-12-12: Fase 22.13 (Sonnet)
+- Comprimir video: el bitrate del codificador pasa a `min(preset de mediabunny, k × bitrate original × píxeles de salida/origen × eficiencia de códec salida/origen)`, k = 0,8/0,5/0,3 y piso 150 kbps (`cappedVideoBitrate`, `src/lib/video/options.ts`; `convert.ts` mide con `computePacketStats(100)`). Con bitrate desconocido o preset menor, sigue el preset.
+- Banco `video` vuelto a correr en Chromium: ninguna salida de Comprimir es mayor que la entrada (`large-1080p-30s` 48,6 → 5,6 MB; clips chicos devuelven el original por 22.3). `audio-video.md` actualizado: pasa a «regular → bien cuando se mida un video real».
+- Tests: 16/16 en `src/lib/video`; lint OK, build OK. CI `check` en verde (1 corrida).
+- Revisión Opus: preset replicado bien; marcó que ignoraba el cambio de códec (corregido) y que pasar bitrate cambia de control por cuantizador a bitrate (comentado). No corregí: el muestreo usa los primeros 100 paquetes, no el recorte.
+- Pendiente: medir un video real con licencia libre (el entorno no puede bajarlo; 22.21 lo cubre en el celular). Duración ~45 min. Siguiente: 22.14.

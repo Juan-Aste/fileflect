@@ -775,7 +775,7 @@ Base: `docs/eval/informe-fase21.md`, sección 4. El detalle de cada tarea (archi
 - [x] 22.10 [sonnet] (hecha 2026-12-12: `src/lib/pdf/pptx-estimate.ts` + aviso en `PdfToPowerPointTool.tsx` desde 50 páginas, textos ×5, `pptx-estimate.test.ts` y e2e; la memoria ya estaba medida en 22.9: +1.746 → +278 MB, los canvas ya se liberaban por página) PDF a PowerPoint: aviso de peso y memoria (22.10).
 - [x] 22.11 [opus] (hecha 2026-12-12: `src/lib/pdf/compress.ts` deshace predictores PNG y TIFF (`unPngPredictor`, `unTiffPredictor`), 10 tests nuevos en `compress.test.ts`; `predictor-photo.pdf` 100 % → 3 %) Comprimir PDF: Flate con predictor PNG (22.11).
 - [x] 22.12 [sonnet] (hecha 2026-12-12: `dedupeImages` en `src/lib/pdf/compress.ts`, 4 tests nuevos en `compress.test.ts`; `document-images.pdf` ×10 30 % → 5 %) Comprimir PDF: imágenes repetidas (22.12).
-- [ ] 22.13 [sonnet] Comprimir video: tope de bitrate según el original (22.13).
+- [x] 22.13 [sonnet] (hecha 2026-12-12: `cappedVideoBitrate` en `src/lib/video/options.ts` + `convert.ts`, tope = min(preset, k × bitrate original × píxeles × razón de códec), tests en `options.test.ts`; falta medir un video real de baja tasa) Comprimir video: tope de bitrate según el original (22.13).
 
 ### Bloque C: medir lo que se puede medir acá
 - [ ] 22.14 [sonnet] Banco de ffmpeg.wasm (22.14).
