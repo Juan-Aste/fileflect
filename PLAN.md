@@ -779,7 +779,7 @@ Base: `docs/eval/informe-fase21.md`, sección 4. El detalle de cada tarea (archi
 
 ### Bloque C: medir lo que se puede medir acá
 - [x] 22.14 [sonnet] (hecha 2026-12-12: familia `formatos-viejos` en `scripts/eval/families/audiovideo.ts` y `run-browser.ts`, `resultados/formatos-viejos.json`, `audio-video.md` hallazgos 6 y 8; formatos viejos «bien», salvo «Extraer audio» en modo original) Banco de ffmpeg.wasm (22.14).
-- [ ] 22.15 [sonnet] Banco de PDF → Word (22.15).
+- [x] 22.15 [sonnet] (hecha 2026-12-12: familia `pdfword` en `scripts/eval/families/pdfword.ts`, `resultados/pdfword.json`, 3 PDF generados en `tests/fixtures/eval/pdfword/`; PDF → Word «regular»: pierde tablas, mezcla columnas y descarta imágenes) Banco de PDF → Word (22.15).
 - [ ] 22.16 [sonnet] Banco de PDF a Excel, Proteger y Desbloquear (22.16).
 - [ ] 22.17 [sonnet] Banco por interfaz de Editar, Firmar y Rellenar (22.17).
 - [ ] 22.18 [sonnet] Arreglos del banco (22.18).

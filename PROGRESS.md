@@ -4683,3 +4683,9 @@ FASE 20 TERMINADA
 - Resultado: todo lo que pasa por ffmpeg.wasm sale válido. Convertir a MP4 3–4 s por clip de 6 s; AVI de 60 MB → MP4 de 22 MB en 54 s con +564 MB; recorte y audio → MP3 bien. `audio-video.md`: formatos viejos pasan de «sin medir» a «bien (con una reserva)».
 - Hallazgo: «Extraer audio» con la opción por defecto (Original) falla en WMV/MPG/AVI/FLV (`copyAudioTrack` no usa el rescate de ffmpeg.wasm); con MP3 anda. Agregada la tarea 22.18b [sonnet] para arreglarlo.
 - Solo scripts y docs: sin build/e2e ni revisión Opus. Lint OK. CI `check` en verde (1 corrida). Duración ~45 min. Siguiente: 22.15.
+
+## 2026-12-12: Fase 22.15 (Sonnet)
+- Banco nuevo `pdfword` (`scripts/eval/families/pdfword.ts`, registrado en `node.ts`; `npx vite-node --config vitest.config.ts scripts/eval/run.ts pdfword`): corre `pdfToDocx` en Node sobre PDF de dos columnas, tabla e imágenes (generados y guardados en `tests/fixtures/eval/pdfword/`), `document.pdf`, `scan.pdf` y 300 páginas; abre el .docx con JSZip. Resultados en `docs/eval/resultados/pdfword.json`.
+- Resultado: 100 % de las palabras en todos los casos (300 págs. en 1,2 s); pero las dos columnas salen mezcladas línea a línea, las 21 filas de la tabla quedan en un solo párrafo y las 3 fotos no pasan al Word (0 imágenes). El escaneo da `pdfHasNoText`.
+- `documentos.md`: PDF → Word pasa de «sin medir» a «regular» (hallazgo 4 reescrito). No agregué tareas de arreglo: quedan para que el dueño decida (columnas con `text-layout.ts`, tablas de `docx`, imágenes).
+- Solo scripts, fixtures y docs: sin build/e2e ni revisión Opus. Lint OK; typecheck solo con los errores conocidos de xlsx local. CI `check` en verde (1 corrida). Duración ~30 min. Siguiente: 22.16.
