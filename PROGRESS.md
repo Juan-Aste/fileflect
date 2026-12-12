@@ -4700,3 +4700,9 @@ FASE 20 TERMINADA
 - Resultado: 31 de 31 salidas válidas, 49 filas; 300 págs. en ~2 s; las tres herramientas pasan a «bien» en `pdf.md` (hallazgo 7). Los PDF sin formulario, XFA, rotos y vacío dan mensajes claros, sin cuelgues.
 - Para el dueño: (1) con un PDF con contraseña de apertura las tres herramientas lo abren pidiendo la clave, pero el archivo guardado sale **sin contraseña** y la página no lo avisa; (2) Editar con 56 MB de fotos usa +1,4 GB (celular: 22.21). No agregué tareas de arreglo.
 - Solo scripts y docs: sin build/e2e ni revisión Opus. Lint OK. CI `check` en verde (1 corrida). Duración ~45 min. Siguiente: 22.18.
+
+## 2026-12-12: Fase 22.18 (Sonnet)
+- Banco: `text-diff` imprime `+added −removed ~changed` y valida contra un parche conocido (corto) y con `applyPatch` (20.000 líneas); fixture `rare-table-root.json` cubre JSON → TOML (ida y vuelta con `smol-toml`, además CSV/YAML/XML); caso `json-to-excel` + fixtures JSON en `hojas.ts` (no corrido acá: el entorno no tiene SheetJS 0.20.3; lo cubrirá `eval-prod`/dueño).
+- Punto 15 cerrado: `scripts/eval/empty-files.ts` abre Comprimir imagen, Redimensionar imagen, Crear EPUB e Imagen a texto con un archivo de 0 bytes: las 4 muestran «El archivo está vacío.» (capturas `docs/eval/capturas/vacio-*.png`, `resultados/archivos-vacios.json`). Era una limitación del banco, no un fallo de la página.
+- `datos.json` y `utilidades.json` regenerados; `datos-y-otros.md`, `imagenes.md`, `documentos.md` y `README.md` actualizados. Calificaciones sin cambios.
+- Solo scripts y docs: sin e2e ni revisión Opus; lint OK. CI `check` en verde (1 corrida). Duración ~50 min. Siguiente: 22.18b.
