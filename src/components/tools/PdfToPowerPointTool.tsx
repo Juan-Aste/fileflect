@@ -6,6 +6,8 @@ import { conversionSlug } from "@/config/conversion-pages";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { ConversionError, errorCode, unexpectedErrorCode } from "@/lib/convert-error";
+import { quantizedPng } from "@/lib/image/png-indexed";
+import { choosePageFormat, PAGE_PALETTE_COLORS } from "@/lib/pdf/page-format";
 import { buildPptx, type SlideImage } from "@/lib/pdf/pptx";
 import { canvasToBlob, openPdf, renderPage } from "@/lib/pdf/render";
 import { trackTool } from "@/lib/stats-client";
@@ -20,6 +22,21 @@ type Quality = "standard" | "high";
 const DPI: Record<Quality, number> = { standard: 150, high: 220 };
 const PPTX_MIME =
   "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+/** JPEG quality for pages with photos or gradients (phase 22.9: q0.9 doubled the size for no visible gain). */
+const JPEG_QUALITY = 0.78;
+
+/**
+ * A rendered page as the slide's picture: pages of few colors (text, flat
+ * drawings) as a 16-color palette PNG, the rest as JPEG.
+ */
+async function slidePicture(canvas: HTMLCanvasElement): Promise<{ data: Uint8Array; format: "png" | "jpeg" }> {
+  const image = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+  if (choosePageFormat(image) === "png")
+    return { data: new Uint8Array(await quantizedPng(image, PAGE_PALETTE_COLORS)), format: "png" };
+  const blob = await canvasToBlob(canvas, "image/jpeg", JPEG_QUALITY);
+  return { data: new Uint8Array(await blob.arrayBuffer()), format: "jpeg" };
+}
 
 const deckName = (name: string) =>
   `${name.replace(/\.pdf$/i, "") || "presentation"}.pptx`;
@@ -102,15 +119,11 @@ export default function PdfToPowerPointTool() {
                       scale: DPI[quality] / 72,
                       maxSide: 4000,
                     });
-                    const jpeg = new Uint8Array(
-                      await (
-                        await canvasToBlob(canvas, "image/jpeg", 0.9)
-                      ).arrayBuffer(),
-                    );
+                    const picture = await slidePicture(canvas);
                     // Free the bitmap right away: long PDFs would otherwise pile up.
                     if (gallery.length < GALLERY_LIMIT) gallery.push({ blob: await slideThumb(canvas), alt: files.length > 1 ? `${deckName(file.name)} · ${tu("pageLabel", { n: i + 1 })}` : tu("pageLabel", { n: i + 1 }) });
                     canvas.width = canvas.height = 0;
-                    slides.push({ jpeg, width, height });
+                    slides.push({ ...picture, width, height });
                     onProgress((f + (i + 1) / doc.numPages) / files.length);
                   }
                   return buildPptx(slides, {

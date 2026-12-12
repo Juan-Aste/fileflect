@@ -27,7 +27,13 @@ test.describe("tool: pdf-to-powerpoint", () => {
     expect(slides).toHaveLength(3);
     // document.pdf is A4: 595×842 pt.
     expect(strFromU8(files["ppt/presentation.xml"]!)).toContain('<p:sldSz cx="7556500" cy="10693400"/>');
-    for (let i = 1; i <= 3; i++) expect(files[`ppt/media/image${i}.jpeg`]!.length).toBeGreaterThan(5000);
+    // Text pages go as palette PNGs (phase 22.9): small, but a real picture each.
+    for (let i = 1; i <= 3; i++) {
+      const png = files[`ppt/media/image${i}.png`]!;
+      expect(png.length).toBeGreaterThan(2000);
+      expect(png[25], "palette PNG").toBe(3);
+    }
+    expect(strFromU8(files["[Content_Types].xml"]!)).toContain('<Default Extension="png" ContentType="image/png"/>');
 
     if (!soffice) return;
     const dir = mkdtempSync(join(tmpdir(), "pptx-e2e-"));
