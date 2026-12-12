@@ -1,6 +1,7 @@
 // Utilities family: QR codes, text diff, text statistics, passwords, colors.
 import { ConversionError } from "@/lib/convert-error";
 import { qrMatrix, qrSvg } from "@/lib/qr/qr";
+import { applyPatch } from "diff";
 import { diffLines, diffStats, unifiedPatch } from "@/lib/text/diff";
 import { textStats } from "@/lib/text/count";
 import { generatePasswords } from "@/lib/text/password";
@@ -49,7 +50,31 @@ export const utilityCases: Case[] = [
       const result = diffLines(a, b, { mode: "line", locale: "es" });
       const stats = diffStats(result);
       const patch = unifiedPatch(a, b);
-      return { output: enc(patch), validate: async () => ({ valid: patch.includes("@@"), detail: `+${stats.added} −${stats.removed} líneas` }) };
+      return {
+        output: enc(patch),
+        validate: async () => {
+          const detail = `+${stats.added} −${stats.removed} ~${stats.changed} líneas`;
+          if (f.name === "short.txt") {
+            // Known case: one line changed in place, so the counts and the patch are fixed.
+            const expected = [
+              "===================================================================",
+              "--- original.txt",
+              "+++ new.txt",
+              "@@ -1,2 +1,2 @@",
+              "-Hola, mundo. Esta es una prueba.",
+              "+Hola, Argentina. Esta es una prueba.",
+              " Segunda línea.",
+              "\\ No newline at end of file",
+              "",
+            ].join("\n");
+            const known = patch === expected && stats.changed === 1 && stats.added === 0 && stats.removed === 0;
+            return { valid: known, detail: `${detail}; ${known ? "el parche coincide con el esperado" : "el parche NO coincide con el esperado"}` };
+          }
+          // Large case: the patch must rebuild the new text from the old one.
+          const rebuilt = applyPatch(a, patch);
+          return { valid: patch.includes("@@") && rebuilt === b, detail: `${detail}; ${rebuilt === b ? "aplicar el parche al original da el texto nuevo" : "el parche no reconstruye el texto nuevo"}` };
+        },
+      };
     },
   },
   {

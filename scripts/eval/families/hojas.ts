@@ -32,6 +32,8 @@ export async function sheetFixtures(): Promise<EvalFixture[]> {
     { kind: "large", name: "large-200k-rows.xlsx", note: "200.000 filas × 5 columnas (~8 MB)", bytes: bookBytes({ Datos: [header, ...rows(200_000)] }, "xlsx"), source: "generated" },
     { kind: "rare", name: "rare-multisheet.xlsx", note: "4 hojas: una con ñ, una vacía, nombre largo", bytes: multi, source: "generated" },
     fromRepo("rare", "table-excel.csv", "CSV exportado por Excel (; y coma decimal)", join(SHARED, "table-excel.csv")),
+    fromRepo("common", "data.json", "JSON: lista de objetos con anidados, null y comillas", join(SHARED, "data.json")),
+    { kind: "rare", name: "rare-json-sheets.json", note: "JSON de hojas: un objeto con una lista de filas por hoja", bytes: new TextEncoder().encode(JSON.stringify({ Ventas: [{ id: 1, mes: "enero", total: 10.5 }, { id: 2, mes: "febrero", total: 20 }], "Año 2025": [{ x: "ñ" }] })), source: "generated" },
     fromRepo("broken", "broken-truncated.xlsx", "XLSX cortado a 3 KB", truncatedPath),
     fromRepo("broken", "broken-garbage.xls", "texto que no es una planilla, con extensión .xls", garbagePath),
   ];
@@ -39,9 +41,12 @@ export async function sheetFixtures(): Promise<EvalFixture[]> {
 
 const countSheets = (bytes: Uint8Array, type: "array") => XLSX.read(bytes, { type }).SheetNames.length;
 
+const isJson = (f: EvalFixture) => f.name.endsWith(".json");
+
 function convertCase(tool: string, to: SheetTarget, extra: Partial<SheetOptions> = {}): Case {
   return {
     tool,
+    applies: (f) => !isJson(f),
     async run(f) {
       const files = convertSpreadsheet(f.bytes, f.name, { to, sheets: "first", delimiter: ",", bom: false, ...extra });
       const output = files.map((x) => x.bytes);
@@ -76,7 +81,28 @@ export const sheetCases: Case[] = [
   convertCase("sheet-to-xlsx", "xlsx"),
   convertCase("sheet-to-ods", "ods"),
   {
+    // JSON → Excel: the same engine reads a .json and writes the book; the result must open and keep the rows.
+    tool: "json-to-excel",
+    applies: isJson,
+    async run(f) {
+      const files = convertSpreadsheet(f.bytes, f.name, { to: "xlsx", sheets: "first", delimiter: ",", bom: false });
+      return {
+        output: files.map((x) => x.bytes),
+        async validate(): Promise<Validation> {
+          const book = XLSX.read(files[0]!.bytes, { type: "array" });
+          const first = book.Sheets[book.SheetNames[0]!]!;
+          const got = XLSX.utils.sheet_to_json(first, { header: 1 }).length - 1;
+          const source = JSON.parse(new TextDecoder().decode(f.bytes)) as unknown;
+          const list = Array.isArray(source) ? source : Object.values(source as Record<string, unknown>)[0];
+          const expected = Array.isArray(list) ? list.length : 0;
+          return { valid: book.SheetNames.length >= 1 && got === expected, detail: `${book.SheetNames.length} hojas, ${got} filas de datos en la primera (esperadas ${expected})` };
+        },
+      };
+    },
+  },
+  {
     tool: "sheet-list-and-preview",
+    applies: (f) => !isJson(f),
     async run(f) {
       const list = listSheets(f.bytes, f.name);
       const preview = previewTable(f.bytes, f.name);

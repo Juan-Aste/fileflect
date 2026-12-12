@@ -1,0 +1,57 @@
+{
+  "generated": "2026-12-12",
+  "rows": [
+    {
+      "tool": "compress-image",
+      "path": "/es/comprimir-imagen",
+      "file": "empty.png",
+      "showsEmptyNotice": true,
+      "alerts": [
+        "empty.png: El archivo está vacío."
+      ],
+      "buttons": [
+        "Buscar",
+        "Sistema"
+      ]
+    },
+    {
+      "tool": "resize-image",
+      "path": "/es/redimensionar-imagen",
+      "file": "empty.png",
+      "showsEmptyNotice": true,
+      "alerts": [
+        "empty.png: El archivo está vacío."
+      ],
+      "buttons": [
+        "Buscar",
+        "Sistema"
+      ]
+    },
+    {
+      "tool": "create-epub",
+      "path": "/es/crear-epub",
+      "file": "empty.md",
+      "showsEmptyNotice": true,
+      "alerts": [
+        "empty.md: El archivo está vacío."
+      ],
+      "buttons": [
+        "Buscar",
+        "Sistema"
+      ]
+    },
+    {
+      "tool": "image-to-text",
+      "path": "/es/imagen-a-texto",
+      "file": "empty.png",
+      "showsEmptyNotice": true,
+      "alerts": [
+        "empty.png: El archivo está vacío."
+      ],
+      "buttons": [
+        "Buscar",
+        "Sistema"
+      ]
+    }
+  ]
+}

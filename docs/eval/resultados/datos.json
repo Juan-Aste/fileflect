@@ -10,7 +10,7 @@
       "outcome": "ok",
       "ms": 0,
       "outputBytes": 586,
-      "rssDeltaMb": 0.1,
+      "rssDeltaMb": 0,
       "validation": {
         "valid": true,
         "detail": "575 caracteres"
@@ -36,7 +36,7 @@
       "kind": "common",
       "inputBytes": 586,
       "outcome": "ok",
-      "ms": 1,
+      "ms": 0,
       "outputBytes": 201,
       "rssDeltaMb": 0,
       "validation": {
@@ -50,9 +50,9 @@
       "kind": "common",
       "inputBytes": 586,
       "outcome": "ok",
-      "ms": 12,
+      "ms": 9,
       "outputBytes": 384,
-      "rssDeltaMb": 0.6,
+      "rssDeltaMb": 0.4,
       "validation": {
         "valid": true,
         "detail": "373 caracteres"
@@ -105,7 +105,7 @@
       "outcome": "ok",
       "ms": 2,
       "outputBytes": 168,
-      "rssDeltaMb": 0.1,
+      "rssDeltaMb": 0,
       "validation": {
         "valid": true,
         "detail": "168 caracteres, 2 documentos"
@@ -119,7 +119,7 @@
       "outcome": "ok",
       "ms": 1,
       "outputBytes": 270,
-      "rssDeltaMb": 0.1,
+      "rssDeltaMb": 0,
       "validation": {
         "valid": true,
         "detail": "270 caracteres, 2 documento(s)"
@@ -133,7 +133,7 @@
       "outcome": "ok",
       "ms": 2,
       "outputBytes": 275,
-      "rssDeltaMb": 0.5,
+      "rssDeltaMb": 0.4,
       "validation": {
         "valid": true,
         "detail": "275 caracteres"
@@ -145,9 +145,9 @@
       "kind": "common",
       "inputBytes": 278,
       "outcome": "ok",
-      "ms": 8,
+      "ms": 3,
       "outputBytes": 278,
-      "rssDeltaMb": 0,
+      "rssDeltaMb": 0.1,
       "validation": {
         "valid": true,
         "detail": "276 caracteres"
@@ -173,9 +173,9 @@
       "kind": "large",
       "inputBytes": 15542611,
       "outcome": "ok",
-      "ms": 245,
+      "ms": 197,
       "outputBytes": 24342613,
-      "rssDeltaMb": 104.5,
+      "rssDeltaMb": 106.2,
       "validation": {
         "valid": true,
         "detail": "24242613 caracteres"
@@ -187,9 +187,9 @@
       "kind": "large",
       "inputBytes": 15542611,
       "outcome": "ok",
-      "ms": 434,
+      "ms": 348,
       "outputBytes": 24342613,
-      "rssDeltaMb": 111.8,
+      "rssDeltaMb": 124.8,
       "validation": {
         "valid": true,
         "detail": "24242613 caracteres"
@@ -201,9 +201,9 @@
       "kind": "large",
       "inputBytes": 15542611,
       "outcome": "ok",
-      "ms": 552,
+      "ms": 492,
       "outputBytes": 7142677,
-      "rssDeltaMb": 154.7,
+      "rssDeltaMb": 46,
       "validation": {
         "valid": true,
         "detail": "100000 filas, 9 columnas"
@@ -215,9 +215,9 @@
       "kind": "large",
       "inputBytes": 15542611,
       "outcome": "ok",
-      "ms": 17861,
+      "ms": 13967,
       "outputBytes": 16242610,
-      "rssDeltaMb": 172.3,
+      "rssDeltaMb": 366,
       "validation": {
         "valid": true,
         "detail": "16142610 caracteres"
@@ -229,9 +229,9 @@
       "kind": "large",
       "inputBytes": 15542611,
       "outcome": "ok",
-      "ms": 1416,
+      "ms": 1112,
       "outputBytes": 27742664,
-      "rssDeltaMb": 149.9,
+      "rssDeltaMb": 160.2,
       "validation": {
         "valid": true,
         "detail": "27642664 caracteres"
@@ -243,9 +243,9 @@
       "kind": "large",
       "inputBytes": 4692629,
       "outcome": "ok",
-      "ms": 242,
+      "ms": 177,
       "outputBytes": 10992613,
-      "rssDeltaMb": 61.8,
+      "rssDeltaMb": 32.5,
       "validation": {
         "valid": true,
         "detail": "100000 registros (el CSV tiene 100000 filas de datos)"
@@ -259,7 +259,7 @@
       "outcome": "ok",
       "ms": 1,
       "outputBytes": 73229,
-      "rssDeltaMb": 0.4,
+      "rssDeltaMb": 0.3,
       "validation": {
         "valid": true,
         "detail": "73224 caracteres"
@@ -273,7 +273,7 @@
       "outcome": "ok",
       "ms": 1,
       "outputBytes": 73229,
-      "rssDeltaMb": 0.3,
+      "rssDeltaMb": 0.4,
       "validation": {
         "valid": true,
         "detail": "73224 caracteres"
@@ -287,7 +287,7 @@
       "outcome": "error",
       "error": "ConversionError: invalidData",
       "cleanError": true,
-      "ms": 1,
+      "ms": 0,
       "rssDeltaMb": 0
     },
     {
@@ -296,7 +296,7 @@
       "kind": "rare",
       "inputBytes": 3302,
       "outcome": "ok",
-      "ms": 17,
+      "ms": 10,
       "outputBytes": 48297,
       "rssDeltaMb": 0,
       "validation": {
@@ -310,9 +310,9 @@
       "kind": "rare",
       "inputBytes": 3302,
       "outcome": "ok",
-      "ms": 11,
+      "ms": 10,
       "outputBytes": 74639,
-      "rssDeltaMb": 7.4,
+      "rssDeltaMb": 7.1,
       "validation": {
         "valid": true,
         "detail": "74634 caracteres"
@@ -358,6 +358,90 @@
       "validation": {
         "valid": true,
         "detail": "172 caracteres, 2 raíces"
+      }
+    },
+    {
+      "tool": "json-formatter",
+      "fixture": "rare-table-root.json",
+      "kind": "rare",
+      "inputBytes": 186,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 308,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "308 caracteres"
+      }
+    },
+    {
+      "tool": "json-formatter-sorted",
+      "fixture": "rare-table-root.json",
+      "kind": "rare",
+      "inputBytes": 186,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 308,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "308 caracteres"
+      }
+    },
+    {
+      "tool": "json-to-csv",
+      "fixture": "rare-table-root.json",
+      "kind": "rare",
+      "inputBytes": 186,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 203,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "1 filas, 10 columnas"
+      }
+    },
+    {
+      "tool": "json-to-yaml",
+      "fixture": "rare-table-root.json",
+      "kind": "rare",
+      "inputBytes": 186,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 185,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "185 caracteres"
+      }
+    },
+    {
+      "tool": "json-to-toml",
+      "fixture": "rare-table-root.json",
+      "kind": "rare",
+      "inputBytes": 186,
+      "outcome": "ok",
+      "ms": 1,
+      "outputBytes": 197,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "197 caracteres"
+      }
+    },
+    {
+      "tool": "json-to-xml",
+      "fixture": "rare-table-root.json",
+      "kind": "rare",
+      "inputBytes": 186,
+      "outcome": "ok",
+      "ms": 0,
+      "outputBytes": 390,
+      "rssDeltaMb": 0,
+      "validation": {
+        "valid": true,
+        "detail": "390 caracteres"
       }
     },
     {
@@ -434,7 +518,7 @@
       "outcome": "error",
       "error": "ConversionError: invalidData",
       "cleanError": true,
-      "ms": 0,
+      "ms": 1,
       "rssDeltaMb": 0
     },
     {
@@ -512,9 +596,9 @@
       "kind": "common",
       "inputBytes": 340,
       "outcome": "ok",
-      "ms": 54,
+      "ms": 40,
       "outputBytes": 1315,
-      "rssDeltaMb": 1.3,
+      "rssDeltaMb": 0.8,
       "validation": {
         "valid": true,
         "detail": "1309 caracteres"
@@ -528,7 +612,7 @@
       "outcome": "ok",
       "ms": 10,
       "outputBytes": 209,
-      "rssDeltaMb": 0.3,
+      "rssDeltaMb": 0.1,
       "validation": {
         "valid": true,
         "detail": "203 caracteres"
@@ -540,9 +624,9 @@
       "kind": "large",
       "inputBytes": 2826669,
       "outcome": "ok",
-      "ms": 18089,
+      "ms": 10464,
       "outputBytes": 5827420,
-      "rssDeltaMb": 1118.5,
+      "rssDeltaMb": 45,
       "validation": {
         "valid": true,
         "detail": "5807420 caracteres"
@@ -554,9 +638,9 @@
       "kind": "rare",
       "inputBytes": 129,
       "outcome": "ok",
-      "ms": 11,
+      "ms": 9,
       "outputBytes": 983,
-      "rssDeltaMb": 0.8,
+      "rssDeltaMb": 0.6,
       "validation": {
         "valid": true,
         "detail": "980 caracteres"
@@ -570,7 +654,7 @@
       "outcome": "ok",
       "ms": 1,
       "outputBytes": 89,
-      "rssDeltaMb": 0,
+      "rssDeltaMb": 0.1,
       "validation": {
         "valid": true,
         "detail": "86 caracteres"
@@ -582,7 +666,7 @@
       "kind": "broken",
       "inputBytes": 49,
       "outcome": "ok",
-      "ms": 2,
+      "ms": 1,
       "outputBytes": 828,
       "rssDeltaMb": 0,
       "validation": {
@@ -596,7 +680,7 @@
       "kind": "broken",
       "inputBytes": 0,
       "outcome": "ok",
-      "ms": 2,
+      "ms": 5,
       "outputBytes": 750,
       "rssDeltaMb": 0,
       "validation": {

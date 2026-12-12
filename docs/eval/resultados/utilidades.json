@@ -8,9 +8,9 @@
       "kind": "common",
       "inputBytes": 48,
       "outcome": "ok",
-      "ms": 12,
+      "ms": 8,
       "outputBytes": 3978,
-      "rssDeltaMb": 0.1,
+      "rssDeltaMb": 0.3,
       "validation": {
         "valid": true,
         "detail": "matriz 33×33, 571 módulos oscuros"
@@ -22,12 +22,12 @@
       "kind": "common",
       "inputBytes": 48,
       "outcome": "ok",
-      "ms": 15,
+      "ms": 66,
       "outputBytes": 230,
       "rssDeltaMb": 0.8,
       "validation": {
         "valid": true,
-        "detail": "+0 −0 líneas"
+        "detail": "+0 −0 ~1 líneas; el parche coincide con el esperado"
       }
     },
     {
@@ -36,9 +36,9 @@
       "kind": "common",
       "inputBytes": 48,
       "outcome": "ok",
-      "ms": 1,
+      "ms": 2,
       "outputBytes": 109,
-      "rssDeltaMb": 0,
+      "rssDeltaMb": 0.2,
       "validation": {
         "valid": true,
         "detail": "47 caracteres, 8 palabras, 2 líneas"
@@ -50,7 +50,7 @@
       "kind": "common",
       "inputBytes": 48,
       "outcome": "ok",
-      "ms": 1,
+      "ms": 0,
       "outputBytes": 24,
       "rssDeltaMb": 0,
       "validation": {
@@ -64,12 +64,12 @@
       "kind": "large",
       "inputBytes": 648878,
       "outcome": "ok",
-      "ms": 51,
+      "ms": 37,
       "outputBytes": 11002,
-      "rssDeltaMb": 3.6,
+      "rssDeltaMb": 3.1,
       "validation": {
         "valid": true,
-        "detail": "+0 −0 líneas"
+        "detail": "+0 −0 ~39 líneas; aplicar el parche al original da el texto nuevo"
       }
     },
     {
@@ -78,9 +78,9 @@
       "kind": "large",
       "inputBytes": 648878,
       "outcome": "ok",
-      "ms": 363,
+      "ms": 195,
       "outputBytes": 132,
-      "rssDeltaMb": 0,
+      "rssDeltaMb": 8.8,
       "validation": {
         "valid": true,
         "detail": "628878 caracteres, 119997 palabras, 20000 líneas"
@@ -94,7 +94,7 @@
       "outcome": "error",
       "error": "ConversionError: qrTooLong",
       "cleanError": true,
-      "ms": 1,
+      "ms": 0,
       "rssDeltaMb": 0
     },
     {
@@ -117,9 +117,9 @@
       "kind": "rare",
       "inputBytes": 50,
       "outcome": "ok",
-      "ms": 2,
+      "ms": 1,
       "outputBytes": 3978,
-      "rssDeltaMb": 0,
+      "rssDeltaMb": 0.1,
       "validation": {
         "valid": true,
         "detail": "matriz 33×33, 533 módulos oscuros"
@@ -131,7 +131,7 @@
       "kind": "rare",
       "inputBytes": 50,
       "outcome": "ok",
-      "ms": 2,
+      "ms": 40,
       "outputBytes": 109,
       "rssDeltaMb": 0.6,
       "validation": {
@@ -156,7 +156,7 @@
       "kind": "broken",
       "inputBytes": 9000,
       "outcome": "ok",
-      "ms": 3,
+      "ms": 2,
       "outputBytes": 113,
       "rssDeltaMb": 0,
       "validation": {

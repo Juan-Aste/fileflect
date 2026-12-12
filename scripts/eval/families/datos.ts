@@ -45,6 +45,7 @@ export async function dataFixtures(): Promise<EvalFixture[]> {
     textFixture("rare", "rare-nested.json", "anidado 150 niveles, emoji, enteros enormes y acentos", JSON.stringify({ deep: nestedJson(150), big: 12345678901234567890, esc: "línea\nnueva \"comillas\" \\ barra", n: null })),
     textFixture("rare", "rare-quotes.csv", "CSV con ; , comillas, saltos de línea dentro de celdas y BOM", '﻿nombre;nota;monto\r\n"Pérez; Juan";"dijo ""hola""\nadiós";1.234,5\r\nSosa;;0,5\r\n'),
     textFixture("rare", "rare-utf16.xml", "XML con declaración, atributos, CDATA y namespaces", '<?xml version="1.0" encoding="UTF-8"?><r xmlns:x="urn:x" id="1"><x:a k="v">ñ</x:a><![CDATA[<raw>]]><a/><a/></r>'),
+    textFixture("rare", "rare-table-root.json", "JSON con una tabla (objeto) en la raíz, subtablas y lista de objetos", JSON.stringify({ title: "Ejemplo", owner: { name: "Ana", born: "1990-05-01" }, database: { ports: [8000, 8001], enabled: true }, servers: [{ name: "alfa", ip: "10.0.0.1" }, { name: "beta", ip: "10.0.0.2" }] })),
     corrupt("broken.json", "JSON inválido"),
     corrupt("bad-quotes.csv", "CSV con comillas mal cerradas"),
     corrupt("broken.toml", "TOML inválido"),
@@ -101,7 +102,7 @@ export const dataCases: Case[] = [
     const got = JSON.parse(o) as unknown;
     return ok(`${o.length} caracteres, ${docs.length} documento(s)`, same(got, docs.length === 1 ? docs[0] : docs));
   }),
-  textCase("json-to-toml", (f) => f.name === "data.json", (t) => jsonToToml(t), (o, i) => ok(`${o.length} caracteres`, same(parseToml(o), JSON.parse(i)))),
+  textCase("json-to-toml", (f) => f.name === "data.json" || f.name === "rare-table-root.json", (t) => jsonToToml(t), (o, i) => ok(`${o.length} caracteres`, same(parseToml(o), JSON.parse(i)))),
   textCase("toml-to-json", (f) => ext(f, "toml"), (t) => tomlToJson(t), (o, i) => ok(`${o.length} caracteres`, same(JSON.parse(o), JSON.parse(JSON.stringify(parseToml(i)))))),
   textCase("json-to-xml", jsonFile, (t) => jsonToXml(t), (o) => ok(`${o.length} caracteres`, XMLValidator.validate(o) === true)),
   textCase("xml-to-json", (f) => ext(f, "xml"), (t) => xmlToJson(t), (o, i) => {

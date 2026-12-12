@@ -62,6 +62,7 @@ Nada salió **mal** en el sentido de dar una salida corrupta sin avisar. Lo que 
 - Falta medir (en un entorno con SheetJS 0.20.3, `docs/eval/README.md` ya trae el comando): el tiempo y la memoria de 1.000.000 de celdas (200.000 filas × 5 columnas) y del tope de 2.000.000, el comportamiento con hojas con fórmulas que apuntan a otras hojas (se descarta la fórmula y queda el valor, comentado en `sheet.ts:392, 449`) y los formatos de fecha raros. Hasta entonces la calificación es **sin medir**, no «bien».
 
 ### 5. Comparar textos: el banco mide mal lo que muestra
+- **Arreglado en 22.18:** el banco imprime ahora `+added −removed ~changed` y valida contra un parche conocido (texto corto: `~1`, parche idéntico al esperado) y, en el de 20.000 líneas, aplicando el parche al original con `applyPatch` (`~39`, reconstruye el texto nuevo). Lo que sigue es el hallazgo original.
 - El caso `text-diff` imprimió «+0 −0 líneas» para el texto corto y el de 20.000 líneas. No es un error del motor: `diffStats` (`src/lib/text/diff.ts:116`) cuenta aparte las líneas **cambiadas** (con palabras en común) y deja `added` y `removed` solo para las líneas enteras nuevas o quitadas; el banco imprimió solo esas dos y su validador (`patch.includes("@@")`) es débil. Qué hace la herramienta con cambios reales (`changed`) está probado en `diff.test.ts`, no en el banco.
 - El tiempo sí vale: 20.000 líneas con 40 cambiadas, 51 ms y 3,6 MB. Falta corregir el banco para que imprima `changed` y que compare contra un parche conocido, y probar `TooDifferentError` (dos textos muy distintos: tope `MAX_EDITS`).
 
@@ -79,7 +80,7 @@ Nada salió **mal** en el sentido de dar una salida corrupta sin avisar. Lo que 
 ### Datos (`data-convert`) y formateadores
 Archivos: `data.json` (3 registros con acentos, comillas y `null`), `config.yaml`/`config.toml`/`catalog.xml`/`table.csv` (comunes), `large-100k.json` (15,5 MB, 100.000 registros × 9 campos) y `large-100k.csv` (4,7 MB), `rare-nested.json`, `rare-quotes.csv`, `rare-utf16.xml` y los rotos `broken.*`, `bad-quotes.csv`, `alias-bomb.yaml`, `xxe.xml`.
 - JSON → CSV: 100.000 filas × 9 columnas en 0,7 s (+113 MB); un JSON con anidado de 150 niveles da `invalidData` (tope de 32 niveles, `csv.ts:14`), es el comportamiento esperado y está documentado en el código.
-- JSON → TOML: el `data.json` común (una lista en la raíz) da `tomlUnsupported` porque TOML exige una tabla en la raíz; es correcto (`toml.ts:10, 30`) y el mensaje es claro, y los `null` se omiten por diseño. No hay caso con un JSON de tabla en la raíz en el banco: **falta** para cubrir el camino feliz de JSON → TOML.
+- JSON → TOML: el `data.json` común (una lista en la raíz) da `tomlUnsupported` porque TOML exige una tabla en la raíz; es correcto (`toml.ts:10, 30`) y el mensaje es claro, y los `null` se omiten por diseño. **Arreglado en 22.18:** el fixture `rare-table-root.json` (tabla en la raíz, subtablas, lista de objetos) pasa JSON → TOML y vuelve igual con `smol-toml`; también pasa JSON → CSV, YAML y XML.
 - JSON → YAML con 15 MB: 16,1 s y +369 MB, 20–60 veces más lento que las otras salidas (0,7 s CSV, 1,3 s XML). Sigue siendo válido; lo anoto como límite práctico (sirve hasta unos pocos MB; con 15 MB la pestaña queda ocupada unos 16 s). Todas estas conversiones corren en `src/workers/data.worker.ts`, así que la página no se congela (no verificado con 100.000 registros).
 - YAML: la bomba de alias (`alias-bomb.yaml`) se **formatea** (414 caracteres, sin expandir) pero al pasarla a JSON da `invalidData`: no hay riesgo, solo dos comportamientos distintos que conviene saber.
 - XML: `xxe.xml` (entidad externa) da `xmlEntitiesBlocked` en ambos sentidos; UTF-16 y CDATA se leen bien.
@@ -105,4 +106,4 @@ Ver hallazgos 5 y 7. El banco no cubre generar claves con opciones raras ni el l
 2. Arreglos chicos con evidencia: DXF → PDF en tandas (hallazgo 3) y `MAX_DEPTH` de JSON → XML (hallazgo 2).
 3. Perfilar Markdown → HTML con archivos de 1–3 MB y decidir un tope en la interfaz o una alternativa (hallazgo 1).
 4. Archivo grande de 7z/RAR; fuente CJK real; modelo 3D de millones de triángulos; lector de QR con fotos reales.
-5. Corregir el validador y el contador de `text-diff` del banco; agregar un JSON de tabla en la raíz para JSON → TOML.
+5. ~~Corregir el validador y el contador de `text-diff` del banco; agregar un JSON de tabla en la raíz para JSON → TOML.~~ Hecho en 22.18.
