@@ -42,13 +42,17 @@ npx vite-node --config vitest.config.ts scripts/eval/run.ts pdf
 | `formatos-viejos` | Convertir a MP4, Extraer audio (por defecto y a MP3), Recortar (25 %–75 %) y Convertir audio a MP3 con formatos viejos (ffmpeg.wasm): WMV, MPEG-1, AVI, FLV, 3GP, WMA, un AVI de 720p y 60 s (generado), texto con extensión .wmv (22.14) |
 | `quitar-fondo` | Quitar fondo en modo «Personas» con el retrato de `tests/fixtures/people` (original, ampliado a 1920 y 4000 px de ancho), un paisaje sin personas y un JPG cortado: tiempo, memoria, IoU contra la máscara de referencia y ancho de la banda de transición del borde; guarda un recorte ampliado del borde en `docs/eval/capturas/` (21.2c4) |
 | `quitar-fondo-mejoras` | **no usa `run.ts`**: `npx vite-node --config vitest.config.ts scripts/eval/families/fondo-mejoras.ts` (~12 min). Diagnóstico de los bordes de Quitar fondo y prototipos sin modelo nuevo (filtro guiado, isocontorno, matting en la banda) sobre 19 escenas sintéticas con alfa exacto (`families/fondo-scenes.ts`) + `person.jpg`; métricas de error de alfa en `matting.ts`; capturas `docs/eval/capturas/quitar-fondo-mejoras-*.png`; informe `docs/eval/quitar-fondo.md` (21.4a) |
-| `hojas` | **pendiente**: el banco está escrito (`families/hojas.ts`) pero el entorno de esta ejecución no pudo instalar SheetJS 0.20.3 (`cdn.sheetjs.com` bloqueado) y con la 0.18.5 el motor lee 0 filas (no existe `!data` denso). Correrlo donde esté instalada la dependencia real |
+| `hojas` | Convertir (a CSV, JSON, XLSX y ODS), Excel → CSV, Excel → JSON, JSON → Excel, Unir (una hoja por hoja con `table.csv`, y apilando dos copias con el encabezado una vez) y Separar (a XLSX y CSV), con 1.000.000 y 2.000.000 de celdas (el tope `MAX_CELLS`), uno de 2.000.005 que debe fallar con aviso, y un libro con fórmulas (B×C, SUM y una que apunta a otra hoja) y fechas reales (22.19). Necesita SheetJS 0.20.3 (`cdn.sheetjs.com`, bloqueado en el entorno del agente; con la 0.18.5 el motor lee 0 filas): lo corre el workflow `eval-prod` |
+| `servidor-oficina` | Word, Excel, PowerPoint y OpenDocument (ODT, ODS, ODP) → PDF **por la interfaz del sitio, con Gotenberg real**: 10 archivos de `oficina` (Word común, de 6.000 párrafos y cortado; 2 Excel comunes y uno de 50.000 filas; PPTX; ODT, ODS y ODP); validan pdf.js y `qpdf --check`. Solo en `eval-prod` (22.19) |
+| `servidor-markup` | Markdown, HTML y EPUB → PDF con Gotenberg real, 3 archivos por herramienta (común, grande y raro o roto). Solo en `eval-prod` (22.19) |
+| `servidor-pdfa` | PDF a PDF/A con Gotenberg real: `document.pdf`, `document-images.pdf` y uno cortado; valida pdf.js, `qpdf --check`, la marca `pdfaid` del XMP y veraPDF si su imagen de Docker arrancó (si no, dice «veraPDF no disponible»). Solo en `eval-prod` (22.19) |
+| `transcribir` | Transcribir audio con 3 audios de voz `espeak-ng` generados en cada corrida con texto conocido (inglés de 6 s, español de 34 s e inglés de ~37 s; el español también con el modelo «Preciso»): WER (`scripts/eval/wer.ts`), ms por minuto de audio, memoria, bytes del modelo bajados (medidos en la red) y el aviso previo de la página. Solo en `eval-prod` (22.19) |
 
 ## Cómo correr las familias de 21.2b
 ```
 export NODE_OPTIONS=--max-old-space-size=6000   # Markdown de 3 MB y JSON de 24 MB necesitan memoria
 npx vite-node --config vitest.config.ts scripts/eval/run.ts datos subtitulos fuentes cad modelos3d comprimidos imagenes utilidades
-npx vite-node --config vitest.config.ts scripts/eval/run.ts hojas   # solo con SheetJS 0.20.3 instalado
+npx vite-node --config vitest.config.ts scripts/eval/run.ts hojas   # solo con SheetJS 0.20.3 instalado (lo corre eval-prod)
 ```
 Aclaraciones del entorno de prueba (no son fallas del sitio):
 - Markdown ↔ HTML (DOMPurify, DOMParser) y los cargadores de three.js (FileReader, Blob, ProgressEvent) necesitan un DOM: el script instala `jsdom` como reemplazo de la página.
@@ -83,7 +87,31 @@ CHROME_PATH=/usr/bin/google-chrome npx vite-node --config vitest.config.ts scrip
 - Las opciones que se usan están en el nombre de cada caso (`tool`); lo no indicado es lo que viene por defecto en la página. Los archivos grandes (WAV de 10 min, MP4 1080p de 30 s) se generan con `ffmpeg` en cada corrida (hace falta tenerlo instalado) y no se suben.
 - «Unir audio» y «Unir videos» siempre agregan un segundo archivo (`audio.mp3`, `video.webm`) para probar formatos mezclados; el tiempo y la salida son de esa unión.
 - Los campos de tiempo de Recortar tardan en aparecer mientras la página lee la duración: con archivos rotos nunca aparecen (el banco espera 20 s y lo anota como «la página no muestra los campos»: ahí el usuario ve el mensaje de la página, no un cuelgue; el texto de la página queda en el JSON).
-- **Transcribir audio** (`audio-to-text`, modelo Whisper que se baja al navegador; ver `src/lib/transcribe/`) no se midió acá: necesita el modelo (red bloqueada en este entorno) y su medición de calidad (WER) es otra prueba. Lo cubre `tests/e2e/transcribe.spec.ts`; 21.3d lo tiene que decir en su informe como «no medido».
+- **Transcribir audio** (`audio-to-text`, modelo Whisper que se baja al navegador; ver `src/lib/transcribe/`) no se midió acá: necesita el modelo (red bloqueada en este entorno) y su medición de calidad (WER) es otra prueba. Lo cubre `tests/e2e/transcribe.spec.ts`; 21.3d lo tiene que decir en su informe como «no medido». Desde 22.19 lo mide la familia `transcribir` en el workflow `eval-prod` (ver abajo).
 - Quitar fondo: solo modo «Personas» (el modo rectángulo necesita arrastrar un recuadro). La **banda de transición** es el promedio de píxeles ni opacos ni transparentes por cada píxel de borde (cruce al 50 %): ~1 px o menos es un borde duro (lo que se ve como sierra), 3 px o más es un borde difuso. El diagnóstico es 21.4; acá solo están los números y `docs/eval/capturas/quitar-fondo-borde-person.png` (borde ampliado 4× sobre magenta).
 - En los casos con error, `ms` incluye lo que el banco espera antes de rendirse (8 s a que aparezca el botón, 20 s a que aparezcan los campos de tiempo): no es lo que tarda la página en mostrar el mensaje, que en los archivos rotos sale en menos de 0,5 s.
 - Comando: `CHROME_PATH=/usr/bin/google-chrome npx vite-node --config vitest.config.ts scripts/eval/run-browser.ts audio video quitar-fondo` (con `npm run build` hecho; ~25 min).
+
+## Medición contra fileflect.com: workflow `eval-prod` (22.19)
+Lo que el entorno del agente no puede medir (Gotenberg, la descarga del modelo de Transcribir, SheetJS 0.20.3) se corre desde GitHub Actions contra el sitio real. **Solo lo lanza el dueño, a mano**; nunca corre en push, pull request ni programado.
+
+Cómo lanzarlo:
+1. En GitHub: **Actions → eval-prod → Run workflow**.
+2. `base_url` viene con `https://fileflect.com`; se puede poner otro sitio, pero solo `https://dominio` (sin ruta). Cualquier otra cosa corta la corrida.
+3. **Run workflow**. Tarda unos 30–60 minutos (tope: 90).
+4. El resumen de la corrida muestra una tabla (familia, herramienta, archivo, ok/MAL/error/429, ms). Los JSON y las capturas quedan en el artefacto `eval-prod-<id>` (30 días); 22.20 los baja con `gh api` y los califica.
+
+Qué corre (`.github/workflows/eval-prod.yml`):
+- `run-browser.ts servidor-oficina servidor-markup servidor-pdfa transcribir` con `BASE_URL` = el sitio, y `run.ts hojas` (Node, sin servidor).
+- Cuidado con el servidor real (`scripts/eval/families/produccion.ts`): como mucho 3 archivos por herramienta, uno detrás del otro con 4 s de pausa (la ruta permite 20 por minuto por IP), nada de más de 20 MB (el plan gratis acepta 15 MB; los archivos son mucho más chicos). Si el sitio responde 429 («rateLimited»), queda anotado en el JSON (`error: "rateLimited (429, Retry-After …)"`), el banco espera lo que pide `Retry-After` (hasta 60 s) y sigue.
+- Sin claves ni secretos (el sitio es público); permisos `contents: read`. `base_url` solo llega a los scripts por la variable `BASE_URL`.
+- Los resultados van a `EVAL_OUT` (una carpeta del runner), no a `docs/eval/resultados/`, así que no pisan los del repo. Las capturas quedan en `EVAL_OUT/capturas/prod-<herramienta>-<archivo>.png`.
+- veraPDF (licencia GPLv3+ o MPLv2+, a elección) corre como programa aparte en su imagen de Docker `verapdf/cli`; no se enlaza ni se distribuye con el sitio. Si la imagen no arranca, PDF/A se valida solo con pdf.js, `qpdf --check` y la marca `pdfaid` del XMP, y el JSON lo dice.
+- Transcribir: el tiempo es del clic a la transcripción, y se separa en descarga del modelo (hasta el último byte del modelo) y transcripción; «ms por minuto de audio» divide por la duración. Cada caso abre un navegador limpio, así que el modelo se baja siempre (en frío). El caso es válido con WER ≤ 30 % (voz sintética de `espeak-ng`, peor que una voz real).
+
+Para probarlo sin tocar el sitio real, contra un `next start` local (sin Gotenberg, las herramientas del servidor dan «El servicio no está disponible», que es lo esperado):
+```
+npm run build && npx next start -p 3123 &
+BASE_URL=http://localhost:3123 EVAL_OUT=/tmp/eval-prod CHROME_PATH=/usr/bin/google-chrome npx vite-node --config vitest.config.ts scripts/eval/run-browser.ts servidor-pdfa
+node scripts/eval/summary.mjs /tmp/eval-prod
+```

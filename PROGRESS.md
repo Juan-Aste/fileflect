@@ -4712,3 +4712,10 @@ FASE 20 TERMINADA
 - Tests: `copy-track.test.ts` (3, nuevo) y e2e en `legacy-media.spec.ts` eligiendo «Original» a propósito; banco `formatos-viejos` vuelto a correr: los 4 formatos pasan de error a MP3 válido (queda solo el texto falso con extensión .wmv, que falla con mensaje claro). `audio-video.md`: formatos viejos «bien».
 - Revisión Opus: el e2e no elegía «Original» (quedaba MP3 del paso anterior); corregido. Nota para el dueño: `originalNote` dice «copia sin recodificar», no vale para los formatos viejos (no lo toqué).
 - Lint, typecheck y build OK; CI `check` en verde (1 corrida). Duración ~40 min. Siguiente: 22.19 (Opus).
+
+## 2026-12-12: Fase 22.19 (Opus, verificada por Sonnet)
+- Workflow `eval-prod.yml` (solo `workflow_dispatch`, `base_url` https, por defecto fileflect.com): corre Office/Markdown/HTML/EPUB → PDF y PDF/A por la interfaz del sitio real (máx. 3 archivos por herramienta, pausa de 4 s, nada de más de 20 MB, 429 anotado y se sigue), Transcribir audio (WER, ms/minuto, memoria, peso del modelo, aviso previo; 3 audios de espeak-ng) y la familia `hojas` (1 y 2 millones de celdas, fórmulas, fechas, Unir, Separar) con SheetJS 0.20.3. Artefacto con JSON y capturas; `EVAL_OUT` evita pisar `docs/eval/resultados`. Documentado en `docs/eval/README.md`.
+- Tests: `tests/eval-wer.test.ts` (3); lint OK. CI `check` en verde (1 corrida). Revisé el diff yo (no lo escribí).
+- Incierto: la imagen `verapdf/cli` en Docker (opcional; si no arranca, PDF/A se valida con pdf.js y qpdf); la comprobación de fechas en ODS puede dar «MAL» sin ser falla del sitio. La familia `hojas` no se pudo correr acá (sin SheetJS 0.20.3).
+- Para el dueño: lanzar `eval-prod` desde Actions → eval-prod → Run workflow. Luego 22.20 analiza la corrida.
+- Duración ~45 min.
