@@ -152,12 +152,12 @@ export function isLanguageTag(tag: string): boolean {
   return /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(tag);
 }
 
-/** The EPUB file. Throws "invalidData" when no input has any content. */
+/** The EPUB file. Throws "noBookContent" when no input has any content. */
 export function buildEpub(sources: readonly EpubSource[], meta: EpubMetadata): Uint8Array {
   const language = isLanguageTag(meta.language) ? meta.language : "und";
   const perSource = sources.map(chaptersOf);
   const chapters = perSource.flat();
-  if (chapters.length === 0) throw new ConversionError("invalidData");
+  if (chapters.length === 0) throw new ConversionError("noBookContent");
   const title = meta.title.trim() || chapters[0]!.title || "Ebook";
   const author = meta.author.trim();
   const fileOf = (index: number) => `chapter-${index + 1}.xhtml`;

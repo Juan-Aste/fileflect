@@ -8,9 +8,9 @@
       "kind": "common",
       "inputBytes": 2324,
       "outcome": "ok",
-      "ms": 275,
+      "ms": 310,
       "outputBytes": 2314,
-      "rssDeltaMb": 78.9,
+      "rssDeltaMb": 76.2,
       "validation": {
         "valid": true,
         "detail": "6 págs. (esperadas 6)"
@@ -22,7 +22,7 @@
       "kind": "common",
       "inputBytes": 2324,
       "outcome": "ok",
-      "ms": 7,
+      "ms": 6,
       "outputBytes": 2607,
       "rssDeltaMb": 0,
       "validation": {
@@ -36,7 +36,7 @@
       "kind": "common",
       "inputBytes": 2324,
       "outcome": "ok",
-      "ms": 4,
+      "ms": 2,
       "outputBytes": 1515,
       "rssDeltaMb": 0,
       "validation": {
@@ -50,7 +50,7 @@
       "kind": "common",
       "inputBytes": 2324,
       "outcome": "ok",
-      "ms": 3,
+      "ms": 2,
       "outputBytes": 1462,
       "rssDeltaMb": 0.1,
       "validation": {
@@ -64,7 +64,7 @@
       "kind": "common",
       "inputBytes": 2324,
       "outcome": "ok",
-      "ms": 1,
+      "ms": 2,
       "outputBytes": 1513,
       "rssDeltaMb": 0,
       "validation": {
@@ -94,7 +94,7 @@
       "outcome": "ok",
       "ms": 3,
       "outputBytes": 2337,
-      "rssDeltaMb": 0.1,
+      "rssDeltaMb": 0,
       "validation": {
         "valid": true,
         "detail": "3 págs., última pág. con \"ests.  3 / 3\""
@@ -106,7 +106,7 @@
       "kind": "common",
       "inputBytes": 2324,
       "outcome": "ok",
-      "ms": 12,
+      "ms": 7,
       "outputBytes": 2468,
       "rssDeltaMb": 0.1,
       "validation": {
@@ -122,7 +122,7 @@
       "outcome": "ok",
       "ms": 2,
       "outputBytes": 1527,
-      "rssDeltaMb": 0,
+      "rssDeltaMb": 0.1,
       "validation": {
         "valid": true,
         "detail": "3 págs. (esperadas 3)"
@@ -134,9 +134,9 @@
       "kind": "common",
       "inputBytes": 28689,
       "outcome": "ok",
-      "ms": 7,
+      "ms": 3,
       "outputBytes": 55442,
-      "rssDeltaMb": 0.5,
+      "rssDeltaMb": 0.2,
       "validation": {
         "valid": true,
         "detail": "4 págs. (esperadas 4)"
@@ -148,7 +148,7 @@
       "kind": "common",
       "inputBytes": 28689,
       "outcome": "ok",
-      "ms": 5,
+      "ms": 3,
       "outputBytes": 55358,
       "rssDeltaMb": 0,
       "validation": {
@@ -176,7 +176,7 @@
       "kind": "common",
       "inputBytes": 28689,
       "outcome": "ok",
-      "ms": 3,
+      "ms": 1,
       "outputBytes": 28029,
       "rssDeltaMb": 0,
       "validation": {
@@ -206,7 +206,7 @@
       "outcome": "ok",
       "ms": 3,
       "outputBytes": 131,
-      "rssDeltaMb": 0,
+      "rssDeltaMb": 0.1,
       "validation": {
         "valid": true,
         "detail": "131 caracteres"
@@ -246,7 +246,7 @@
       "kind": "common",
       "inputBytes": 28689,
       "outcome": "ok",
-      "ms": 1,
+      "ms": 3,
       "outputBytes": 28095,
       "rssDeltaMb": 0,
       "validation": {
@@ -260,9 +260,9 @@
       "kind": "large",
       "inputBytes": 413834,
       "outcome": "ok",
-      "ms": 307,
+      "ms": 268,
       "outputBytes": 829006,
-      "rssDeltaMb": 37,
+      "rssDeltaMb": 21.9,
       "validation": {
         "valid": true,
         "detail": "600 págs. (esperadas 600)"
@@ -274,9 +274,9 @@
       "kind": "large",
       "inputBytes": 413834,
       "outcome": "ok",
-      "ms": 210,
+      "ms": 206,
       "outputBytes": 597715,
-      "rssDeltaMb": 11.4,
+      "rssDeltaMb": 10.8,
       "validation": {
         "valid": true,
         "detail": "300 archivos de 1 pág."
@@ -288,9 +288,9 @@
       "kind": "large",
       "inputBytes": 413834,
       "outcome": "ok",
-      "ms": 122,
-      "outputBytes": 413765,
-      "rssDeltaMb": 25.6,
+      "ms": 130,
+      "outputBytes": 413766,
+      "rssDeltaMb": 26.5,
       "validation": {
         "valid": true,
         "detail": "300 págs., rotación 90 (esperadas 300)"
@@ -302,9 +302,9 @@
       "kind": "large",
       "inputBytes": 413834,
       "outcome": "ok",
-      "ms": 141,
+      "ms": 138,
       "outputBytes": 413730,
-      "rssDeltaMb": 26.8,
+      "rssDeltaMb": 27.6,
       "validation": {
         "valid": true,
         "detail": "300 págs. (esperadas 300)"
@@ -316,9 +316,9 @@
       "kind": "large",
       "inputBytes": 413834,
       "outcome": "ok",
-      "ms": 102,
+      "ms": 98,
       "outputBytes": 413834,
-      "rssDeltaMb": 26,
+      "rssDeltaMb": 24.4,
       "validation": {
         "valid": true,
         "detail": "300 págs. (esperadas 300), 0 imágenes recomprimidas, 100 % del original"
@@ -330,9 +330,9 @@
       "kind": "large",
       "inputBytes": 413834,
       "outcome": "ok",
-      "ms": 884,
+      "ms": 943,
       "outputBytes": 1262159,
-      "rssDeltaMb": 26,
+      "rssDeltaMb": 26.1,
       "validation": {
         "valid": true,
         "detail": "1262159 caracteres"
@@ -344,9 +344,9 @@
       "kind": "large",
       "inputBytes": 413834,
       "outcome": "ok",
-      "ms": 164,
+      "ms": 174,
       "outputBytes": 477462,
-      "rssDeltaMb": 21.5,
+      "rssDeltaMb": 21.4,
       "validation": {
         "valid": true,
         "detail": "300 págs., última pág. con \"g  300 / 300\""
@@ -358,9 +358,9 @@
       "kind": "large",
       "inputBytes": 413834,
       "outcome": "ok",
-      "ms": 162,
-      "outputBytes": 491320,
-      "rssDeltaMb": 6,
+      "ms": 160,
+      "outputBytes": 491321,
+      "rssDeltaMb": 23.8,
       "validation": {
         "valid": true,
         "detail": "300 págs."
@@ -372,9 +372,9 @@
       "kind": "large",
       "inputBytes": 413834,
       "outcome": "ok",
-      "ms": 127,
-      "outputBytes": 414066,
-      "rssDeltaMb": 3.8,
+      "ms": 135,
+      "outputBytes": 414067,
+      "rssDeltaMb": 25.8,
       "validation": {
         "valid": true,
         "detail": "300 págs. (esperadas 300)"
@@ -384,11 +384,11 @@
       "tool": "merge-pdf",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "ok",
-      "ms": 317,
+      "ms": 437,
       "outputBytes": 112038947,
-      "rssDeltaMb": 396.1,
+      "rssDeltaMb": 400.7,
       "validation": {
         "valid": true,
         "detail": "24 págs. (esperadas 24)"
@@ -398,9 +398,9 @@
       "tool": "split-pdf",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "ok",
-      "ms": 172,
+      "ms": 196,
       "outputBytes": 56025626,
       "rssDeltaMb": 0,
       "validation": {
@@ -412,11 +412,11 @@
       "tool": "rotate-pdf",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "ok",
-      "ms": 148,
+      "ms": 174,
       "outputBytes": 56019835,
-      "rssDeltaMb": 99.9,
+      "rssDeltaMb": 53.4,
       "validation": {
         "valid": true,
         "detail": "12 págs., rotación 90 (esperadas 12)"
@@ -426,11 +426,11 @@
       "tool": "organize-pdf",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "ok",
-      "ms": 136,
+      "ms": 170,
       "outputBytes": 56019788,
-      "rssDeltaMb": 53.5,
+      "rssDeltaMb": 62.3,
       "validation": {
         "valid": true,
         "detail": "12 págs. (esperadas 12)"
@@ -440,11 +440,11 @@
       "tool": "compress-pdf",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "ok",
-      "ms": 1191,
-      "outputBytes": 3091310,
-      "rssDeltaMb": 45.5,
+      "ms": 1201,
+      "outputBytes": 3091309,
+      "rssDeltaMb": 38.9,
       "validation": {
         "valid": true,
         "detail": "12 págs. (esperadas 12), 12 imágenes recomprimidas, 6 % del original"
@@ -454,22 +454,22 @@
       "tool": "pdf-to-text",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "error",
       "error": "ConversionError: pdfIsScanned",
       "cleanError": true,
-      "ms": 52,
-      "rssDeltaMb": 0
+      "ms": 91,
+      "rssDeltaMb": 16.9
     },
     {
       "tool": "page-numbers-pdf",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "ok",
-      "ms": 123,
-      "outputBytes": 56022636,
-      "rssDeltaMb": 136.1,
+      "ms": 131,
+      "outputBytes": 56022638,
+      "rssDeltaMb": 129.1,
       "validation": {
         "valid": true,
         "detail": "12 págs., última pág. con \"12 / 12\""
@@ -479,11 +479,11 @@
       "tool": "watermark-pdf",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "ok",
-      "ms": 115,
-      "outputBytes": 56023149,
-      "rssDeltaMb": 106.8,
+      "ms": 121,
+      "outputBytes": 56023152,
+      "rssDeltaMb": 106.9,
       "validation": {
         "valid": true,
         "detail": "12 págs."
@@ -493,10 +493,10 @@
       "tool": "crop-pdf",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "ok",
-      "ms": 170,
-      "outputBytes": 56019907,
+      "ms": 147,
+      "outputBytes": 56019906,
       "rssDeltaMb": 0,
       "validation": {
         "valid": true,
@@ -509,7 +509,7 @@
       "kind": "rare",
       "inputBytes": 5072,
       "outcome": "ok",
-      "ms": 6,
+      "ms": 7,
       "outputBytes": 9138,
       "rssDeltaMb": 0,
       "validation": {
@@ -551,7 +551,7 @@
       "kind": "rare",
       "inputBytes": 5072,
       "outcome": "ok",
-      "ms": 2,
+      "ms": 1,
       "outputBytes": 4838,
       "rssDeltaMb": 0,
       "validation": {
@@ -590,7 +590,7 @@
       "kind": "rare",
       "inputBytes": 5072,
       "outcome": "ok",
-      "ms": 2,
+      "ms": 1,
       "outputBytes": 5329,
       "rssDeltaMb": 0,
       "validation": {
@@ -716,7 +716,7 @@
       "kind": "rare",
       "inputBytes": 1645,
       "outcome": "ok",
-      "ms": 1,
+      "ms": 2,
       "outputBytes": 1585,
       "rssDeltaMb": 0,
       "validation": {
@@ -758,9 +758,9 @@
       "kind": "rare",
       "inputBytes": 12829,
       "outcome": "ok",
-      "ms": 6,
+      "ms": 10,
       "outputBytes": 14939,
-      "rssDeltaMb": 0.3,
+      "rssDeltaMb": 0.1,
       "validation": {
         "valid": true,
         "detail": "4 págs. (esperadas 4)"
@@ -800,7 +800,7 @@
       "kind": "rare",
       "inputBytes": 12829,
       "outcome": "ok",
-      "ms": 10,
+      "ms": 7,
       "outputBytes": 7967,
       "rssDeltaMb": 0,
       "validation": {
@@ -816,7 +816,7 @@
       "outcome": "ok",
       "ms": 7,
       "outputBytes": 8051,
-      "rssDeltaMb": 0.1,
+      "rssDeltaMb": 0,
       "validation": {
         "valid": true,
         "detail": "2 págs. (esperadas 2), 0 imágenes recomprimidas, 63 % del original"
@@ -828,7 +828,7 @@
       "kind": "rare",
       "inputBytes": 12829,
       "outcome": "ok",
-      "ms": 4,
+      "ms": 2,
       "outputBytes": 135,
       "rssDeltaMb": 0,
       "validation": {
@@ -856,7 +856,7 @@
       "kind": "rare",
       "inputBytes": 12829,
       "outcome": "ok",
-      "ms": 9,
+      "ms": 3,
       "outputBytes": 8763,
       "rssDeltaMb": 0,
       "validation": {
@@ -870,7 +870,7 @@
       "kind": "rare",
       "inputBytes": 12829,
       "outcome": "ok",
-      "ms": 4,
+      "ms": 3,
       "outputBytes": 8074,
       "rssDeltaMb": 0,
       "validation": {
@@ -884,8 +884,8 @@
       "kind": "broken",
       "inputBytes": 1162,
       "outcome": "error",
-      "error": "Error: Failed to parse PDF document (line:77 col:10 offset=1064): Failed to parse invalid PDF object",
-      "cleanError": false,
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
       "ms": 1,
       "rssDeltaMb": 0
     },
@@ -895,8 +895,8 @@
       "kind": "broken",
       "inputBytes": 1162,
       "outcome": "error",
-      "error": "Error: Failed to parse PDF document (line:77 col:10 offset=1064): Failed to parse invalid PDF object",
-      "cleanError": false,
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
       "ms": 0,
       "rssDeltaMb": 0
     },
@@ -906,8 +906,8 @@
       "kind": "broken",
       "inputBytes": 1162,
       "outcome": "error",
-      "error": "Error: Failed to parse PDF document (line:77 col:10 offset=1064): Failed to parse invalid PDF object",
-      "cleanError": false,
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
       "ms": 0,
       "rssDeltaMb": 0
     },
@@ -917,8 +917,8 @@
       "kind": "broken",
       "inputBytes": 1162,
       "outcome": "error",
-      "error": "Error: Failed to parse PDF document (line:77 col:10 offset=1064): Failed to parse invalid PDF object",
-      "cleanError": false,
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
       "ms": 0,
       "rssDeltaMb": 0
     },
@@ -928,8 +928,8 @@
       "kind": "broken",
       "inputBytes": 1162,
       "outcome": "error",
-      "error": "Error: Failed to parse PDF document (line:77 col:10 offset=1064): Failed to parse invalid PDF object",
-      "cleanError": false,
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
       "ms": 0,
       "rssDeltaMb": 0
     },
@@ -983,8 +983,8 @@
       "kind": "broken",
       "inputBytes": 34,
       "outcome": "error",
-      "error": "TypeError: Cannot read properties of undefined (reading 'Pages')",
-      "cleanError": false,
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
       "ms": 0,
       "rssDeltaMb": 0
     },
@@ -994,8 +994,8 @@
       "kind": "broken",
       "inputBytes": 34,
       "outcome": "error",
-      "error": "TypeError: Cannot read properties of undefined (reading 'Pages')",
-      "cleanError": false,
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
       "ms": 0,
       "rssDeltaMb": 0
     },
@@ -1005,8 +1005,8 @@
       "kind": "broken",
       "inputBytes": 34,
       "outcome": "error",
-      "error": "TypeError: Cannot read properties of undefined (reading 'Pages')",
-      "cleanError": false,
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
       "ms": 0,
       "rssDeltaMb": 0
     },
@@ -1016,8 +1016,8 @@
       "kind": "broken",
       "inputBytes": 34,
       "outcome": "error",
-      "error": "TypeError: Cannot read properties of undefined (reading 'Pages')",
-      "cleanError": false,
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
       "ms": 0,
       "rssDeltaMb": 0
     },
@@ -1027,8 +1027,8 @@
       "kind": "broken",
       "inputBytes": 34,
       "outcome": "error",
-      "error": "TypeError: Cannot read properties of undefined (reading 'Pages')",
-      "cleanError": false,
+      "error": "ConversionError: fileDamaged",
+      "cleanError": true,
       "ms": 0,
       "rssDeltaMb": 0
     },
@@ -1096,7 +1096,7 @@
       "kind": "rare",
       "inputBytes": 158242,
       "outcome": "ok",
-      "ms": 57,
+      "ms": 61,
       "outputBytes": 203368,
       "rssDeltaMb": 0,
       "validation": {

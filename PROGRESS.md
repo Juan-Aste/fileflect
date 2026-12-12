@@ -4594,3 +4594,141 @@ FASE 20 TERMINADA
 - Calificaciones: ninguna mal; 7 regulares (DXF → PDF, PDF a PowerPoint, Quitar fondo, Comprimir video, JSON → XML, Markdown → HTML, Comprimir PDF). Mayor hueco: SheetJS (JSON/Excel/CSV, 712 impresiones) sin medir.
 - Decisiones para el dueño: (D1) Quitar fondo en la nube con Bria, ~US$18/mes con tope, rompe «no sale del navegador»; (D2) dónde medir lo que este entorno no puede (SheetJS 0.20.3, Docker/Gotenberg, modelo de Transcribir, celular real); (D3) Comprimir PDF con Ghostscript (AGPL, L) o extender el motor propio (M).
 - Incluye decisiones ya tomadas: DOMPurify, PDF a PowerPoint con PNG de paleta, voz con Google WaveNet más adelante. Duración ~15 min.
+
+## 2026-12-11 — Fase 22, tarea 22.1 hecha (Sonnet)
+- DXF → PDF: `pushOperators` en tandas de 5.000 (`src/lib/cad/pdf.ts`); tests nuevos con 20.000 y 50.000 líneas (`dxf.test.ts`, 13/13 en verde).
+- Banco `cad` vuelto a correr: 20.000 líneas dan PDF en 0,45 s; calificación DXF → PDF pasa de regular a bien en `docs/eval/datos-y-otros.md`.
+- Revisión Opus del diff: OK. CI `check` en verde (1 corrida). Build local no pasó solo por el reemplazo local de xlsx (`dense`), error conocido del entorno.
+- Duración ~25 min. Siguiente: 22.2.
+
+## 2026-12-11 — Fase 22, tarea 22.2 hecha (Sonnet)
+- JSON → XML: `maxNestedTags: MAX_DEPTH + 10` en el constructor y en el parser (para que la ida y vuelta funcione) y `try` que devuelve `invalidData` en vez del error crudo (`src/lib/data/xml.ts`). Tests: 150 niveles válidos y reversibles, 250 → `invalidData` (`xml.test.ts`, `data/` 94/94 en verde).
+- Banco `datos` vuelto a correr (necesita `--max-old-space-size=6144` por el JSON de 100k): `rare-nested.json` pasa a XML válido; JSON → XML pasa de regular a bien en `docs/eval/datos-y-otros.md`.
+- Revisión Opus: un problema real (el parser seguía con el límite de 100, la salida no se podía volver a leer); corregido antes del push.
+- CI `check` en verde (1 corrida). Sin build/e2e: no cambió ninguna pantalla. Duración ~15 min. Siguiente: 22.3.
+
+## 2026-12-11: Fase 22.3 (Sonnet)
+- Comprimir video devuelve el original (nombre y formato originales) si el recodificado no achica y no hay recorte; con recorte se mantiene el resultado. Textos nuevos ×5 (`kept`, about y FAQ actualizados).
+- Test e2e nuevo: `video.webm` y `video.mkv` vuelven idénticos byte a byte; los e2e de compress-video pasan (3/3). Lint, typecheck, build y tests de mensajes/config OK. CI `check` en verde (1 corrida).
+- Revisión de Opus: marcó pérdida de formato/resolución sin aviso (el texto `kept` y el FAQ ahora lo dicen), afirmaciones desactualizadas (corregidas) y «您»→«你» en zh (corregido). No corregí: `trackTool` mide el tamaño del recodificado descartado (estadística menor, queda para 22.13 si interesa).
+- No corrí families/clickable por tiempo (solo cambió un texto). Duración ~45 min.
+
+## 2026-12-11: Fase 22.4 (Sonnet)
+- Markdown → HTML lexea una sola vez y saca el título del primer h1 de los tokens (sin `DOMParser` sobre toda la página); se mantiene DOMPurify. Aviso visible (`role="status"`, ×5 idiomas) al elegir un archivo de más de 1 MB.
+- Tests: unitarios de título (setext, anidado, HTML crudo, comentario) y cuerpo idéntico al de antes; e2e del aviso. Lint, typecheck, build, e2e de markup y tests de config/ebook OK. CI `check` en verde (1 corrida).
+- Banco `scripts/eval/alt/markdown.ts` (modo nuevo `tokens`): `large.md` en Chromium 8,3 → 6,5 s (título 363 → 6 ms); DOMPurify sigue siendo ~5,8 s. Calificación sigue «regular», con el aviso, en `datos-y-otros.md`.
+- Revisión Opus: dos observaciones (título desde HTML crudo no saneado; test débil); corregidas.
+- No corrí clickable/a11y completos (solo un texto condicional). Duración ~55 min.
+
+## 2026-12-11: Fase 22.5 (Sonnet)
+- PDF roto: Unir, Dividir, Rotar, Organizar, Eliminar, Extraer y Comprimir dan `fileDamaged` (`ops.ts`, `compress.ts`); PDF a PowerPoint también (sin tapar fallos de conexión). M4A cortado: `src/lib/audio/mp4.ts` dice «dañado o incompleto» en vez de «sin pista de audio». Crear EPUB sin texto: código nuevo `noBookContent` (×5 idiomas).
+- Banco `pdf` vuelto a correr: todos los rotos con `cleanError: true` (PDF a texto lo traduce la pantalla). Docs actualizados en `pdf.md`, `audio-video.md`, `documentos.md`. Bancos de navegador de audio/libros no re-corridos (lo cubren e2e).
+- Tests: unitarios nuevos, e2e de PDF rotos, EPUB y M4A en verde; lint y typecheck OK. `tables.test.ts` falla solo por el xlsx local de reemplazo (ya fallaba antes). CI `check` en verde (1 corrida).
+- Revisión Opus: PowerPoint tapaba fallos de red (corregido), `ftyp` sin `mdat` como HEIC marcaba roto (corregido), tests débiles (corregidos).
+- Duración ~50 min. Siguiente: 22.6.
+
+## 2026-12-11: Fase 22.6 (Sonnet)
+- OCR: las imágenes de hasta 1.500 px cuyas líneas de texto son diminutas (banda de tinta < 7 px) se amplían hasta ×3 antes de Tesseract; el resto no se toca (`src/lib/ocr/text.ts`, `client.ts`). Medido con los parámetros reales de la página: ~70 dpi pasa de 21,4 % a 82,5 % (×1,8; ×2,5 daba 76,5 %); 100/200 dpi y el banco quedan igual (docs en `documentos.md` y `alternativas.md`, `scripts/eval/alt/ocr.ts` actualizado).
+- Tests: unitarios del medidor y e2e nuevo de página de ~70 dpi (55 de 60 líneas); e2e de ocr-tools en Chromium 8/8; lint, typecheck y build OK. CI `check` en verde (1 corrida).
+- Revisión Opus: OK; nota menor (poco texto con mucho margen no se amplía, queda comentado). No corrí families/clickable: no cambió ninguna pantalla.
+- Duración ~35 min. Siguiente: 22.7 (Opus).
+
+## 2026-12-11: Fase 22.7 (Opus, verificada por Sonnet)
+- Quitar fondo: `cutAlpha` usa el isocontorno suave (b3): gauss extra (σ total 1,5, descontando el `softMask`), bilineal y rampa de 1,5 px; se quitó `sharpenAlpha` (`src/lib/bg-remove/cutout.ts`). Test nuevo `cutout.test.ts` (7).
+- Banco `fondo-mejoras.ts` (20 imágenes, modo Personas): MAD de borde 0,117 → 0,106, transición 2,29 → 1,00 px; `cutAlpha` no es más lento (27 vs 28 ms a 1440×1080). Pelo/pelaje y `person-1920` empeoran un poco (0,122 → 0,125) y las esquinas vivas se redondean; calificación sigue «regular». Capturas antes/después en `docs/eval/capturas/` y sección «22.7: aplicado» en `quitar-fondo.md`.
+- Tests: `bg-remove` 32/32, lint y typecheck OK, build OK, e2e `bg-tools` y `fake-bg` 10/10 en Chromium. CI `check` en verde (1 corrida). Revisión: la hizo este diff por separado de quien lo escribió, sin problemas.
+- No corrí e2e en firefox/webkit/móviles. Duración ~50 min. Siguiente: 22.8.
+
+## 2026-12-11: Fase 22.8 (Sonnet)
+- PDF a PowerPoint, cuantizador: elegido `gifenc` 1.0.3 (MIT), que el sitio ya usa; sin dependencias nuevas. Licencias verificadas con `npm view`: UPNG.js 2.1.0 (MIT, usa `pako`) e image-q 4.0.0 (MIT); no se usan (duplican lo que hay).
+- Hallazgo: el problema es el escritor `encodeIndexedPng` (8 bits por píxel). 300 págs. a 150 DPI: 8 bits = 126 KB/diapositiva (36,9 MB); a 4 bits = 15 KB (4,3 MB); sharp de referencia 13 KB. Los filtros Sub/Up/Paeth no ayudan. Para 22.9: empaquetado a 4 bits cuando la paleta tiene ≤ 16 colores.
+- Solo script de evaluación y docs (`scripts/eval/alt/pptx.ts`, `alternativas.md`, resultados JSON): sin cambios en `src/`, sin build/e2e/revisión. CI `check` en verde (1 corrida).
+- Duración ~35 min. Siguiente: 22.9 (Opus).
+
+## 2026-12-12: Fase 22.9 (Opus, verificada por Sonnet)
+- PDF a PowerPoint elige formato por página: PNG de paleta de 16 colores (gifenc, 4 bits) si la página tiene pocos colores, JPEG q78 si no (`src/lib/pdf/page-format.ts`, `pptx.ts`, `PdfToPowerPointTool.tsx`). `encodeIndexedPng` empaqueta a 1/2/4 bits (afecta también al compresor de imágenes y a Escanear en B/N; e2e en verde).
+- Banco `pdf-imagenes`: `large-300-pages.pdf` 129,2 MB → 4,8 MB; memoria extra 1.746 → 278 MB. Costo: 36,7 s contra 19,3 s (PNG en el hilo principal; un worker queda como mejora). PSNR y capturas antes/después sin diferencia visible. `pdf.md`: PDF a PowerPoint pasa de regular a bien.
+- Tests: unitarios de empaquetado, detector y pptx mixto; e2e de pdf-to-powerpoint, image-tools y scan-tools en Chromium. Lint y typecheck OK. `tables.test.ts` falla solo por el xlsx local. CI `check` en verde (1 corrida).
+- Revisión: la hizo otro modelo al escribirlo y la verifiqué leyendo el diff; sin problemas. No corrí families/clickable.
+- Límite conocido: un degradado gris chico (<8 % de la página) iría a paleta. Duración ~25 min. Siguiente: 22.10.
+
+## 2026-12-12: Fase 22.10 (Sonnet)
+- PDF a PowerPoint avisa (`role="status"`, ×5 idiomas) desde 50 páginas en total: «Son N páginas… pesar entre ~X MB (texto) y ~Y MB (fotos)…», con rango medido (16 KB–600 KB por página a 150 ppp; ×2,15 en calidad alta). Se cuentan las páginas al elegir el archivo, sin renderizar (`pptx-estimate.ts`).
+- Memoria: ya medida en 22.9 (banco `pdf-imagenes`, 300 págs.: +1.746 → +278 MB); los canvas ya se liberan página a página, así que armar el zip por partes no hace falta.
+- Tests: unitarios de la estimación, e2e (corto sin aviso, largo con aviso, calidad alta) en verde; lint, typecheck y build OK. CI `check` en verde (1 corrida).
+- Revisión Opus: el texto decía «este PDF» con varios archivos y repetía «calidad estándar» aun estando elegida; corregido. No corrí families/clickable/a11y completos.
+- Duración ~65 min. Siguiente: 22.11 (Opus).
+
+## 2026-12-12: Fase 22.11 (Opus, verificada por Sonnet)
+- Comprimir PDF recomprime imágenes Flate con predictor PNG (10–15) y TIFF (2), con `DecodeParms` directo, indirecto o en arreglo de 1 elemento; datos o parámetros raros se dejan intactos (`src/lib/pdf/compress.ts`).
+- Banco `compress-pdf`: `predictor-photo.pdf` 100 % → 3 % (68 KB; Ghostscript 2 %); las demás filas idénticas, nunca agranda. `pdf.md` sigue «regular» (CMYK, 1 bit y repetidas pendientes: 22.12).
+- Tests: 13/13 en `compress.test.ts` (cinco filtros PNG contra sharp, parámetros malos, nunca más grande); lint OK. CI `check` en verde (1 corrida). Revisé el diff yo (no lo escribí). Sin build/e2e: no cambió ninguna pantalla.
+- Límite: datos con bytes de relleno al final se saltan. Duración ~25 min. Siguiente: 22.12.
+
+## 2026-12-12: Fase 22.12 (Sonnet)
+- Comprimir PDF unifica imágenes idénticas (bytes + diccionario) antes de guardar, con rondas para que las máscaras `/SMask` se unan primero (`dedupeImages`, `src/lib/pdf/compress.ts`). `document-images.pdf` unido 10 veces: 30 % → 5 % (cota de Ghostscript 16 %). CMYK sigue fuera.
+- Tests: 17/17 en `compress.test.ts` (4 nuevos: páginas apuntan a una sola copia, tamaño, no une casi iguales, máscaras); lint OK. `tables.test.ts` falla solo por el xlsx local. CI `check` en verde (1 corrida). Sin build/e2e: no cambió ninguna pantalla.
+- Revisión Opus: sin errores; corregí un comentario y una línea inútil. Nota: `imagesRecompressed` no cuenta duplicados (no se muestra en la UI).
+- `pdf.md` y `alternativas.md` actualizados (sigue «regular»). Duración ~40 min. Siguiente: 22.13.
+
+## 2026-12-12: Fase 22.13 (Sonnet)
+- Comprimir video: el bitrate del codificador pasa a `min(preset de mediabunny, k × bitrate original × píxeles de salida/origen × eficiencia de códec salida/origen)`, k = 0,8/0,5/0,3 y piso 150 kbps (`cappedVideoBitrate`, `src/lib/video/options.ts`; `convert.ts` mide con `computePacketStats(100)`). Con bitrate desconocido o preset menor, sigue el preset.
+- Banco `video` vuelto a correr en Chromium: ninguna salida de Comprimir es mayor que la entrada (`large-1080p-30s` 48,6 → 5,6 MB; clips chicos devuelven el original por 22.3). `audio-video.md` actualizado: pasa a «regular → bien cuando se mida un video real».
+- Tests: 16/16 en `src/lib/video`; lint OK, build OK. CI `check` en verde (1 corrida).
+- Revisión Opus: preset replicado bien; marcó que ignoraba el cambio de códec (corregido) y que pasar bitrate cambia de control por cuantizador a bitrate (comentado). No corregí: el muestreo usa los primeros 100 paquetes, no el recorte.
+- Pendiente: medir un video real con licencia libre (el entorno no puede bajarlo; 22.21 lo cubre en el celular). Duración ~45 min. Siguiente: 22.14.
+
+## 2026-12-12: Fase 22.14 (Sonnet)
+- Banco nuevo `formatos-viejos` (`scripts/eval/families/audiovideo.ts`, `run-browser.ts`; README actualizado): WMV, MPEG-1, AVI, FLV, 3GP, WMA y un AVI de 720p/60 s generados con ffmpeg, 22 casos en Chromium (`docs/eval/resultados/formatos-viejos.json`).
+- Resultado: todo lo que pasa por ffmpeg.wasm sale válido. Convertir a MP4 3–4 s por clip de 6 s; AVI de 60 MB → MP4 de 22 MB en 54 s con +564 MB; recorte y audio → MP3 bien. `audio-video.md`: formatos viejos pasan de «sin medir» a «bien (con una reserva)».
+- Hallazgo: «Extraer audio» con la opción por defecto (Original) falla en WMV/MPG/AVI/FLV (`copyAudioTrack` no usa el rescate de ffmpeg.wasm); con MP3 anda. Agregada la tarea 22.18b [sonnet] para arreglarlo.
+- Solo scripts y docs: sin build/e2e ni revisión Opus. Lint OK. CI `check` en verde (1 corrida). Duración ~45 min. Siguiente: 22.15.
+
+## 2026-12-12: Fase 22.15 (Sonnet)
+- Banco nuevo `pdfword` (`scripts/eval/families/pdfword.ts`, registrado en `node.ts`; `npx vite-node --config vitest.config.ts scripts/eval/run.ts pdfword`): corre `pdfToDocx` en Node sobre PDF de dos columnas, tabla e imágenes (generados y guardados en `tests/fixtures/eval/pdfword/`), `document.pdf`, `scan.pdf` y 300 páginas; abre el .docx con JSZip. Resultados en `docs/eval/resultados/pdfword.json`.
+- Resultado: 100 % de las palabras en todos los casos (300 págs. en 1,2 s); pero las dos columnas salen mezcladas línea a línea, las 21 filas de la tabla quedan en un solo párrafo y las 3 fotos no pasan al Word (0 imágenes). El escaneo da `pdfHasNoText`.
+- `documentos.md`: PDF → Word pasa de «sin medir» a «regular» (hallazgo 4 reescrito). No agregué tareas de arreglo: quedan para que el dueño decida (columnas con `text-layout.ts`, tablas de `docx`, imágenes).
+- Solo scripts, fixtures y docs: sin build/e2e ni revisión Opus. Lint OK; typecheck solo con los errores conocidos de xlsx local. CI `check` en verde (1 corrida). Duración ~30 min. Siguiente: 22.16.
+
+## 2026-12-12: Fase 22.16 (Sonnet)
+- Dos familias nuevas del banco: `pdftablas` (PDF a Excel: tablas sin líneas, dos tablas por página, extracto de 2 páginas con celdas vacías; el .xlsx se lee con SheetJS y se compara fila por fila con la verdad con que se dibujó el PDF) y `pdfclave` (Proteger/Desbloquear con qpdf WASM, con PDF de 100 y 195 MB generados; validadores: pdf.js y el qpdf nativo).
+- Resultado: PDF a Excel pasa de «sin medir» a **regular**: 100 % de las filas con columnas alineadas, pero con títulos a la izquierda y números a la derecha una celda vacía cae en la columna equivocada (32/46 filas). Proteger y Desbloquear pasan a **bien**: AES-256 (R=6) comprobado, 195 MB en 8,0 s (proteger) y 3,1 s (desbloquear), AES-128/RC4/solo permisos se desbloquean, errores limpios. Memoria medida solo en Node (+312/+635 MB, orientativa). Detalle en `docs/eval/pdf.md` (hallazgos 5 y 6).
+- No agregué tarea de arreglo para la columna con celda vacía: decide el dueño. Solo scripts y docs: sin build/e2e ni revisión Opus. Lint y typecheck OK (salvo el xlsx local). CI `check` en verde (1 corrida). Duración ~35 min. Siguiente: 22.17.
+
+## 2026-12-12: Fase 22.17 (Sonnet)
+- Familia nueva `pdf-editar` del banco en Chromium (`scripts/eval/families/pdfeditar.ts`, registrada en `run-browser.ts`; README actualizado): Editar (texto + resaltado, y girar/eliminar páginas), Firmar (firma dibujada tocada en 25 %/80 %) y Rellenar (editable y aplanado) con 14 PDF: comunes, escaneo, página girada, formularios de 8 y 180 campos, XFA, 300 págs., 12 fotos de 56 MB, con contraseña, rotos y vacío. Validan pdf.js y pdftoppm.
+- Resultado: 31 de 31 salidas válidas, 49 filas; 300 págs. en ~2 s; las tres herramientas pasan a «bien» en `pdf.md` (hallazgo 7). Los PDF sin formulario, XFA, rotos y vacío dan mensajes claros, sin cuelgues.
+- Para el dueño: (1) con un PDF con contraseña de apertura las tres herramientas lo abren pidiendo la clave, pero el archivo guardado sale **sin contraseña** y la página no lo avisa; (2) Editar con 56 MB de fotos usa +1,4 GB (celular: 22.21). No agregué tareas de arreglo.
+- Solo scripts y docs: sin build/e2e ni revisión Opus. Lint OK. CI `check` en verde (1 corrida). Duración ~45 min. Siguiente: 22.18.
+
+## 2026-12-12: Fase 22.18 (Sonnet)
+- Banco: `text-diff` imprime `+added −removed ~changed` y valida contra un parche conocido (corto) y con `applyPatch` (20.000 líneas); fixture `rare-table-root.json` cubre JSON → TOML (ida y vuelta con `smol-toml`, además CSV/YAML/XML); caso `json-to-excel` + fixtures JSON en `hojas.ts` (no corrido acá: el entorno no tiene SheetJS 0.20.3; lo cubrirá `eval-prod`/dueño).
+- Punto 15 cerrado: `scripts/eval/empty-files.ts` abre Comprimir imagen, Redimensionar imagen, Crear EPUB e Imagen a texto con un archivo de 0 bytes: las 4 muestran «El archivo está vacío.» (capturas `docs/eval/capturas/vacio-*.png`, `resultados/archivos-vacios.json`). Era una limitación del banco, no un fallo de la página.
+- `datos.json` y `utilidades.json` regenerados; `datos-y-otros.md`, `imagenes.md`, `documentos.md` y `README.md` actualizados. Calificaciones sin cambios.
+- Solo scripts y docs: sin e2e ni revisión Opus; lint OK. CI `check` en verde (1 corrida). Duración ~50 min. Siguiente: 22.18b.
+
+## 2026-12-12: Fase 22.18b (Sonnet)
+- «Extraer audio» con la opción Original en WMV, MPG, AVI y FLV ya no falla: `copyAudioTrack` (`src/lib/audio/convert.ts`) devuelve `null` si el archivo es de un formato viejo y la página convierte a MP3 con el rescate de ffmpeg.wasm. 3GP sigue copiándose como M4A.
+- Tests: `copy-track.test.ts` (3, nuevo) y e2e en `legacy-media.spec.ts` eligiendo «Original» a propósito; banco `formatos-viejos` vuelto a correr: los 4 formatos pasan de error a MP3 válido (queda solo el texto falso con extensión .wmv, que falla con mensaje claro). `audio-video.md`: formatos viejos «bien».
+- Revisión Opus: el e2e no elegía «Original» (quedaba MP3 del paso anterior); corregido. Nota para el dueño: `originalNote` dice «copia sin recodificar», no vale para los formatos viejos (no lo toqué).
+- Lint, typecheck y build OK; CI `check` en verde (1 corrida). Duración ~40 min. Siguiente: 22.19 (Opus).
+
+## 2026-12-12: Fase 22.19 (Opus, verificada por Sonnet)
+- Workflow `eval-prod.yml` (solo `workflow_dispatch`, `base_url` https, por defecto fileflect.com): corre Office/Markdown/HTML/EPUB → PDF y PDF/A por la interfaz del sitio real (máx. 3 archivos por herramienta, pausa de 4 s, nada de más de 20 MB, 429 anotado y se sigue), Transcribir audio (WER, ms/minuto, memoria, peso del modelo, aviso previo; 3 audios de espeak-ng) y la familia `hojas` (1 y 2 millones de celdas, fórmulas, fechas, Unir, Separar) con SheetJS 0.20.3. Artefacto con JSON y capturas; `EVAL_OUT` evita pisar `docs/eval/resultados`. Documentado en `docs/eval/README.md`.
+- Tests: `tests/eval-wer.test.ts` (3); lint OK. CI `check` en verde (1 corrida). Revisé el diff yo (no lo escribí).
+- Incierto: la imagen `verapdf/cli` en Docker (opcional; si no arranca, PDF/A se valida con pdf.js y qpdf); la comprobación de fechas en ODS puede dar «MAL» sin ser falla del sitio. La familia `hojas` no se pudo correr acá (sin SheetJS 0.20.3).
+- Para el dueño: lanzar `eval-prod` desde Actions → eval-prod → Run workflow. Luego 22.20 analiza la corrida.
+- Duración ~45 min.
+
+## 2026-12-12: Fase 22.21 y 22.28 (Sonnet)
+- 22.21: `docs/eval/celular.md` con 5 pruebas (foto de 12 MP, audio largo, video 1080p, PDF largo a PowerPoint, Markdown grande), qué anotar y tabla vacía. Solo docs.
+- 22.20, 22.22, 22.23 y 22.24 quedan en `[!]`: no hay corrida de `eval-prod`, la tabla del celular está vacía y no existe `tests/fixtures/eval/fondo-reales/`.
+- 22.28: último commit con código (`5823d13`) con CI `check` en verde; PR 24 (dev → main) en borrador. El CI completo no lo dispara esta tarea: corre cuando el dueño marque «Ready for review». No se tocaron familias del banco en esta ejecución, así que las calificaciones de `docs/eval/` no cambian. Duración ~10 min.
+
+## FASE 22 TERMINADA (2026-12-12)
+Pendiente del dueño:
+- Lanzar `eval-prod` (Actions → eval-prod → Run workflow); después se reactiva 22.20.
+- Hacer las 5 pruebas de `docs/eval/celular.md` y completar la tabla (reactiva 22.22).
+- Dejar ≥ 10 fotos con máscara en `tests/fixtures/eval/fondo-reales/` (reactiva 22.23 y 22.24).
+- Marcar el PR 24 «Ready for review», esperar el CI completo en verde y mergear.
+Se puede desactivar la tarea programada; si querés seguir con las `[!]`, dejala activa y reactivará lo que esté listo.

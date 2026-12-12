@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
-import { encodeIndexedPng, quantizedPng } from "./png-indexed";
+import { encodeIndexedPng, packRows, paletteBitDepth, quantizedPng } from "./png-indexed";
 
 describe("encodeIndexedPng", () => {
   it("writes a palette PNG that decoders read back pixel for pixel", async () => {
@@ -23,6 +23,40 @@ describe("encodeIndexedPng", () => {
   it("rejects bad palettes and sizes", () => {
     expect(() => encodeIndexedPng(1, 1, new Uint8Array(1), [])).toThrow();
     expect(() => encodeIndexedPng(2, 2, new Uint8Array(3), [[0, 0, 0]])).toThrow();
+    expect(() => encodeIndexedPng(1, 1, new Uint8Array([2]), [[0, 0, 0], [1, 1, 1]])).toThrow();
+  });
+
+  it("uses the smallest bit depth the palette allows", () => {
+    expect([1, 2, 3, 4, 5, 16, 17, 256].map(paletteBitDepth)).toEqual([1, 1, 2, 2, 4, 4, 8, 8]);
+  });
+
+  it("packs rows high bits first, each row padded to a byte after its filter byte", () => {
+    // 5 pixels at 2 bits: 0b00_01_10_11, 0b01_000000 (padding).
+    expect([...packRows(5, 1, new Uint8Array([0, 1, 2, 3, 1]), 2)]).toEqual([0, 0b00011011, 0b01000000]);
+    expect([...packRows(3, 2, new Uint8Array([1, 0, 1, 0, 1, 1]), 1)]).toEqual([0, 0b10100000, 0, 0b01100000]);
+    expect([...packRows(3, 1, new Uint8Array([15, 2, 9]), 4)]).toEqual([0, 0xf2, 0x90]);
+  });
+
+  // Odd widths exercise the padding at the end of each row; every palette size picks its own depth.
+  it.each([1, 2, 3, 4, 5, 8, 15, 16, 17, 40, 256])("reads back pixel for pixel with %i colors", async (colors) => {
+    const [width, height] = [37, 11];
+    const palette = Array.from({ length: colors }, (_, i) => [(i * 53) % 256, (i * 97) % 256, (i * 29) % 256, i === colors - 1 && colors > 1 ? 64 : 255]);
+    const indices = Uint8Array.from({ length: width * height }, (_, i) => (i * 7 + (i >> 3)) % colors);
+    const png = Buffer.from(encodeIndexedPng(width, height, indices, palette));
+    expect(png[24]).toBe(paletteBitDepth(colors)); // IHDR bit depth
+    const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    expect([info.width, info.height]).toEqual([width, height]);
+    const expected = [...indices].flatMap((i) => palette[i]!);
+    expect([...data]).toEqual(expected);
+  });
+
+  it("packs a 16-color page much smaller than one byte per pixel would", () => {
+    const [width, height] = [600, 400];
+    const indices = Uint8Array.from({ length: width * height }, (_, i) => ((i % width) * 16) / width);
+    const palette = Array.from({ length: 16 }, (_, i) => [i * 17, i * 17, i * 17]);
+    const packed = encodeIndexedPng(width, height, indices, palette).byteLength;
+    const unpacked = encodeIndexedPng(width, height, indices, [...palette, [1, 2, 3]]).byteLength;
+    expect(packed).toBeLessThan(unpacked);
   });
 });
 

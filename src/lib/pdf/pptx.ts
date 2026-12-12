@@ -3,12 +3,16 @@
 // master, one blank layout and a theme; zipped with fflate.
 import { strToU8, zipSync, type Zippable } from "fflate";
 
-export interface SlideImage {
-  jpeg: Uint8Array;
+interface SlideBase {
   /** The page's size in points (as the reader shows it). */
   width: number;
   height: number;
 }
+
+/** A slide's picture: a JPEG or a PNG (a deck can mix both). `{ jpeg }` is the older form. */
+export type SlideImage = SlideBase & ({ data: Uint8Array; format: "jpeg" | "png" } | { jpeg: Uint8Array });
+
+const picture = (image: SlideImage) => ("jpeg" in image ? { data: image.jpeg, format: "jpeg" as const } : { data: image.data, format: image.format });
 
 const EMU_PER_PT = 12700;
 // PowerPoint's allowed slide sizes: 1 to 56 inches per side.
@@ -97,7 +101,7 @@ export function buildPptx(slides: readonly SlideImage[], { title = "", slideName
     "[Content_Types].xml": strToU8(
       xml(
         `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
-          `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/>` +
+          `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Default Extension="png" ContentType="image/png"/>` +
           `<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>` +
           `<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>` +
           `<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>` +
@@ -151,15 +155,16 @@ export function buildPptx(slides: readonly SlideImage[], { title = "", slideName
   };
   slides.forEach((image, i) => {
     const n = i + 1;
+    const { data, format } = picture(image);
     files[`ppt/slides/slide${n}.xml`] = strToU8(slideXml(n, fit(image, size), slideName));
     files[`ppt/slides/_rels/slide${n}.xml.rels`] = strToU8(
       rels([
         ["rId1", "slideLayout", "../slideLayouts/slideLayout1.xml"],
-        ["rId2", "image", `../media/image${n}.jpeg`],
+        ["rId2", "image", `../media/image${n}.${format}`],
       ]),
     );
-    // JPEGs are already compressed.
-    files[`ppt/media/image${n}.jpeg`] = [image.jpeg, { level: 0 }];
+    // JPEG and PNG are already compressed.
+    files[`ppt/media/image${n}.${format}`] = [data, { level: 0 }];
   });
   return zipSync(files, { level: 6 });
 }

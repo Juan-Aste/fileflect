@@ -93,7 +93,7 @@ async function browser(md: string) {
   const rows = [];
   // "escaped": the alternative without DOMPurify — marked's raw-HTML tokens are escaped and only
   // http(s)/mailto/relative links are kept, so nothing executable can come out of the parser.
-  for (const mode of ["dompurify", "escaped"] as const) {
+  for (const mode of ["dompurify", "tokens", "escaped"] as const) {
     const page = await b.newPage();
     await page.setContent("<!doctype html><html><body></body></html>");
     await page.addScriptTag({ content: readFileSync(join(ROOT, "node_modules/marked/lib/marked.umd.js"), "utf8") });
@@ -108,14 +108,16 @@ async function browser(md: string) {
         const t0 = performance.now();
         let clean: string;
         let title = "";
-        if (mode === "dompurify") {
-          const html = w.marked.parse(text, { gfm: true, async: false });
+        if (mode === "dompurify" || mode === "tokens") {
+          // "tokens" is the site's pipeline since 22.4: lexed once, title from the heading token (no DOMParser over the whole page).
+          const tokens = mode === "tokens" ? (w.marked.lexer(text) as { type: string; depth?: number; text?: string }[]) : [];
+          const html = mode === "tokens" ? (w.marked as unknown as { parser(t: unknown, o: object): string }).parser(tokens, { gfm: true }) : w.marked.parse(text, { gfm: true, async: false });
           const t1 = performance.now();
           const h1 = heap();
           clean = w.DOMPurify.sanitize(html, { USE_PROFILES: { html: true }, FORBID_TAGS: ["style", "form", "button", "textarea", "select"] });
           const t2 = performance.now();
           const h2 = heap();
-          title = new DOMParser().parseFromString(clean, "text/html").querySelector("h1")?.textContent ?? "";
+          title = mode === "tokens" ? (tokens.find((t) => t.type === "heading" && t.depth === 1)?.text ?? "") : (new DOMParser().parseFromString(clean, "text/html").querySelector("h1")?.textContent ?? "");
           const t3 = performance.now();
           return { mode, markedMs: Math.round(t1 - t0), sanitizeMs: Math.round(t2 - t1), titleMs: Math.round(t3 - t2), totalMs: Math.round(t3 - t0), heapStartMb: h0, heapAfterMarkedMb: h1, heapAfterSanitizeMb: h2, heapEndMb: heap(), outputBytes: clean.length, title };
         }

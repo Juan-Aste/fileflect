@@ -39,6 +39,8 @@ export interface PdfOptions {
 const HELVETICA_CAP = 0.718;
 /** Line width in points (a fine pen). */
 const LINE = 0.35;
+/** Operators per `pushOperators` call (spreading tens of thousands of arguments overflows the stack). */
+const OPS_BATCH = 5000;
 
 const channels = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 
@@ -78,7 +80,8 @@ export async function drawingToPdf(drawing: Drawing, options: PdfOptions): Promi
     ops.push(path.fill ? fillAndStroke() : stroke());
   }
   ops.push(popGraphicsState());
-  page.pushOperators(...ops);
+  // Spread in batches: `pushOperators(...ops)` overflows the call stack with tens of thousands of operators.
+  for (let i = 0; i < ops.length; i += OPS_BATCH) page.pushOperators(...ops.slice(i, i + OPS_BATCH));
 
   if (drawing.texts.length) {
     const font = await doc.embedFont(StandardFonts.Helvetica);

@@ -25,8 +25,9 @@ import {
   type AudioCodec,
 } from "mediabunny";
 import { ConversionError, InputFileError } from "@/lib/convert-error";
-import { legacyFallback, splitProgress, type LegacyHooks } from "@/lib/legacy-media/fallback";
+import { isLegacyFile, legacyFallback, splitProgress, type LegacyHooks } from "@/lib/legacy-media/fallback";
 import { aiffToWav, isAiff, wavToAiff } from "./aiff";
+import { isIncompleteMp4 } from "./mp4";
 import { audioPlan, MAX_AUDIO_SECONDS, type AudioOptions } from "./options";
 import { createLevelMeter, normalizeGain, toDb, type NormalizeMode } from "./normalize";
 import { fadeGain, fadeLengths, validRange, type TrimRange } from "./time";
@@ -121,7 +122,7 @@ async function openAudioDirect(file: Blob) {
     const track = await input.getPrimaryAudioTrack().catch(() => {
       throw new ConversionError("fileDamaged");
     });
-    if (!track) throw new ConversionError("noAudioTrack");
+    if (!track) throw new ConversionError((await isIncompleteMp4(file)) ? "fileDamaged" : "noAudioTrack");
     // AAC, for one, can't be decoded by browsers built without proprietary codecs.
     // Without WebCodecs only PCM (WAV, AIFF) decodes: the browser is the problem, not the file.
     if (!(await track.canDecode())) throw new ConversionError(typeof AudioDecoder === "undefined" ? "browserUnsupported" : "audioCodecUnsupported");
@@ -396,12 +397,15 @@ export async function copyAudioTrack(file: Blob, { signal, onProgress }: { signa
     try {
       await input.getFormat();
     } catch {
+      // Old containers (WMV, MPG, AVI, FLV…) can't be copied: null sends the caller to the
+      // conversion, whose FFmpeg WASM fallback reads them.
+      if (await isLegacyFile(file)) return null;
       throw new ConversionError("unsupportedFormat");
     }
     const track = await input.getPrimaryAudioTrack().catch(() => {
       throw new ConversionError("fileDamaged");
     });
-    if (!track) throw new ConversionError("noAudioTrack");
+    if (!track) throw new ConversionError((await isIncompleteMp4(file)) ? "fileDamaged" : "noAudioTrack");
     const duration = await input.computeDuration([track]).catch(() => {
       throw new ConversionError("fileDamaged");
     });

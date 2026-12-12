@@ -213,6 +213,7 @@
     "pdfHasNoText": "This PDF is a scanned image: it has no text to put into Word.",
     "fileDamaged": "This file is damaged or incomplete. Try another copy.",
     "invalidData": "We couldn't read the content. Check that the format is valid (quotes, commas and brackets).",
+    "noBookContent": "We couldn't find any text for the book. Check that the file has content (not just scripts or empty tags).",
     "tomlUnsupported": "TOML can't represent this content: it needs an object at the root and doesn't allow null inside lists.",
     "xmlEntitiesBlocked": "This XML declares entities ('<!ENTITY>'). For security they are not processed: remove the DOCTYPE declaration and try again.",
     "qrTooLong": "The text is too long for a QR code. Shorten it or lower the error correction level.",
@@ -1726,12 +1727,12 @@
       "title": "Compress video",
       "description": "Make your MP4, MOV, MKV or WebM videos smaller by lowering their quality or resolution, in your browser.",
       "action": "Compress video",
-      "about": "Shrink videos to send them on WhatsApp or by email, upload them to a form or free up space on your phone. Choose the quality (high, medium or low) and, if you want, a lower resolution: taking a 1080p video down to 720p usually cuts the size a lot without showing on a phone screen. Vertical videos are handled too. The result comes out as MP4 (the most compatible) or WebM and we show how much smaller it got. Everything happens on your device: videos aren't uploaded to any server.",
+      "about": "Shrink videos to send them on WhatsApp or by email, upload them to a form or free up space on your phone. Choose the quality (high, medium or low) and, if you want, a lower resolution: taking a 1080p video down to 720p usually cuts the size a lot without showing on a phone screen. Vertical videos are handled too. The result comes out as MP4 (the most compatible) or WebM and we show how much smaller it got; if it can't be made smaller, you get the original back unchanged. Everything happens on your device: videos aren't uploaded to any server.",
       "faq": {
         "q1": "Which options should I choose?",
         "a1": "For messaging, medium quality and 720p is a good balance. If it's still too big, try low quality or 480p. To keep the details, high quality and the original resolution.",
         "q2": "Why does the size barely drop sometimes?",
-        "a2": "If the video was already heavily compressed (for example, downloaded from a social network), compressing it again saves little. Then the result says it didn't get smaller: lower the resolution to save more.",
+        "a2": "If the video was already heavily compressed (for example, downloaded from a social network), compressing it again saves little. Then you get the original back unchanged, in its own format and resolution, and the result says so: try a lower resolution to save more.",
         "q3": "How long does it take?",
         "a3": "Every frame is decoded and encoded again with your browser's codec: on a computer it's usually faster than the video's length; on older phones it can take longer. You can cancel at any time.",
         "q4": "Is there a limit?",
@@ -3219,6 +3220,7 @@
   },
   "MarkupTools": {
     "fullDocument": "Complete HTML page (with a title and readable styles)",
+    "largeFile": "This file is over 1 MB. Converting it can take several seconds and use a lot of memory, especially on a phone: keep this tab open until it finishes.",
     "sanitizeNote": "The HTML is cleaned: scripts, event handlers, forms and javascript: links are removed, so it’s safe to publish.",
     "htmlNote": "Headings, bold, lists, tables, code blocks, links and images are kept; scripts, styles and forms are dropped.",
     "pageSize": "Page size",
@@ -3455,7 +3457,8 @@
     "original": "Original",
     "note": "The resolution is measured on the shorter side, so it works for vertical videos too. It's never enlarged. Processed on your device.",
     "size": "{width} × {height} px.",
-    "notSmaller": "The result isn't smaller than the original: try a lower quality or resolution."
+    "notSmaller": "The result isn't smaller than the original: try a lower quality or resolution.",
+    "kept": "This video couldn't be made smaller: you get the original, unchanged, in its own format and resolution."
   },
   "TrimVideoTool": {
     "reading": "Reading the video…",
@@ -3902,7 +3905,8 @@
     "wordLink": "Need to edit the text? Convert the PDF to Word.",
     "quality": "Picture quality",
     "standard": "Standard (150 dpi)",
-    "high": "High (220 dpi, larger file)"
+    "high": "High (220 dpi, larger file)",
+    "sizeWarning": "That is {pages} pages in total. The final files may weigh from about {min} MB (text pages) to about {max} MB (pages full of photos) altogether, and converting them can take several minutes and use a lot of memory."
   },
   "TranscribeTool": {
     "whereNote": "Transcribed in your browser with Whisper: the audio never leaves your device.",

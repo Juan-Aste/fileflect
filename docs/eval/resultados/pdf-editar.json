@@ -1,0 +1,638 @@
+{
+  "family": "pdf-editar",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "tool": "edit-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 1545,
+      "outputBytes": 2065,
+      "rssDeltaMb": 104.6,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs. (entrada 3); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 468 ms, guardar 574 ms"
+      }
+    },
+    {
+      "tool": "edit-pdf-páginas",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 1178,
+      "outputBytes": 1178,
+      "rssDeltaMb": 72.1,
+      "validation": {
+        "valid": true,
+        "detail": "3 → 2 págs. (esperado 2), pág. 1 girada 0° → 90° (esperado 90°) · abrir 528 ms, guardar 548 ms"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "ok",
+      "ms": 1476,
+      "outputBytes": 11365,
+      "rssDeltaMb": 90,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs. (entrada 3); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 838 ms, guardar 576 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "document.pdf",
+      "kind": "common",
+      "inputBytes": 2324,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene campos de formulario para rellenar (puede ser un formulario impreso y escaneado, o uno hecho solo con líneas). Puedes escribir sobre la página con Editar PDF.\n\nAbrir Editar PDF",
+      "cleanError": true,
+      "ms": 244,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 1690,
+      "outputBytes": 28628,
+      "rssDeltaMb": 105.9,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (entrada 2); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 471 ms, guardar 545 ms"
+      }
+    },
+    {
+      "tool": "edit-pdf-páginas",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 1231,
+      "outputBytes": 27684,
+      "rssDeltaMb": 85.9,
+      "validation": {
+        "valid": true,
+        "detail": "2 → 1 págs. (esperado 1), pág. 1 girada 0° → 90° (esperado 90°) · abrir 566 ms, guardar 566 ms"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "ok",
+      "ms": 1400,
+      "outputBytes": 37928,
+      "rssDeltaMb": 91.8,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (entrada 2); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 791 ms, guardar 581 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "document-images.pdf",
+      "kind": "common",
+      "inputBytes": 28689,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene campos de formulario para rellenar (puede ser un formulario impreso y escaneado, o uno hecho solo con líneas). Puedes escribir sobre la página con Editar PDF.\n\nAbrir Editar PDF",
+      "cleanError": true,
+      "ms": 234,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "document-1page.pdf",
+      "kind": "common",
+      "inputBytes": 1265,
+      "outcome": "ok",
+      "ms": 1468,
+      "outputBytes": 1479,
+      "rssDeltaMb": 99.8,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (entrada 1); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 446 ms, guardar 540 ms"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "document-1page.pdf",
+      "kind": "common",
+      "inputBytes": 1265,
+      "outcome": "ok",
+      "ms": 1542,
+      "outputBytes": 10775,
+      "rssDeltaMb": 101.2,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (entrada 1); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 958 ms, guardar 551 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "document-1page.pdf",
+      "kind": "common",
+      "inputBytes": 1265,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene campos de formulario para rellenar (puede ser un formulario impreso y escaneado, o uno hecho solo con líneas). Puedes escribir sobre la página con Editar PDF.\n\nAbrir Editar PDF",
+      "cleanError": true,
+      "ms": 231,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 1347,
+      "outputBytes": 5470,
+      "rssDeltaMb": 87.7,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (entrada 1); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 386 ms, guardar 542 ms"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "ok",
+      "ms": 1384,
+      "outputBytes": 14731,
+      "rssDeltaMb": 88.1,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (entrada 1); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 777 ms, guardar 561 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "scan.pdf",
+      "kind": "rare",
+      "inputBytes": 5072,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene campos de formulario para rellenar (puede ser un formulario impreso y escaneado, o uno hecho solo con líneas). Puedes escribir sobre la página con Editar PDF.\n\nAbrir Editar PDF",
+      "cleanError": true,
+      "ms": 235,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "rotated.pdf",
+      "kind": "rare",
+      "inputBytes": 1382,
+      "outcome": "ok",
+      "ms": 1590,
+      "outputBytes": 1953,
+      "rssDeltaMb": 96.8,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs. (entrada 3); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 569 ms, guardar 557 ms"
+      }
+    },
+    {
+      "tool": "edit-pdf-páginas",
+      "fixture": "rotated.pdf",
+      "kind": "rare",
+      "inputBytes": 1382,
+      "outcome": "ok",
+      "ms": 1223,
+      "outputBytes": 1060,
+      "rssDeltaMb": 73,
+      "validation": {
+        "valid": true,
+        "detail": "3 → 2 págs. (esperado 2), pág. 1 girada 90° → 180° (esperado 180°) · abrir 571 ms, guardar 551 ms"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "rotated.pdf",
+      "kind": "rare",
+      "inputBytes": 1382,
+      "outcome": "ok",
+      "ms": 1590,
+      "outputBytes": 11262,
+      "rssDeltaMb": 97.1,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs. (entrada 3); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 991 ms, guardar 553 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "rotated.pdf",
+      "kind": "rare",
+      "inputBytes": 1382,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene campos de formulario para rellenar (puede ser un formulario impreso y escaneado, o uno hecho solo con líneas). Puedes escribir sobre la página con Editar PDF.\n\nAbrir Editar PDF",
+      "cleanError": true,
+      "ms": 229,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 1423,
+      "outputBytes": 8608,
+      "rssDeltaMb": 104.1,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (entrada 2); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 392 ms, guardar 526 ms"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 1389,
+      "outputBytes": 17904,
+      "rssDeltaMb": 93.6,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (entrada 2); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 789 ms, guardar 547 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 1868,
+      "outputBytes": 9935,
+      "rssDeltaMb": 99.2,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (entrada 2); primer campo: sí; 8 campos · abrir 242 ms, guardar 1521 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form-aplanado",
+      "fixture": "form-sample.pdf",
+      "kind": "rare",
+      "inputBytes": 12829,
+      "outcome": "ok",
+      "ms": 3146,
+      "outputBytes": 10526,
+      "rssDeltaMb": 108,
+      "validation": {
+        "valid": true,
+        "detail": "2 págs. (entrada 2); primer campo: sí; sin campos: sí · abrir 224 ms, guardar 1917 ms"
+      }
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1383,
+      "outputBytes": 1722,
+      "rssDeltaMb": 94.9,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (entrada 1); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 401 ms, guardar 535 ms"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "ok",
+      "ms": 1475,
+      "outputBytes": 11007,
+      "rssDeltaMb": 102.6,
+      "validation": {
+        "valid": true,
+        "detail": "1 págs. (entrada 1); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 888 ms, guardar 558 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "form-xfa.pdf",
+      "kind": "rare",
+      "inputBytes": 1645,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF es un formulario XFA (el formato de Adobe LiveCycle): solo Adobe Acrobat puede rellenarlo con sus campos. Como alternativa, puedes escribir sobre la página con Editar PDF.\n\nAbrir Editar PDF",
+      "cleanError": true,
+      "ms": 232,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "big-form.pdf",
+      "kind": "large",
+      "inputBytes": 80244,
+      "outcome": "ok",
+      "ms": 1877,
+      "outputBytes": 80840,
+      "rssDeltaMb": 141.6,
+      "validation": {
+        "valid": true,
+        "detail": "30 págs. (entrada 30); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 645 ms, guardar 582 ms"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "big-form.pdf",
+      "kind": "large",
+      "inputBytes": 80244,
+      "outcome": "ok",
+      "ms": 1714,
+      "outputBytes": 90105,
+      "rssDeltaMb": 102.7,
+      "validation": {
+        "valid": true,
+        "detail": "30 págs. (entrada 30); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 971 ms, guardar 685 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "big-form.pdf",
+      "kind": "large",
+      "inputBytes": 80244,
+      "outcome": "ok",
+      "ms": 3306,
+      "outputBytes": 144244,
+      "rssDeltaMb": 169.7,
+      "validation": {
+        "valid": true,
+        "detail": "30 págs. (entrada 30); primer campo: sí; último campo: sí; 180 campos · abrir 279 ms, guardar 2833 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form-aplanado",
+      "fixture": "big-form.pdf",
+      "kind": "large",
+      "inputBytes": 80244,
+      "outcome": "ok",
+      "ms": 3646,
+      "outputBytes": 152122,
+      "rssDeltaMb": 178.1,
+      "validation": {
+        "valid": true,
+        "detail": "30 págs. (entrada 30); primer campo: sí; último campo: sí; sin campos: sí · abrir 275 ms, guardar 1077 ms"
+      }
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413833,
+      "outcome": "ok",
+      "ms": 2581,
+      "outputBytes": 414465,
+      "rssDeltaMb": 206.4,
+      "validation": {
+        "valid": true,
+        "detail": "300 págs. (entrada 300); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 703 ms, guardar 867 ms"
+      }
+    },
+    {
+      "tool": "edit-pdf-páginas",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413833,
+      "outcome": "ok",
+      "ms": 2118,
+      "outputBytes": 412366,
+      "rssDeltaMb": 219,
+      "validation": {
+        "valid": true,
+        "detail": "300 → 299 págs. (esperado 299), pág. 1 girada 0° → 90° (esperado 90°) · abrir 878 ms, guardar 922 ms"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413833,
+      "outcome": "ok",
+      "ms": 1820,
+      "outputBytes": 423713,
+      "rssDeltaMb": 138.9,
+      "validation": {
+        "valid": true,
+        "detail": "300 págs. (entrada 300); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 1046 ms, guardar 752 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "large-300-pages.pdf",
+      "kind": "large",
+      "inputBytes": 413833,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene campos de formulario para rellenar (puede ser un formulario impreso y escaneado, o uno hecho solo con líneas). Puedes escribir sobre la página con Editar PDF.\n\nAbrir Editar PDF",
+      "cleanError": true,
+      "ms": 486,
+      "rssDeltaMb": 57.4
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 5931,
+      "outputBytes": 56020484,
+      "rssDeltaMb": 1377,
+      "validation": {
+        "valid": true,
+        "detail": "12 págs. (entrada 12); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 685 ms, guardar 4491 ms"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "ok",
+      "ms": 5497,
+      "outputBytes": 56029731,
+      "rssDeltaMb": 908.8,
+      "validation": {
+        "valid": true,
+        "detail": "12 págs. (entrada 12); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 1145 ms, guardar 4326 ms"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "large-12-photos.pdf",
+      "kind": "large",
+      "inputBytes": 56019884,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene campos de formulario para rellenar (puede ser un formulario impreso y escaneado, o uno hecho solo con líneas). Puedes escribir sobre la página con Editar PDF.\n\nAbrir Editar PDF",
+      "cleanError": true,
+      "ms": 621,
+      "rssDeltaMb": 136.9
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "encrypted.pdf",
+      "kind": "rare",
+      "inputBytes": 3421,
+      "outcome": "ok",
+      "ms": 1615,
+      "outputBytes": 2192,
+      "rssDeltaMb": 116.1,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs. (entrada 3); texto agregado: sí; texto original intacto: sí; resaltado pintado: sí · abrir 618 ms, guardar 512 ms · el archivo guardado NO conserva la contraseña"
+      }
+    },
+    {
+      "tool": "edit-pdf-páginas",
+      "fixture": "encrypted.pdf",
+      "kind": "rare",
+      "inputBytes": 3421,
+      "outcome": "ok",
+      "ms": 1689,
+      "outputBytes": 1177,
+      "rssDeltaMb": 100.5,
+      "validation": {
+        "valid": true,
+        "detail": "3 → 2 págs. (esperado 2), pág. 1 girada 0° → 90° (esperado 90°) · abrir 1044 ms, guardar 547 ms · el archivo guardado NO conserva la contraseña"
+      }
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "encrypted.pdf",
+      "kind": "rare",
+      "inputBytes": 3421,
+      "outcome": "ok",
+      "ms": 1889,
+      "outputBytes": 11484,
+      "rssDeltaMb": 113.4,
+      "validation": {
+        "valid": true,
+        "detail": "3 págs. (entrada 3); firma en pág. 1 a 25 % / 80 % (esperado 25 % / 80 %), ancho 30 % (esperado 30 %) · abrir 1309 ms, guardar 535 ms · el archivo guardado NO conserva la contraseña"
+      }
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "encrypted.pdf",
+      "kind": "rare",
+      "inputBytes": 3421,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: Este PDF no tiene campos de formulario para rellenar (puede ser un formulario impreso y escaneado, o uno hecho solo con líneas). Puedes escribir sobre la página con Editar PDF.\n\nAbrir Editar PDF",
+      "cleanError": true,
+      "ms": 994,
+      "rssDeltaMb": 64.4
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: No se pudo leer este PDF. ¿Está dañado o protegido con contraseña?",
+      "cleanError": true,
+      "ms": 226,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: No se pudo leer este PDF. ¿Está dañado o protegido con contraseña?",
+      "cleanError": true,
+      "ms": 240,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "broken-truncated.pdf",
+      "kind": "broken",
+      "inputBytes": 1162,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: No se pudo leer este PDF. ¿Está dañado o protegido con contraseña?",
+      "cleanError": true,
+      "ms": 242,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: No se pudo leer este PDF. ¿Está dañado o protegido con contraseña?",
+      "cleanError": true,
+      "ms": 234,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: No se pudo leer este PDF. ¿Está dañado o protegido con contraseña?",
+      "cleanError": true,
+      "ms": 223,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "broken-garbage.pdf",
+      "kind": "broken",
+      "inputBytes": 34,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: No se pudo leer este PDF. ¿Está dañado o protegido con contraseña?",
+      "cleanError": true,
+      "ms": 249,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "edit-pdf",
+      "fixture": "empty.pdf",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está vacío",
+      "cleanError": true,
+      "ms": 74,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "sign-pdf",
+      "fixture": "empty.pdf",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está vacío",
+      "cleanError": true,
+      "ms": 69,
+      "rssDeltaMb": 0
+    },
+    {
+      "tool": "fill-pdf-form",
+      "fixture": "empty.pdf",
+      "kind": "broken",
+      "inputBytes": 0,
+      "outcome": "error",
+      "error": "Mensaje en pantalla: El archivo está vacío",
+      "cleanError": true,
+      "ms": 86,
+      "rssDeltaMb": 0
+    }
+  ]
+}

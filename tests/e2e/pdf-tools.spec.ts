@@ -563,6 +563,23 @@ test.describe("corrupt inputs end in a visible error", () => {
     });
   }
 
+  // Phase 22.5: the same plain message in the tools that used to show the library's text or the generic one.
+  for (const [path, files, action] of [
+    ["/es/unir-pdf", ["document.pdf", "corrupt/garbage.pdf"], "Unir PDF"],
+    ["/es/unir-pdf", ["document.pdf", "corrupt/truncated.pdf"], "Unir PDF"],
+    ["/es/pdf-a-powerpoint", ["corrupt/truncated.pdf"], "Convertir a PowerPoint"],
+  ] as [string, string[], string][]) {
+    test(`says damaged or incomplete: ${path} + ${files.at(-1)}`, async ({ page }) => {
+      await openWithFiles(page, path, files);
+      await page.waitForTimeout(1500);
+      const alert = toolAlert(page);
+      // The tools that open the file on load (PowerPoint's preview) show their own «No se pudo leer este PDF».
+      const onLoad = (await alert.count()) ? await alert.first().innerText() : "";
+      const text = onLoad || ((await runTool(page, action)).error ?? "");
+      expect(text).toMatch(path.endsWith("unir-pdf") ? /dañado o incompleto/ : /dañado o incompleto|No se pudo leer este PDF/);
+    });
+  }
+
   test("names the damaged image", async ({ page }) => {
     await openWithFiles(page, "/es/imagenes-a-pdf", ["image.png", "corrupt/truncated.png"]);
     const result = await runTool(page, "Crear PDF");

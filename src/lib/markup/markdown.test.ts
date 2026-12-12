@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { htmlToMarkdown, markdownToHtml } from "./markdown";
+import { marked } from "marked";
+import { htmlToMarkdown, markdownToHtml, sanitizeHtml } from "./markdown";
 
 const sample = `# Informe ñandú
 
@@ -47,6 +48,23 @@ describe("markdownToHtml", () => {
     expect(doc.title).toBe("A & B");
     expect(doc.querySelector('meta[charset="utf-8"]')).not.toBeNull();
     expect(doc.body.querySelector("h1")).not.toBeNull();
+  });
+
+  it("takes the title from the tokens: first h1 even after other headings, in setext form, nested or raw", () => {
+    const title = (md: string) => dom(markdownToHtml(md, { fullDocument: true })).title;
+    expect(title("## Sub\n\ntext\n\n# *Real* `title`")).toBe("Real title");
+    expect(title("Setext title\n============\n\ntext")).toBe("Setext title");
+    expect(title("> # Quoted\n\ntext")).toBe("Quoted");
+    expect(title("<h1>Raw <b>html</b></h1>\n\ntext")).toBe("Raw html");
+    expect(title("<!-- <h1>Old</h1> -->\n\ntext")).toBe("Document");
+    expect(title("## Only h2\n\ntext")).toBe("Document");
+    expect(title("\uFEFF# With BOM")).toBe("With BOM");
+  });
+
+  it("gives the same body as marked + DOMPurify did before", () => {
+    const before = sanitizeHtml(marked.parse(sample, { gfm: true, async: false }) as string);
+    expect(markdownToHtml(sample, { fullDocument: false })).toBe(before);
+    expect(markdownToHtml(sample, { fullDocument: true })).toContain(before);
   });
 });
 

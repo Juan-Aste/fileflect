@@ -71,6 +71,16 @@ test.describe("tool: epub-converter", () => {
 const xml = (text: string) => new JSDOM(text, { contentType: "application/xhtml+xml" }).window.document;
 
 test.describe("tool: create-epub", () => {
+  test("an HTML file with only a script says there is no text, not that the data is invalid (22.5)", async ({ page }) => {
+    const file = join(mkdtempSync(join(tmpdir(), "epub-")), "script-only.html");
+    writeFileSync(file, "<script>alert(1)</script>");
+    await page.goto("/es/crear-epub", { waitUntil: "networkidle" });
+    await page.locator('input[type="file"]').first().setInputFiles(file);
+    const result = await runTool(page, "Crear EPUB");
+    expect(result.error).toContain("No encontramos texto para el libro");
+    expect(result.error).not.toContain("comillas");
+  });
+
   test("Markdown + HTML files → one EPUB 3: stored mimetype first, metadata, chapters as well-formed XHTML, nothing unsafe", async ({ page }) => {
     await openWithFiles(page, "/es/crear-epub", ["document.md", "page.html"]);
     await page.getByLabel("Título del libro").fill("Libro de prueba");

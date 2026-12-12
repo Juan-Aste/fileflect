@@ -70,4 +70,13 @@ describe("jsonToXml", () => {
   it("rejects invalid JSON", () => {
     expect(() => jsonToXml("{")).toThrow(invalidData);
   });
+
+  it("handles deep nesting: 150 levels convert, 250 levels give invalidData", () => {
+    const nest = (n: number): unknown => (n === 0 ? "x" : { child: nest(n - 1) });
+    const xml = jsonToXml(JSON.stringify({ deep: nest(150) }));
+    expect(XMLValidator.validate(xml)).toBe(true);
+    expect(xml.match(/<child>/g)).toHaveLength(150);
+    expect(JSON.parse(xmlToJson(xml)).deep).toBeDefined();
+    expect(() => jsonToXml(JSON.stringify({ deep: nest(250) }))).toThrow(invalidData);
+  });
 });

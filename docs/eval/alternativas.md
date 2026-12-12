@@ -114,6 +114,64 @@ Lo que muestran los números:
 
 ---
 
+#### 22.8: cuantizador elegido (2026-12-11)
+
+**Elección: `gifenc` 1.0.3 (MIT), que el sitio ya usa** (`src/lib/image/png-indexed.ts`, `quantizedPng`; está en `package.json` y en `credits.json`). **No hace falta ninguna dependencia nueva** y la regla de licencias no se toca.
+
+| Candidato | Licencia (`npm view`, 2026-12-11) | Resultado |
+|---|---|---|
+| `gifenc` 1.0.3 | MIT, ya instalado | **Elegido.** Con 16 colores la paleta sale como una rampa de 16 grises en páginas de texto. |
+| UPNG.js 2.1.0 | MIT (usa `pako`, también MIT) | Verificada la licencia, **no se usa**: duplicaría lo que ya hay; sin cambios desde 2022. |
+| image-q 4.0.0 | MIT (sin dependencias de ejecución) | Verificada la licencia, **no se usa**: mismo motivo; sin cambios desde 2022. |
+
+**Hallazgo clave:** el cuantizador no es el problema, **el escritor de PNG sí**. `encodeIndexedPng` escribe 8 bits por píxel. Con las mismas 16 paletas, escrito a 8 bits da **126 KB** por diapositiva (300 págs. a 150 DPI, **36,9 MB**), y empaquetado a **4 bits por píxel** (dos píxeles por byte, como hace libpng) da **15 KB** (**4,3 MB**), casi igual que la paleta de sharp (13 KB, 3,9 MB). Probé también los filtros PNG Sub, Up y Paeth con 8 bits: no ayudan (127–156 KB), así que lo que importa es el empaquetado a 4 bits. Prueba hecha con los mismos píxeles: sharp y el escritor propio dan la misma imagen.
+
+| 300 págs. de texto | KB por diapositiva | .pptx estimado |
+|---|---|---|
+| JPEG q90, 150 DPI (sitio hoy) | 424 | 124 MB |
+| gifenc 16 colores, escritor actual (8 bits) | 126 | 36,9 MB |
+| **gifenc 16 colores, 4 bits** | **15** | **4,3 MB** |
+| gifenc 16 colores, 4 bits, 110 DPI | 9 | 2,6 MB |
+| sharp paleta de 16 (referencia, no está en el sitio) | 13 | 3,9 MB |
+
+Otras muestras (150 DPI, gifenc 4 bits contra JPEG q90): `scan.pdf` 6 KB contra 34 KB; `document-images.pdf` 11 KB contra 67 KB; 12 fotos de 3000×2000: 453 KB contra 914 KB, pero con fotos la paleta de 16 se ve mal y esa regla la decide la detección de pocos colores de 22.9.
+
+**Para 22.9:** agregar a `encodeIndexedPng` el empaquetado a 4 bits (y 2 y 1 si la paleta lo permite) cuando la paleta tiene ≤ 16 entradas, probando antes que la imagen de las páginas de texto se vea igual (captura). Los datos crudos están en `docs/eval/resultados/alternativas-pptx.json` y el prototipo en `scripts/eval/alt/pptx.ts`.
+
+#### 22.9: aplicado (2026-12-12)
+
+**Qué cambió.**
+- `encodeIndexedPng` (`src/lib/image/png-indexed.ts`) empaqueta los índices a 1, 2 o 4 bits por píxel cuando la paleta tiene ≤ 2, ≤ 4 o ≤ 16 colores (cada fila alineada a byte, filtro 0); con más de 16 sigue a 8 bits. Lo usa también el compresor de imágenes (`quantizedPng`, que después pasa por oxipng) y el modo blanco y negro de Escanear documento: con 2 colores ahora sale a 1 bit.
+- Detector nuevo, `src/lib/pdf/page-format.ts` (`pageColorStats`, `choosePageFormat`): mira una grilla de ~300 píxeles de lado **de los píxeles reales de la página**, no una miniatura achicada (achicar mezcla el texto con el blanco y lo llena de grises). Reduce cada color a 5 bits por canal y cuenta qué parte de la página queda fuera de los 16 colores más comunes. PNG con paleta si queda fuera ≤ 8 % en total **y** ≤ 0,5 % en color (gris = canales a ≤ 24 de distancia); si no, JPEG.
+- `buildPptx` (`src/lib/pdf/pptx.ts`) acepta `{ data, format: "jpeg" | "png" }` (y sigue aceptando `{ jpeg }`), declara `png` en `[Content_Types].xml` y guarda `ppt/media/imageN.png` o `.jpeg` según cada diapositiva; un mazo puede mezclar los dos.
+- `PdfToPowerPointTool.tsx`: tras dibujar la página lee el canvas (`getImageData`), decide, y escribe PNG con `quantizedPng(…, 16)` o JPEG q0,78 (antes 0,9). Se mantienen 150/220 DPI, la galería y los errores.
+
+**Por qué esos umbrales** (`scripts/eval/alt/pptx-format.ts`, `alternativas-pptx-formato.json`, 150 DPI):
+
+| Archivo | Fuera de los 16 colores | De eso, en color | Formato |
+|---|---|---|---|
+| `document.pdf` (texto) | 0,08 % | 0 % | PNG |
+| `large-300-pages.pdf` (texto denso) | 2,7 % | 0 % | PNG |
+| `scan.pdf` (degradado de color) | 12,6 % | 12,5 % | JPEG |
+| `document-images.pdf` (texto + foto) | 28 % | 28 % | JPEG |
+| `large-12-photos.pdf` (fotos) | 95 % | 81 % | JPEG |
+
+El texto denso con antialias queda 3 veces por debajo del 8 %; lo que más se acerca del otro lado (`scan.pdf`) supera 25 veces el 0,5 % en color. Una foto en gris (sin color) cae por el 8 % (un degradado gris da ~50 %, test unitario). Tests sintéticos: texto negro con antialias y texto en dos tintas planas → PNG; degradado, ruido de foto, degradado gris y una foto sobre el 6 % de una página de texto → JPEG.
+
+**Resultado** (banco `pdf-imagenes` en Chromium, sitio compilado):
+
+| Archivo | Antes (JPEG q90) | Ahora | Memoria extra |
+|---|---|---|---|
+| `large-300-pages.pdf` | 129,2 MB, 19,3 s | **4,8 MB** (300 PNG), 36,7 s | 1.746 → 278 MB |
+| `large-12-photos.pdf` | 10,7 MB | 7,3 MB (12 JPEG q78) | 712 → 605 MB |
+| `document.pdf` | 94 KB | 32 KB | — |
+| `document-images.pdf` | 142 KB | 99 KB | — |
+| `scan.pdf` | 41 KB | 32 KB | — |
+
+El script de Node da lo mismo (124,9 → 4,6 MB con `large-300-pages.pdf`). **A la vista no empeora:** `docs/eval/capturas/pdf-a-pptx-texto-antes-despues.png` y `pdf-a-pptx-foto-antes-despues.png` (recortes 1:1, izquierda antes y derecha ahora). PSNR contra la página renderizada, en toda la página: texto 44,1 dB (JPEG q90) → 44,7 dB (PNG de 16); foto 43,5 dB (q90) → 42,5 dB (q78).
+
+**Costo y pendientes.** Leer el canvas, cuantizar y comprimir el PNG corre en el hilo principal: ~60 ms por página, por eso 300 páginas pasan de 19 s a 37 s. Si molesta, se puede llevar a un worker (con `OffscreenCanvas` o pasando el `ImageData`). El aviso de peso queda para 22.10. Límite conocido: un degradado gris chico (menos del ~8 % de la página) iría a la paleta de 16 y se vería en escalones.
+
 ### 5. Comprimir PDF (solo recomprime ciertas imágenes)
 
 **Problema medido.** El sitio solo toca imágenes de 8 bits RGB o gris, DCT o Flate **sin predictor**. Con PDF de texto devuelve el original (`pdf.md`, hallazgo 2).
@@ -127,7 +185,7 @@ Lo que muestran los números:
 | `large-300-pages.pdf` (texto) | 100 % | 98 % | 190 % | **49 %**, 3,1 s |
 | `form-sample.pdf` | 63 % | 63 % | 91 % | **49 %** |
 | CMYK: foto JPEG CMYK 2400×1800 | **100 % (no la toca)** | 100 % | 100 % | **3 %**, 2,7 s |
-| Flate con predictor PNG (foto) | **100 % (no la toca)** | 167 % | 100 % | **2 %** |
+| Flate con predictor PNG (foto) | ~~100 % (no la toca)~~ → **3 %** desde 22.11 | 167 % | 100 % | **2 %** |
 | Escaneo A4 de 1 bit, Flate | 100 % | 99 % | 100 % | 85 % |
 | `document-images.pdf` unido 10 veces (imágenes repetidas) | 30 % | 100 % | 102 % | **16 %** |
 | `document.docx` exportado con LibreOffice | 91 % | 89 % | 97 % | 100 % |
@@ -147,6 +205,23 @@ Candidatos y licencias:
 4. Escaneos de 1 bit y fuentes: Ghostscript solo ganó 15 % en el de 1 bit; recomprimir a JBIG2 o CCITT es trabajo grande y no lo justifica.
 
 **Recomendación.** Implementar las alternativas 1 y 2, y la 3 solo con un PDF CMYK real para comparar los colores. Esfuerzo **M**, riesgo bajo; no agregan dependencias. Ghostscript queda como opción que decide el dueño: «compresión fuerte» opcional, que se carga solo si se pide, con build propio de una versión actual. Esfuerzo **L**, por la compilación, la licencia y la seguridad. **No verificado:** PDF reales de oficina y de escáner (todos los de esta tabla son sintéticos).
+
+
+#### 22.11: aplicado (2026-12-12)
+
+**Qué cambió.** `sourceImage` (`src/lib/pdf/compress.ts`) ahora acepta Flate con `/DecodeParms`: directo, por referencia indirecta o dentro de un arreglo de un elemento (un `null` cuenta como sin parámetros).
+- `/Predictor` 10–15 (PNG): se deshace el filtro de cada fila (None, Sub, Up, Average, Paeth) con la función nueva `unPngPredictor`. `/Predictor` 2 (TIFF, 8 bits): `unTiffPredictor`. `/Predictor` 1 o ausente: igual que antes.
+- `Colors`, `BitsPerComponent` y `Columns` (por defecto 1, 8 y 1, como dice la especificación) tienen que coincidir con la imagen (componentes del espacio de color, 8 bits, `Width`). Si no coinciden, si los datos quedan cortos o sobran, si una fila trae un tipo de filtro desconocido o si el Flate está roto, la imagen se deja como está (`null`, sin excepción). CMYK, Indexed, 16 bits y 1 bit siguen sin tocarse.
+- Al reemplazar la imagen, `compressPdf` ya borraba `/DecodeParms`; las demás claves (por ejemplo `/SMask`) se mantienen. Tests nuevos en `compress.test.ts`: los cinco filtros PNG en RGB y gris, parámetros directos, indirectos y en arreglo, TIFF, filas reales de un PNG de sharp, parámetros incoherentes o datos cortados (se dejan) y salida nunca más grande.
+
+**Resultado** (`scripts/eval/alt/compress-pdf.ts`, vuelto a correr antes y después; `alternativas-compress-pdf.json`):
+
+| Archivo | Sitio antes | Sitio ahora |
+|---|---|---|
+| Flate con predictor PNG (foto 2400×1800, 2.501 KB) | 100 % (no la toca), 6 ms | **3 %** (68 KB), 231 ms |
+| Resto de la tabla | — | sin cambios (mismos KB en todas las filas) |
+
+Ghostscript `/ebook` deja el mismo archivo en 2 % (38 KB). La diferencia es la resolución: el sitio guarda a 1600 px de lado y Ghostscript a 150 DPI. pdf.js abre la salida con las mismas páginas. **No verificado:** PDF reales de oficina con predictor; el de la tabla es sintético (filtro Up en todas las filas).
 
 ---
 
@@ -185,7 +260,7 @@ Candidatos y licencias:
 - **PaddleOCR / PP-OCRv5** en ONNX: el código es Apache-2.0 y las tarjetas de Hugging Face declaran Apache-2.0 (https://huggingface.co/PaddlePaddle/PP-OCRv5_server_rec). Hay envoltorios para el navegador en npm (`@gutenye/ocr-browser` 1.4.9 MIT, `ppu-paddle-ocr` 6.11.0 MIT, `esearch-ocr` 8.5.2 Apache-2.0), y `onnxruntime-web` ya está en el proyecto. **No verificado:** (a) los **datos de entrenamiento** y si permiten uso comercial, porque la tarjeta no los describe y la regla exige que lo hagan; (b) la calidad en español: el modelo general cubre chino, inglés y japonés, y el español necesita el modelo «latin»; (c) tamaño y velocidad en el navegador. No se instaló por falta de tiempo y por (a).
 - ocrad.js: GPL, sin LSTM, muy inferior a Tesseract. Queda descartado.
 
-**Recomendación.** Mantener Tesseract `best_int`. La mejora barata y medida es **ampliar las imágenes de baja resolución antes del OCR**, cuando el texto queda chico (por ejemplo, a ~300 dpi equivalentes): 65,9 % → 82,7 % (esfuerzo **S**, riesgo bajo, más tiempo solo en esas imágenes). Para evaluar PaddleOCR primero hay que aclarar la procedencia de sus datos de entrenamiento: lo decide el dueño, solo si con fotos reales Tesseract queda corto, y eso todavía no se midió.
+**Recomendación.** Mantener Tesseract `best_int`. La mejora barata y medida es **ampliar las imágenes de baja resolución antes del OCR**, cuando el texto queda chico (por ejemplo, a ~300 dpi equivalentes): 65,9 % → 82,7 % (esfuerzo **S**, riesgo bajo, más tiempo solo en esas imágenes). **Hecho en 22.6:** el sitio mide el tamaño del texto y amplía solo las imágenes de hasta 1.500 px con líneas diminutas; con los parámetros reales de la página (`user_defined_dpi` 300 y Sauvola) la página de ~70 dpi pasa de **21,4 % a 82,5 %** (×1,8; ampliar más, ×2,5, da 76,5 %), y las de ~100 y 200 dpi quedan igual. Para evaluar PaddleOCR primero hay que aclarar la procedencia de sus datos de entrenamiento: lo decide el dueño, solo si con fotos reales Tesseract queda corto, y eso todavía no se midió.
 
 ---
 
@@ -197,9 +272,9 @@ Candidatos y licencias:
 | 2 | JSON → XML | `maxNestedTags` = `MAX_DEPTH` y `try` → `invalidData` | Medido: el límite real es 98 niveles, con el arreglo 208 | S | Bajo | No | — |
 | 3 | Comprimir video | Devolver el original si no achica y poner tope al bitrate según el original | Causa leída en mediabunny; **efecto no medido** | S/M | Bajo | No | — |
 | 4 | Markdown → HTML | Título desde los tokens, tope o aviso de tamaño; opcional: sin DOMPurify y con HTML escapado | Medido: DOMPurify 5,9 de 7,4 s en Chromium; la variante escapada tarda ~1–2 s | S (S/M opcional) | Bajo (medio opcional) | No | Si el HTML incrustado pasa a verse como texto |
-| 5 | PDF a PowerPoint | PNG con paleta en páginas de pocos colores y JPEG q75–80 en el resto; aviso de peso | Medido: 124 MB → ~4 MB (texto) | M | Bajo | Un cuantizador chico (a elegir) | — |
+| 5 | PDF a PowerPoint | PNG con paleta en páginas de pocos colores y JPEG q75–80 en el resto; aviso de peso | **Aplicado en 22.9:** 129 MB → 4,8 MB (texto, banco en Chromium); falta el aviso (22.10) | M | Bajo | gifenc (ya en el sitio) | — |
 | 6 | OCR | Ampliar imágenes de baja resolución antes del OCR | Medido: 65,9 % → 82,7 % | S | Bajo | No | — |
-| 7 | Comprimir PDF | Predictor PNG, imágenes duplicadas y CMYK en el motor propio | Cota con Ghostscript: 2–16 % en esos casos; **sin prototipo** | M | Bajo (CMYK: color) | No | — |
+| 7 | Comprimir PDF | Predictor PNG, imágenes duplicadas y CMYK en el motor propio | **Predictor aplicado en 22.11:** 100 % → 3 %; duplicados y CMYK sin prototipo (cota con Ghostscript: 3–16 %) | M | Bajo (CMYK: color) | No | — |
 | 8 | PDF a PowerPoint | Salida «editable» con LibreOffice en el servidor | Medido: 0,6 MB, 16.500 textos editables, 16–19 s; fidelidad visual no medida | L | Medio (privacidad, servidor) | LibreOffice (servicio propio, no Gotenberg) | Sí: el archivo sale del navegador |
 | 9 | Comprimir PDF | Ghostscript WASM como «compresión fuerte» opcional | Medido: PDF de texto 49 %, CMYK 3 %, pero agranda los chicos | L | Medio/alto (versión vieja, 16 MB) | Ghostscript (AGPL, build propio) | Sí: AGPL, descarga de 16 MB, mantenimiento |
 | — | OCR | PaddleOCR (ONNX) | Sin medir; datos de entrenamiento sin aclarar | L | Alto (licencia del modelo) | Sí | Sí, solo si Tesseract queda corto con fotos reales |
@@ -308,4 +383,7 @@ Fuentes (consultadas el 2026-12-11; entre paréntesis, la fecha de la copia cuan
 ## Decisiones del dueño (2026-12-11)
 
 - **Markdown → HTML: se mantiene DOMPurify.** El HTML incrustado (`<br>`, `<sup>`, `<details>`, tablas en HTML, comunes en los README) sigue funcionando. Para la Fase 22: opción 2 (título desde los tokens de marked, lexeando una sola vez) y un aviso o tope a partir de ~1 MB (opción 3). La opción 1 (escapar el HTML crudo) queda descartada.
-- **PDF a PowerPoint: no se agrega LibreOffice en el servidor por ahora.** Para la Fase 22: opción 1 (PNG con paleta en páginas de pocos colores y JPEG ~75–80 en el resto, con aviso de peso; el cuantizador que se elija tiene que pasar la regla de licencias). La salida «PowerPoint editable (en el servidor)» se revisa más adelante si la herramienta muestra demanda en Search Console.
+- **PDF a PowerPoint: no se agrega LibreOffice en el servidor por ahora.** Para la Fase 22: opción 1 (PNG con paleta en páginas de pocos colores y JPEG ~75–80 en el resto, con aviso de peso; el cuantizador elegido en 22.8 es `gifenc`, ya en el sitio, con paleta a 4 bits). La salida «PowerPoint editable (en el servidor)» se revisa más adelante si la herramienta muestra demanda en Search Console.
+
+### 22.12: aplicado (imágenes repetidas)
+`dedupeImages` en `src/lib/pdf/compress.ts` unifica los streams de imagen idénticos (mismos bytes y mismo diccionario) antes de guardar y apunta todas las referencias a la primera copia; repite hasta 6 rondas para que las máscaras (`/SMask`) se unan primero y luego las imágenes que las usan. Medido con el mismo archivo del banco (`document-images.pdf` unido 10 veces, 268 KB): **30 % → 5 %** (14,4 KB), mejor que la cota de Ghostscript (16 %). CMYK sigue fuera hasta tener un PDF CMYK real para comparar colores.

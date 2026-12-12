@@ -8,12 +8,12 @@
       "kind": "common",
       "inputBytes": 2324,
       "outcome": "ok",
-      "ms": 949,
-      "outputBytes": 94083,
-      "rssDeltaMb": 76.2,
+      "ms": 1207,
+      "outputBytes": 31598,
+      "rssDeltaMb": 94,
       "validation": {
         "valid": true,
-        "detail": "document.pptx: 3 diapositivas de 3 páginas, 0.1 MB"
+        "detail": "document.pptx: 3 diapositivas de 3 páginas, 0.0 MB"
       }
     },
     {
@@ -24,8 +24,8 @@
       "outcome": "error",
       "error": "Mensaje en pantalla: Este PDF no tiene imágenes para extraer (o solo tiene imágenes muy pequeñas).",
       "cleanError": true,
-      "ms": 386,
-      "rssDeltaMb": 29.1
+      "ms": 382,
+      "rssDeltaMb": 30.3
     },
     {
       "tool": "pdf-to-powerpoint",
@@ -33,9 +33,9 @@
       "kind": "common",
       "inputBytes": 28689,
       "outcome": "ok",
-      "ms": 953,
-      "outputBytes": 141834,
-      "rssDeltaMb": 74.8,
+      "ms": 945,
+      "outputBytes": 99187,
+      "rssDeltaMb": 90.2,
       "validation": {
         "valid": true,
         "detail": "document-images.pptx: 2 diapositivas de 2 páginas, 0.1 MB"
@@ -47,9 +47,9 @@
       "kind": "common",
       "inputBytes": 28689,
       "outcome": "ok",
-      "ms": 726,
+      "ms": 856,
       "outputBytes": 26577,
-      "rssDeltaMb": 63.7,
+      "rssDeltaMb": 60.9,
       "validation": {
         "valid": true,
         "detail": "1 imágenes (jpeg 640×480)"
@@ -59,50 +59,50 @@
       "tool": "pdf-to-powerpoint",
       "fixture": "large-300-pages.pdf",
       "kind": "large",
-      "inputBytes": 413834,
+      "inputBytes": 413832,
       "outcome": "ok",
-      "ms": 19260,
-      "outputBytes": 135527018,
-      "rssDeltaMb": 1746,
+      "ms": 36681,
+      "outputBytes": 5030415,
+      "rssDeltaMb": 278,
       "validation": {
         "valid": true,
-        "detail": "large-300-pages.pptx: 300 diapositivas de 300 páginas, 129.2 MB"
+        "detail": "large-300-pages.pptx: 300 diapositivas de 300 páginas, 4.8 MB"
       }
     },
     {
       "tool": "extract-pdf-images",
       "fixture": "large-300-pages.pdf",
       "kind": "large",
-      "inputBytes": 413834,
+      "inputBytes": 413832,
       "outcome": "error",
       "error": "Mensaje en pantalla: Este PDF no tiene imágenes para extraer (o solo tiene imágenes muy pequeñas).",
       "cleanError": true,
-      "ms": 1435,
-      "rssDeltaMb": 165.4
+      "ms": 1350,
+      "rssDeltaMb": 169.2
     },
     {
       "tool": "pdf-to-powerpoint",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "ok",
-      "ms": 3169,
-      "outputBytes": 11230473,
-      "rssDeltaMb": 712.2,
+      "ms": 3323,
+      "outputBytes": 7650684,
+      "rssDeltaMb": 605.2,
       "validation": {
         "valid": true,
-        "detail": "large-12-photos.pptx: 12 diapositivas de 12 páginas, 10.7 MB"
+        "detail": "large-12-photos.pptx: 12 diapositivas de 12 páginas, 7.3 MB"
       }
     },
     {
       "tool": "extract-pdf-images",
       "fixture": "large-12-photos.pdf",
       "kind": "large",
-      "inputBytes": 56019884,
+      "inputBytes": 56019883,
       "outcome": "ok",
-      "ms": 5019,
+      "ms": 5295,
       "outputBytes": 56015246,
-      "rssDeltaMb": 519.3,
+      "rssDeltaMb": 986.4,
       "validation": {
         "valid": true,
         "detail": "12 imágenes (jpeg 3000×2000, jpeg 3000×2000, jpeg 3000×2000, jpeg 3000×2000…)"
@@ -114,9 +114,9 @@
       "kind": "rare",
       "inputBytes": 5072,
       "outcome": "ok",
-      "ms": 709,
-      "outputBytes": 41055,
-      "rssDeltaMb": 53.1,
+      "ms": 720,
+      "outputBytes": 31949,
+      "rssDeltaMb": 63.1,
       "validation": {
         "valid": true,
         "detail": "scan.pptx: 1 diapositivas de 1 páginas, 0.0 MB"
@@ -128,9 +128,9 @@
       "kind": "rare",
       "inputBytes": 5072,
       "outcome": "ok",
-      "ms": 792,
+      "ms": 844,
       "outputBytes": 3970,
-      "rssDeltaMb": 47.7,
+      "rssDeltaMb": 44.2,
       "validation": {
         "valid": true,
         "detail": "1 imágenes (jpeg 320×240)"
@@ -142,9 +142,9 @@
       "kind": "rare",
       "inputBytes": 1645,
       "outcome": "ok",
-      "ms": 724,
-      "outputBytes": 30014,
-      "rssDeltaMb": 63.5,
+      "ms": 935,
+      "outputBytes": 11357,
+      "rssDeltaMb": 76,
       "validation": {
         "valid": true,
         "detail": "form-xfa.pptx: 1 diapositivas de 1 páginas, 0.0 MB"
@@ -158,8 +158,8 @@
       "outcome": "error",
       "error": "Mensaje en pantalla: Este PDF no tiene imágenes para extraer (o solo tiene imágenes muy pequeñas).",
       "cleanError": true,
-      "ms": 369,
-      "rssDeltaMb": 47.1
+      "ms": 444,
+      "rssDeltaMb": 29.7
     },
     {
       "tool": "pdf-to-powerpoint",
@@ -167,10 +167,10 @@
       "kind": "broken",
       "inputBytes": 1162,
       "outcome": "error",
-      "error": "Mensaje en pantalla: No se pudo convertir este archivo.",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
       "cleanError": true,
-      "ms": 532,
-      "rssDeltaMb": 50.7
+      "ms": 388,
+      "rssDeltaMb": 32
     },
     {
       "tool": "extract-pdf-images",
@@ -180,8 +180,8 @@
       "outcome": "error",
       "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
       "cleanError": true,
-      "ms": 356,
-      "rssDeltaMb": 37.2
+      "ms": 370,
+      "rssDeltaMb": 36
     },
     {
       "tool": "pdf-to-powerpoint",
@@ -189,10 +189,10 @@
       "kind": "broken",
       "inputBytes": 34,
       "outcome": "error",
-      "error": "Mensaje en pantalla: No se pudo convertir este archivo.",
+      "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
       "cleanError": true,
-      "ms": 449,
-      "rssDeltaMb": 52.4
+      "ms": 459,
+      "rssDeltaMb": 43.9
     },
     {
       "tool": "extract-pdf-images",
@@ -202,8 +202,8 @@
       "outcome": "error",
       "error": "Mensaje en pantalla: El archivo está dañado o incompleto. Prueba con otra copia.",
       "cleanError": true,
-      "ms": 432,
-      "rssDeltaMb": 39.7
+      "ms": 335,
+      "rssDeltaMb": 39.9
     }
   ]
 }

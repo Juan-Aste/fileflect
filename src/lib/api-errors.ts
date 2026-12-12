@@ -12,6 +12,8 @@ export const apiErrorCodes = [
   "fileDamaged",
   // Client-side only: a data file (JSON, CSV...) whose content can't be parsed.
   "invalidData",
+  // Client-side only: Create EPUB inputs with no readable text (empty, or only scripts).
+  "noBookContent",
   // Client-side only: valid data that TOML can't represent (no root table, null in a list).
   "tomlUnsupported",
   // Client-side only: an XML file declaring DTD entities (refused: XXE, entity expansion).
@@ -108,6 +110,7 @@ const status: Record<ApiErrorCode, number> = {
   pdfHasNoText: 422,
   fileDamaged: 422,
   invalidData: 422,
+  noBookContent: 422,
   tomlUnsupported: 422,
   xmlEntitiesBlocked: 422,
   qrTooLong: 422,

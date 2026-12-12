@@ -1,0 +1,104 @@
+name: eval-prod
+
+# Phase 22.19: measures against the real site what the agent's environment
+# cannot (Gotenberg: Office/Markdown/HTML/EPUB → PDF and PDF/A; the Whisper
+# model download of Transcribir audio) and runs the spreadsheet bench with the
+# real SheetJS 0.20.3. Only the owner launches it, by hand:
+# Actions → eval-prod → Run workflow. Never on push, pull_request or schedule.
+#
+# Care with the real server (scripts/eval/families/produccion.ts): at most 3
+# files per tool, one after the other with a pause, nothing over 20 MB, and a
+# 429 (rateLimited) is written in the JSON and the bench goes on. No secrets:
+# the site is public. Results and screenshots are the run's artifact; they do
+# not touch docs/eval/resultados/ in the repo.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "Sitio a medir (solo https)"
+        required: true
+        default: "https://fileflect.com"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-prod
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    # ubuntu-24.04, as in ci.yml: Playwright cannot install its browsers on 26.04 yet.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      # The input only ever reaches scripts through this variable (never ${{ }} inside a script).
+      BASE_URL: ${{ inputs.base_url }}
+      EVAL_OUT: ${{ github.workspace }}/eval-prod-out
+      SERVER_PAUSE_MS: "4000"
+    steps:
+      - name: Check base_url
+        id: url
+        run: |
+          if [[ ! "$BASE_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$ ]]; then
+            echo "::error::base_url tiene que ser https://dominio (sin ruta ni comillas)"
+            exit 1
+          fi
+          echo "BASE_URL=${BASE_URL%/}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # ffmpeg/ffprobe: generate and probe the audios; poppler and qpdf: check PDFs; espeak-ng: the voices.
+      - name: System tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg poppler-utils qpdf espeak-ng
+          ffmpeg -version | head -1 && qpdf --version | head -1 && espeak-ng --version
+      - name: Install
+        run: npm ci
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+      # veraPDF (GPLv3+ / MPLv2+) runs as a separate program in its own container: nothing is linked or
+      # shipped with the site. If the image does not start, PDF/A is only checked with pdf.js, qpdf and its XMP.
+      - name: veraPDF (optional)
+        continue-on-error: true
+        run: |
+          docker pull -q verapdf/cli:latest
+          docker run --rm --network none verapdf/cli:latest --version
+          echo "VERAPDF_IMAGE=verapdf/cli:latest" >> "$GITHUB_ENV"
+      - name: Office, Markdown/HTML/EPUB and PDF/A through Gotenberg
+        if: ${{ !cancelled() && steps.url.outcome == 'success' }}
+        timeout-minutes: 25
+        run: npx vite-node --config vitest.config.ts scripts/eval/run-browser.ts servidor-oficina servidor-markup servidor-pdfa
+      - name: Transcribir audio (Whisper in the browser)
+        if: ${{ !cancelled() && steps.url.outcome == 'success' }}
+        timeout-minutes: 30
+        run: npx vite-node --config vitest.config.ts scripts/eval/run-browser.ts transcribir
+      # Runs in Node with the real SheetJS 0.20.3: nothing is sent to the site.
+      - name: Spreadsheets (SheetJS engine, 1 and 2 million cells)
+        if: ${{ !cancelled() && steps.url.outcome == 'success' }}
+        timeout-minutes: 30
+        env:
+          NODE_OPTIONS: --max-old-space-size=8000
+        run: npx vite-node --config vitest.config.ts scripts/eval/run.ts hojas
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## eval-prod contra $BASE_URL"
+            echo
+            node scripts/eval/summary.mjs "$EVAL_OUT"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload results and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-prod-${{ github.run_id }}
+          path: eval-prod-out/
+          if-no-files-found: warn
+          retention-days: 30

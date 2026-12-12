@@ -22,7 +22,7 @@ Caveats generales: los videos y audios sanos son sintéticos (tonos, barras de c
 | Unir audio (`join-audio`) | bien | 5/5 uniones con formatos mezclados dan 1 salida válida de la suma de duraciones |
 | Convertir video (`video-converter`) | bien | MP4, WebM, MKV, rotado y sin audio → MP4 válidos; 1080p de 30 s en 4,2 s y +710 MB |
 | Extraer audio de video (`extract-audio-from-video`) | bien | Salida válida (M4A, OGG Opus o Vorbis según el origen) en 0,6–0,7 s; sin pista de audio da mensaje claro |
-| Comprimir video (`compress-video`) | regular | 1080p de 30 s: −88 % en 12,8 s (+708 MB); pero los videos que ya pesan poco **salen más grandes** (+3 % a +252 %), aunque la página lo avisa (hallazgo 1) |
+| Comprimir video (`compress-video`) | regular → bien cuando se mida un video real (22.3 y 22.13 arreglan lo que midió el banco) | 1080p de 30 s: −88 % en 12,8 s (+708 MB); los videos que ya pesan poco ya no salen más grandes: la página devuelve el original (22.3) y el bitrate pide como mucho una parte del original (22.13, hallazgo 1); falta medir un video real de baja tasa |
 | Recortar video (`trim-video`) | bien (con reserva) | Duración correcta; en un MKV y un WebM de 60 fps ffmpeg avisa «non monotonically increasing dts» (hallazgo 3) |
 | Video a GIF (`video-to-gif`) | bien | GIF válido con las proporciones del video (también rotado); 30 s de 1080p → 5 s de GIF por defecto, 0,56 MB en 3,3 s |
 | Cambiar velocidad (`change-video-speed`) | bien (con reserva) | ×2 correcto en 1080p (10 s, +427 MB); mismo aviso de dts en un WebM de 60 fps (hallazgo 3) |
@@ -31,7 +31,7 @@ Caveats generales: los videos y audios sanos son sintéticos (tonos, barras de c
 | Sincronizar subtítulos (`subtitle-sync`) | bien | Desfase y 25 → 23,976 fps exactos; conserva el formato; 50.000 subtítulos en 0,3 s |
 | Transcribir audio (`audio-to-text`) | sin medir | Whisper en el navegador (modelo descargado); 4 e2e; sin medición de calidad (WER) ni de tiempo (hallazgo 5) |
 | Escuchar (`text-to-speech`) | sin medir | Voces del navegador; la «Voz IA (nube)» necesita clave; sin banco |
-| Formatos viejos (AVI, WMV, FLV, 3GP, AMR…) | sin medir | Camino con ffmpeg.wasm (~31 MB) solo si WebCodecs no abre el archivo; sin banco (hallazgo 6) |
+| Formatos viejos (AVI, WMV, FLV, 3GP, AMR…) | bien | Fase 22.14 y 22.18b: WMV, MPG, AVI, FLV, 3GP y WMA → MP4 o MP3 válidos en 2–4 s (6 s de clip, +165–305 MB); un AVI de 720p y 60 s (60 MB) → MP4 de 22 MB en 54 s, +564 MB. «Extraer audio» con la opción por defecto (Original) en WMV, MPG, AVI y FLV ahora convierte a MP3 (hallazgo 8, arreglado en 22.18b) |
 
 ## Hallazgos concretos, lo más urgente primero
 
@@ -42,6 +42,8 @@ Nada salió **mal**: ninguna salida corrupta ni cuelgue con un archivo sano, y t
 - Causa por el código: mediabunny elige un bitrate por resolución y códec (`videoQualities` high/medium/low en `src/lib/video/options.ts`); un clip de prueba de 320×240 y 2 s pesa unos 10 KB/s, menos que lo que el codificador pide, y al recodificar sube. Es un caso extremo del banco (clips sintéticos de 15–22 KB), **no se midió con videos reales de baja tasa** (una descarga de redes sociales ya comprimida, por ejemplo).
 - Lo que ya hace bien: `CompressVideoTool.tsx:91–96` compara tamaños y, si el resultado no es más chico, muestra el aviso «notSmaller» en vez de «reducido»; pero igual ofrece el archivo más grande para descargar. Candidato barato: devolver el original (como Comprimir imagen, que lo hace) o ajustar el bitrate al del origen.
 
+**Arreglado (22.3 y 22.13, 2026-12-12).** 22.3: si el resultado no es más chico y no hay recorte, se devuelve el original. 22.13: el bitrate del codificador es `min(preset de mediabunny, k × bitrate del original × píxeles de salida / píxeles de origen)`, con k = 0,8 / 0,5 / 0,3 (alta / media / baja) y piso de 150 kbps (`cappedVideoBitrate` en `src/lib/video/options.ts`, usado en `convert.ts`; el bitrate del original sale de `computePacketStats(100)`). Si el preset ya es menor o no se conoce el bitrate, queda el preset de siempre. Banco `video` vuelto a correr (Chromium): ninguna salida de Comprimir es mayor que la entrada (`video.mp4` −4 %, `large-1080p-30s.mp4` 48,6 → 5,6 MB, −88 %; los clips sintéticos de 1–2 s devuelven el original, −0 %). **No medido**: un video real de baja tasa con licencia libre (el entorno de la tarea no puede bajar videos; queda para la prueba del celular de 22.21). Los tests de `cappedVideoBitrate` están en `options.test.ts`.
+
 ### 2. Memoria con audio y video largos (observación, riesgo en celulares)
 - WAV de 10 min (106 MB): Normalizar **+1.143 MB** (11,7 s), Recortar +622 MB (6,4 s), Convertir a MP3 +258 MB (11,2 s), Ajustar +186 MB. MP4 1080p de 30 s: Unir **+942 MB**, Convertir +710 MB, Comprimir +708 MB, Video a GIF +673 MB.
 - Es el costo de decodificar a PCM float en memoria (`planarData` en `src/lib/audio/convert.ts`) y de los marcos de video; los topes son 2 h por video (`MAX_VIDEO_SECONDS`) y 300 cuadros de GIF. Un WAV de una hora llegaría a varios GB: **no medido, extrapolado**; falta probar con un celular real y con la duración máxima. No hay evidencia de que falle, solo de que pesa.
@@ -49,15 +51,20 @@ Nada salió **mal**: ninguna salida corrupta ni cuelgue con un archivo sano, y t
 ### 3. Dos avisos de ffmpeg en timestamps
 - `change-video-speed` con `video-60fps.webm` y `trim-video` con `video.mkv` produjeron salidas que decodifican, pero ffmpeg avisa «Application provided invalid, non monotonically increasing dts to muxer in stream 0» (el banco las marca `valid: false` por regla). Son clips de 1–2 s: el aviso sugiere una marca de tiempo repetida en el primer o último cuadro. No se miró si la imagen o el sonido quedan afectados (no hay comparación cuadro a cuadro); falta reproducirlo con un clip real de 60 fps y un MKV de pantalla.
 
-### 4. Un mensaje engañoso con M4A cortado
+### 4. Un mensaje engañoso con M4A cortado (arreglado en la Fase 22.5, 2026-12-11)
+- **Después del arreglo:** `src/lib/audio/mp4.ts` (`isIncompleteMp4`) mira las cajas de primer nivel y, si falta una `moov` completa, el mensaje es «dañado o incompleto» en vez de «sin pista de audio» (test unitario con `audio-truncated.m4a` y e2e de Convertir audio). No se volvió a correr el banco de navegador completo de audio (~25 min); lo cubre el e2e. Lo que sigue es el hallazgo original.
 - `audio-truncated.m4a` muestra «This file has no audio track.» en las 6 herramientas (en español, «No tiene pista de audio»): el archivo sí tenía audio, está cortado. Los otros cortados (AIFF, MP4) dicen «dañado o incompleto». Es un mensaje equivocado, no un cuelgue.
 - `not-audio.mp3` (texto con extensión .mp3) dice «This format can't be converted this way» (correcto pero técnico). Con archivos rotos, Recortar tarda 20 s en el banco porque espera los campos de tiempo que nunca aparecen; la página ya mostró el mensaje en menos de 0,5 s.
 
 ### 5. Transcribir audio: sin medición de calidad ni de tiempo
 - Usa Whisper en el navegador; el modelo se descarga al primer uso y tiene tope de **30 minutos** por audio (`MAX_TRANSCRIBE_SECONDS`, `model.ts:74`); los e2e cubren TXT, SRT y VTT, un modelo «preciso» con 36 s de español en dos ventanas, la descarga fallida y archivos que no son audio. La red del entorno está bloqueada, así que no se pudo bajar el modelo: **no hay WER, tiempo por minuto de audio ni memoria** medidos. Es lo que más se parece a la voz IA que se sacó en 21.1 (descarga grande): verificar cuánto pesa el modelo y si el sitio lo avisa antes de bajarlo.
 
-### 6. Formatos viejos (ffmpeg.wasm), sin medir
-- Si mediabunny no abre el archivo y parece AVI, WMV/WMA, FLV, MPEG-1/2, VOB, 3GP, RealMedia, AMR o AC-3, la página baja ffmpeg.wasm (~31 MB) (`src/lib/legacy-media/*`). Es el camino más frágil (CPU de un solo hilo, mucha memoria) y no está en el banco. Para medirlo hacen falta archivos de esos formatos redistribuibles (se generan con ffmpeg).
+### 6. Formatos viejos (ffmpeg.wasm): medidos en la Fase 22.14
+- Banco `formatos-viejos` (`docs/eval/resultados/formatos-viejos.json`, 22 casos en Chromium; archivos generados con ffmpeg, no se suben): WMV, MPEG-1, AVI, FLV y 3GP de 6 s y un WMA, más un AVI de 1280×720 y 60 s (60 MB). Todo lo que se corrió con ffmpeg.wasm dio una salida válida (ffmpeg decodifica sin avisos, duración y tamaño de imagen iguales, audio presente):
+  - Convertir video → MP4: 3–4 s por clip de 6 s (+200–305 MB); el AVI grande tardó 54 s con **+564 MB** (el límite de 20 minutos no se probó).
+  - Recortar 25–75 % (WMV y AVI): 3,0–3,1 s correctos. Extraer audio → MP3 y Convertir audio (WMA) → MP3: 1–2 s, bien.
+  - Archivo que no es video con extensión `.wmv`: mensaje «This format can't be converted this way.» (claro, aunque genérico).
+- El punto de la reserva está en el hallazgo 8.
 
 ### 7. Convertir a MP3 siempre sale a 44,1 kHz (por diseño, menor)
 - Un WAV, MP3, M4A o AIFF de 22,05 kHz sale como MP3 de **44.100 Hz** (`audioPlan` fija `sampleRate: 44100` para MP3), y a M4A conserva los 22,05 kHz. No es un error: es el formato MP3 estándar y se puede cambiar con «Ajustar audio» (verificado: mono y 22,05 kHz exactos). Solo hay que saber que el archivo sube de frecuencia sin ganar calidad.
@@ -86,3 +93,6 @@ Nada salió **mal**: ninguna salida corrupta ni cuelgue con un archivo sano, y t
 - Candidatos baratos: que Comprimir video devuelva el original si el resultado no es más chico (como Comprimir imagen), corregir el mensaje del M4A cortado (hallazgo 4) y mirar los dos avisos de timestamps con un clip real (hallazgo 3).
 - A medir antes de decidir nada más: memoria con audio de 1 hora y video de 1080p largo en un celular real, Transcribir audio (WER, tiempo y tamaño del modelo) y el camino de ffmpeg.wasm para AVI/WMV/FLV.
 - Para 21.6: Comprimir video es la única candidata a alternativa; comparar el bitrate objetivo y la tasa de compresión de mediabunny/WebCodecs contra ffmpeg.wasm (los builds con x264 son GPL: **no usarlos sin aprobación del dueño**) y contra codificadores con licencia permisiva; con el banco actual el 1080p de 30 s (patrón sintético) sirve de línea base.
+
+### 8. Extraer audio: la opción «original» falla con formatos viejos (regular)
+- Con la opción por defecto («Original»), «Extraer audio» da «This format can't be converted this way.» en WMV, MPG, AVI y FLV, pero con MP3 elegido los mismos archivos salen bien. Causa: `copyAudioTrack` (`src/lib/audio/convert.ts`, ~línea 399) lanza `unsupportedFormat` apenas mediabunny no abre el archivo, sin pasar por el rescate de ffmpeg.wasm que sí usan `convertAudio` y `openAudio`. 3GP funciona porque mediabunny lo lee. **Arreglado en 22.18b**: la copia devuelve `null` para formatos viejos y la página convierte a MP3; el banco `formatos-viejos` da ahora «bien» en los cuatro (3GP sigue copiándose como M4A).

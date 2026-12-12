@@ -21,6 +21,8 @@ export interface Validation {
   valid: boolean;
   /** What the independent validator saw (pages, size, text length...). */
   detail: string;
+  /** Extra numbers of the case (WER, model bytes...), when the family measures them. */
+  metrics?: Record<string, number | string>;
 }
 
 export interface EvalResult {
@@ -85,8 +87,17 @@ export async function runCase(c: Case, fixture: EvalFixture): Promise<EvalResult
 
 const mb = (bytes: number) => Math.max(0, Math.round((bytes / 1048576) * 10) / 10);
 
+/**
+ * Where the JSON go: docs/eval/resultados/, or EVAL_OUT (the eval-prod workflow, so a run against the real
+ * site never overwrites the bench results of the repo).
+ */
+export const resultsDir = (root: string) => process.env.EVAL_OUT ?? join(root, "docs", "eval", "resultados");
+
+/** Where screenshots go: docs/eval/capturas/, or EVAL_OUT/capturas. */
+export const capturesDir = (root: string) => (process.env.EVAL_OUT ? join(process.env.EVAL_OUT, "capturas") : join(root, "docs", "eval", "capturas"));
+
 export function writeResults(root: string, family: string, results: EvalResult[]) {
-  const file = join(root, "docs", "eval", "resultados", `${family}.json`);
+  const file = join(resultsDir(root), `${family}.json`);
   mkdirSync(dirname(file), { recursive: true });
   const doc = {
     family,

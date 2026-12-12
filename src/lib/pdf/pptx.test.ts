@@ -46,10 +46,28 @@ describe("buildPptx", () => {
     expect(files["ppt/media/image2.jpeg"]!.slice(0, 2)).toEqual(new Uint8Array([0xff, 0xd8]));
   });
 
+  it("mixes JPEG and PNG pictures, each with its extension, content type and relationship", async () => {
+    const png = new Uint8Array(await sharp({ create: { width: 60, height: 80, channels: 3, background: "#1d3f9e" } }).png({ palette: true }).toBuffer());
+    const deck = buildPptx([
+      { data: await jpeg(80, 60, "#d32f2f"), format: "jpeg", width: 800, height: 600 },
+      { data: png, format: "png", width: 600, height: 800 },
+      { jpeg: await jpeg(80, 60, "#2e7d32"), width: 800, height: 600 },
+    ]);
+    const files = unzipSync(deck);
+    expect(Object.keys(files).filter((f) => f.startsWith("ppt/media/")).sort()).toEqual(["ppt/media/image1.jpeg", "ppt/media/image2.png", "ppt/media/image3.jpeg"]);
+    expect(files["ppt/media/image2.png"]).toEqual(png);
+    const types = strFromU8(files["[Content_Types].xml"]!);
+    expect(types).toContain('<Default Extension="png" ContentType="image/png"/>');
+    expect(types).toContain('<Default Extension="jpeg" ContentType="image/jpeg"/>');
+    expect(strFromU8(files["ppt/slides/_rels/slide2.xml.rels"]!)).toContain('Target="../media/image2.png"');
+    expect(strFromU8(files["ppt/slides/_rels/slide3.xml.rels"]!)).toContain('Target="../media/image3.jpeg"');
+  });
+
   it.skipIf(!soffice)("opens in LibreOffice with a page per slide of the slide's size and the pictures", async () => {
     const deck = buildPptx([
       { jpeg: await jpeg(595, 842, "#d32f2f"), width: 595, height: 842 },
-      { jpeg: await jpeg(595, 842, "#1d3f9e"), width: 595, height: 842 },
+      // A palette PNG, as text pages get: decks mix both formats.
+      { data: new Uint8Array(await sharp({ create: { width: 595, height: 842, channels: 3, background: "#1d3f9e" } }).png({ palette: true, colours: 4 }).toBuffer()), format: "png", width: 595, height: 842 },
       { jpeg: await jpeg(595, 842, "#2e7d32"), width: 595, height: 842 },
     ]);
     const path = join(dir, "deck.pptx");

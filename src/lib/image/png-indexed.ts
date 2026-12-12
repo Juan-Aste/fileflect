@@ -1,7 +1,9 @@
-// Minimal writer for 8-bit palette PNGs (color type 3), used by the image
-// compressor after quantizing: the pixels become indices into up to 256
-// colors, with a tRNS chunk for transparency. Filtering and the final deflate
-// tuning are left to oxipng.
+// Minimal writer for palette PNGs (color type 3), used by the image
+// compressor after quantizing and by "PDF to PowerPoint": the pixels become
+// indices into up to 256 colors, with a tRNS chunk for transparency. Small
+// palettes are packed at 1, 2 or 4 bits per pixel (as libpng does), which
+// deflates several times better than one byte per pixel (phase 22.8).
+// Filtering and the final deflate tuning are left to oxipng.
 import { zlibSync } from "fflate";
 import { hasTransparency, type RawImage } from "./pixels";
 
@@ -34,6 +36,35 @@ function chunk(type: string, data: Uint8Array) {
 /** Palette entries as [r, g, b] or [r, g, b, a]. */
 export type Palette = readonly (readonly number[])[];
 
+/** The smallest PNG bit depth that holds `colors` palette indices. */
+export function paletteBitDepth(colors: number): 1 | 2 | 4 | 8 {
+  return colors <= 2 ? 1 : colors <= 4 ? 2 : colors <= 16 ? 4 : 8;
+}
+
+/**
+ * Rows of indices packed at `depth` bits per pixel, each row starting with
+ * filter type 0 (none) and padded to a whole byte; leftmost pixel in the high bits.
+ */
+export function packRows(width: number, height: number, indices: Uint8Array, depth: 1 | 2 | 4 | 8): Uint8Array {
+  const rowBytes = Math.ceil((width * depth) / 8);
+  const raw = new Uint8Array(height * (rowBytes + 1));
+  if (depth === 8) {
+    for (let y = 0; y < height; y++) raw.set(indices.subarray(y * width, (y + 1) * width), y * (rowBytes + 1) + 1);
+    return raw;
+  }
+  const perByte = 8 / depth;
+  const mask = (1 << depth) - 1;
+  for (let y = 0; y < height; y++) {
+    const base = y * (rowBytes + 1) + 1;
+    const row = y * width;
+    for (let x = 0; x < width; x++) {
+      const shift = 8 - depth * ((x % perByte) + 1);
+      raw[base + Math.floor(x / perByte)]! |= (indices[row + x]! & mask) << shift;
+    }
+  }
+  return raw;
+}
+
 export function encodeIndexedPng(width: number, height: number, indices: Uint8Array, palette: Palette): ArrayBuffer {
   if (palette.length === 0 || palette.length > 256) throw new Error("Palette must have 1–256 colors");
   if (indices.length !== width * height) throw new Error("Index count does not match the size");
@@ -42,7 +73,8 @@ export function encodeIndexedPng(width: number, height: number, indices: Uint8Ar
   const header = new DataView(ihdr.buffer);
   header.setUint32(0, width);
   header.setUint32(4, height);
-  ihdr[8] = 8; // bit depth
+  const depth = paletteBitDepth(palette.length);
+  ihdr[8] = depth;
   ihdr[9] = 3; // palette
 
   const plte = new Uint8Array(palette.length * 3);
@@ -54,9 +86,8 @@ export function encodeIndexedPng(width: number, height: number, indices: Uint8Ar
     if (a < 255) lastTranslucent = i;
   });
 
-  // Each row starts with filter type 0 (none).
-  const raw = new Uint8Array(height * (width + 1));
-  for (let y = 0; y < height; y++) raw.set(indices.subarray(y * width, (y + 1) * width), y * (width + 1) + 1);
+  for (const i of indices) if (i >= palette.length) throw new Error("Index outside the palette");
+  const raw = packRows(width, height, indices, depth);
 
   const parts = [
     new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),

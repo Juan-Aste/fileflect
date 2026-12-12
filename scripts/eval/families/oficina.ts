@@ -44,7 +44,7 @@ async function soffice(name: string, bytes: Uint8Array): Promise<Uint8Array> {
   }
 }
 
-async function checkPdf(bytes: Uint8Array): Promise<Validation> {
+export async function checkPdf(bytes: Uint8Array): Promise<Validation> {
   const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const task = getDocument({ data: bytes.slice(), verbosity: 0 });
   const doc = await task.promise;

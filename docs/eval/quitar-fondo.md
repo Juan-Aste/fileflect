@@ -9,7 +9,7 @@ npx vite-node --config vitest.config.ts scripts/eval/families/fondo-mejoras.ts  
 EVAL_ONLY=diagonal-cuadrado,pelo-suelto EVAL_SKIP_960=1 npx vite-node …              # prueba rápida, no escribe el JSON
 ```
 
-- **Código real**: el script importa `downscale`, `workSize`, `softMask`, `cutAlpha` (bilineal + `sharpenAlpha` ×1,6) de `src/lib/bg-remove/cutout.ts`, `buildTrimap`/`grabCut` de `grabcut.ts` y `trimapFromMask` de `people.ts`. La variante «actual» es, píxel a píxel, lo que exporta el worker (`cutout.worker.ts` → `applyMask`).
+- **Código real**: el script importa `downscale`, `workSize`, `softMask`, `cutAlpha` de `src/lib/bg-remove/cutout.ts`, `buildTrimap`/`grabCut` de `grabcut.ts` y `trimapFromMask` de `people.ts`. La variante «actual» es, píxel a píxel, lo que exporta el worker (`cutout.worker.ts` → `applyMask`). Desde 22.7 «actual» es el isocontorno suave y la tubería de antes (bilineal + `sharpenAlpha` ×1,6) quedó en el script como «anterior»; las cifras de 21.4a que dicen «actual» se refieren a esa (ver «22.7: aplicado»).
 - **Imágenes** (20): 19 escenas sintéticas de 1440×1080 dibujadas por `scripts/eval/families/fondo-scenes.ts` (código propio, con semilla fija, sin imágenes de terceros) componiendo `I = αF + (1−α)B` desde un **alfa de referencia exacto y suave**: pelo suelto (3: claro, rizado sobre textura, rubio sobre oscuro), producto (botella con sombra, caja girada 17°, taza con asa), animal (gato y perro con pelaje y bigotes), objetos con agujeros (anillo, rejilla de 35 agujeros, tijeras), logo (letras de bloque, estrella con aro, trazos de 2–3 px), poca luz (silueta y producto con ruido σ≈8), y controles geométricos (cuadrado girado 30°, disco, figura de bajo contraste). La 20.ª es la única foto con licencia, `tests/fixtures/people/person.jpg` (dominio público, NASA), ampliada ×4 a 1920 px como el caso `person-1920` de 21.2c4; **su referencia es aproximada**: es `person-mask.png` (binaria, 480 px) ampliada con lanczos3, y la foto misma ya trae ese borde de 480 px.
 - **Fotos CC0**: no se usaron. Desde este entorno solo se alcanzan los registros npm/pip y GitHub; no se buscó en GitHub un banco de fotos CC0 con máscara de referencia y procedencia verificable, así que la evaluación con fotos reales queda limitada a `person.jpg`.
 - **Tres fuentes de máscara** a tamaño de trabajo (480×360, escala ×3): `rect` = modo rectángulo (GrabCut 4 iteraciones, rectángulo = caja de la figura + 4 %); `personas` = modo Personas con un **modelo ideal** (la referencia pasada por 256×256, que es la resolución del Selfie Segmenter, y llevada al tamaño de trabajo) → `trimapFromMask` → GrabCut 3 iteraciones; `oraculo` = la referencia reducida a 480 y umbralizada (un GrabCut perfecto). El modelo real de MediaPipe no corre en Node, por eso el modo Personas usa la máscara ideal: mide la tubería, no el modelo.
@@ -30,7 +30,7 @@ EVAL_ONLY=diagonal-cuadrado,pelo-suelto EVAL_SKIP_960=1 npx vite-node …       
 | 960×720 | ×2 | 0,40 px | 0,86 px | 1,50 px |
 | 1440×1080 | ×3 | 0,61 px | 1,30 px | 2,29 px |
 
-El borde que sale es **a la vez borroso y escalonado**: `softMask` (radio 1) + bilineal ensanchan la transición a ~0,75 px por cada px de ampliación (la referencia tiene 0,58 px), y `sharpenAlpha` la vuelve a angostar sin quitar el escalón, porque el escalón ya está en la máscara binaria de 480 px. Se ve en `capturas/quitar-fondo-mejoras-diagonal-cuadrado.png` (paneles, de izquierda a derecha: referencia | actual | isocontorno (b3) | matting + filtro guiado (c2); recorte de 120×90 px ×3 sobre magenta). Coincide con lo medido en el navegador en 21.2c4 (0,87 → 3,4 → 7,2 px de transición a 480 → 1920 → 4000 px).
+El borde que sale es **a la vez borroso y escalonado**: `softMask` (radio 1) + bilineal ensanchan la transición a ~0,75 px por cada px de ampliación (la referencia tiene 0,58 px), y `sharpenAlpha` la vuelve a angostar sin quitar el escalón, porque el escalón ya está en la máscara binaria de 480 px. Se ve en `capturas/quitar-fondo-mejoras-diagonal-cuadrado-antes.png` (paneles, de izquierda a derecha: referencia | actual de entonces | isocontorno (b3) | matting + filtro guiado (c2); recorte de 120×90 px ×3 sobre magenta). Desde 22.7 la captura sin sufijo muestra referencia | anterior a 22.7 | actual (22.7) | c2, en el mismo recorte. Coincide con lo medido en el navegador en 21.2c4 (0,87 → 3,4 → 7,2 px de transición a 480 → 1920 → 4000 px).
 
 **2. La causa es la máscara binaria de 480 px, no el trimapa de MediaPipe** (la hipótesis del trimapa queda refutada como causa principal). El trimapa solo decide dónde puede cortar GrabCut; el corte sale siempre binario a 480 px. Media de las 20 imágenes con la tubería actual:
 
@@ -79,6 +79,26 @@ Tiempos en Node 22, un hilo (varían ±5 % entre corridas); en el navegador (wor
 | a filtro guiado solo | endereza el borde | halo y peor con poca luz | no recomendado solo |
 
 Propuesta: **b3 ya** (barato, sin riesgo de regresión fuera de las esquinas); **c3 solo detrás de una medición con fotos reales** (es la mejora grande en productos/logos, que es justo lo que la gente recorta en modo rectángulo, pero hoy empeora la única foto real); **b4** como opción si 21.4b no trae un modelo. El pelo y el pelaje finos no se arreglan sin modelo nuevo: eso decide 21.4b.
+
+## 22.7: aplicado
+
+Fecha: 2026-12-11. El isocontorno suave (b3) está en `cutAlpha` (`src/lib/bg-remove/cutout.ts`), que usan el export (`applyMask` en el worker) y el editor (`BgEditor`, a tamaño de vista). Como la máscara que llega a `cutAlpha` ya pasó por `softMask` (radio 1, varianza ≈ 0,39 px²), se le agrega un gauss de σ = √(1,5² − 0,39) ≈ 1,36 px de trabajo, de modo que el total equivale al σ 1,5 del prototipo; después bilineal y rampa `(v − 0,5)·k + 0,5` con k = 1,5·√(2π)·escala / 1,5 (escala = media geométrica de ancho/mw y alto/mh; k ≥ 1 para que el interior siga opaco cuando la salida es más chica que la máscara), por la alfa propia de la foto. `sharpenAlpha` se quitó (no lo usaba nadie más).
+
+Corrida completa del banco (20 imágenes, con la variante de 960 px), medias en **modo Personas**:
+
+| Variante | Desplaz. RMS | MAD de borde | Error de gradiente | Transición |
+|---|---|---|---|---|
+| anterior a 22.7 (bilineal + sharpen ×1,6) | 1,49 px | 0,117 | 3,16 | 2,29 px |
+| **actual (22.7)** | 1,50 px | **0,106** (0,1062) | 3,87 | **1,00 px** |
+| b3 (prototipo, máscara binaria) | 1,50 px | 0,106 (0,1062) | 3,87 | 1,00 px |
+
+El código nuevo reproduce el prototipo: las medias coinciden y, escena por escena y en las tres fuentes, el MAD difiere en ≤ 0,0003, la transición en ≤ 0,01 px y el desplazamiento en ≤ 0,06 px (la diferencia viene de que producción redondea a bytes y parte de la máscara ya suavizada por `softMask`). Con las otras fuentes: modo rectángulo MAD 0,155 → 0,148 y transición 2,29 → 0,96 px; oráculo 0,092 → 0,088 y 2,45 → 1,05 px. Por escena (modo Personas) mejora en 14 de 20: lisos a la mitad o menos (cuadrado 0,063 → 0,028, caja 0,066 → 0,037, estrella 0,068 → 0,041, bajo contraste 0,064 → 0,033) y empeora poco donde ya se esperaba: pelo (`pelo-suelto` 0,283 → 0,289, `pelo-rizado` 0,209 → 0,219), pelaje (gato 0,152 → 0,166, perro 0,149 → 0,169) y la foto real (`person-1920` 0,1215 → 0,1253). El error de gradiente medio sube (3,16 → 3,87) por esas mismas escenas y por las esquinas vivas, que salen redondeadas (radio de ~1,5 px de trabajo).
+
+Capturas, mismo recorte que en 21.4a (referencia | anterior | actual | c2): [`…-diagonal-cuadrado.png`](capturas/quitar-fondo-mejoras-diagonal-cuadrado.png) (borde recto sin escalones ni halo; la esquina se redondea) frente a [`…-diagonal-cuadrado-antes.png`](capturas/quitar-fondo-mejoras-diagonal-cuadrado-antes.png), y [`…-person-1920.png`](capturas/quitar-fondo-mejoras-person-1920.png) (el pelo queda con un borde liso y nítido en vez de difuso; los mechones siguen sin aparecer) frente a [`…-person-1920-antes.png`](capturas/quitar-fondo-mejoras-person-1920-antes.png).
+
+Tiempo de `cutAlpha` solo (Node 22, un hilo, mejor de 7, círculo como máscara): 1440×1080 28 → 27 ms; 2000×1500 59 → 37 ms; 1920×2400 90 → 50 ms (el gauss extra se hace sobre la máscara de 480 px y las búsquedas de la bilineal se precalculan por fila y columna). En el banco, la columna `ms` de «actual» antes incluía ~100 ms de convertir la salida a flotantes (`Float32Array.from` con función); se cambió por un bucle, así que los `ms` de esta corrida (actual 53 ms, anterior 39 ms reimplementado en el script) no se comparan con la tabla de 21.4a. El editor llama a `cutAlpha` con la misma máscara a ≤ 3 MP: no se vuelve más lento.
+
+Calificación: **sigue «regular»** ([informe-fase21.md](informe-fase21.md) §1). Mejora el borde de objetos lisos, que es lo que se ve dentado, pero el pelo y el pelaje finos siguen dependiendo de un modelo nuevo (21.4b).
 
 ## Qué falta (no medido aquí)
 

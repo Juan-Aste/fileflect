@@ -370,3 +370,126 @@ export const videoJoinCase: BrowserCase = {
 };
 
 export const videoCases = [videoConvertCase, videoExtractCase, videoCompressCase, videoTrimCase, videoGifCase, videoSpeedCase, videoJoinCase];
+
+// ---------------------------------------------------------------- old formats (ffmpeg.wasm fallback, phase 22.14)
+
+const PICTURE = ["-f", "lavfi", "-i", "testsrc2=size=320x240:rate=25:duration=6"];
+const SOUND = ["-f", "lavfi", "-i", "sine=frequency=440:duration=6:sample_rate=44100"];
+
+/** Old-format inputs, generated with the system's ffmpeg (never committed). The page falls back to ffmpeg.wasm for them. */
+export async function legacyFixtures(): Promise<EvalFixture[]> {
+  const video = (name: string, note: string, args: string[]) => gen("rare", name, note, generate(name, [...PICTURE, ...SOUND, ...args, "-shortest"]));
+  return [
+    video("video.wmv", "WMV (WMV2 + WMA) de 6 s, 320×240", ["-c:v", "wmv2", "-b:v", "1M", "-c:a", "wmav2", "-b:a", "128k", "-f", "asf"]),
+    video("video.mpg", "MPEG-1 + MP2 de 6 s, 320×240", ["-c:v", "mpeg1video", "-b:v", "1M", "-c:a", "mp2", "-b:a", "128k", "-f", "mpeg"]),
+    video("video.avi", "AVI (MPEG-4 + MP3) de 6 s, 320×240", ["-c:v", "mpeg4", "-q:v", "3", "-c:a", "libmp3lame", "-b:a", "128k", "-f", "avi"]),
+    video("video.flv", "FLV (Sorenson + MP3) de 6 s, 320×240", ["-c:v", "flv", "-b:v", "1M", "-c:a", "libmp3lame", "-b:a", "128k", "-ar", "44100", "-f", "flv"]),
+    gen("rare", "video.3gp", "3GP (H.263 + AAC) de 6 s, 176×144", generate("video.3gp", [
+      "-f", "lavfi", "-i", "testsrc2=size=176x144:rate=15:duration=6", ...SOUND, "-c:v", "h263", "-b:v", "300k", "-c:a", "aac", "-ar", "22050", "-ac", "1", "-b:a", "48k", "-shortest", "-f", "3gp",
+    ])),
+    gen("rare", "audio.wma", "WMA (WMA v2) estéreo de 6 s", generate("audio.wma", [...SOUND, "-c:a", "wmav2", "-b:a", "128k", "-ac", "2", "-f", "asf"])),
+    gen(
+      "large",
+      "large-720p-60s.avi",
+      "AVI MPEG-4/MP3 de 1280×720, 60 s, 30 fps, generado con ffmpeg",
+      generate("large-720p-60s.avi", [
+        "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30:duration=60", "-f", "lavfi", "-i", "sine=frequency=440:duration=60:sample_rate=44100",
+        "-c:v", "mpeg4", "-q:v", "4", "-c:a", "libmp3lame", "-b:a", "128k", "-shortest", "-f", "avi",
+      ]),
+    ),
+    gen("broken", "not-video.wmv", "texto con extensión .wmv", new TextEncoder().encode("esto no es un video de Windows Media\n".repeat(40))),
+  ];
+}
+
+const isAudioOnly = (f: EvalFixture) => f.name.endsWith(".wma");
+async function legacyRun(page: Pg, f: EvalFixture, button: string): Promise<Driven> {
+  // ffmpeg.wasm runs on one thread: long timeouts (the large file gets 15 min).
+  return (await go(page, button)) ?? collect(page, f.kind === "large" ? 900_000 : 240_000);
+}
+
+export const legacyVideoConvertCase: BrowserCase = {
+  tool: "video-converter formatos viejos (→ MP4)",
+  path: "/en/video-converter",
+  applies: (f) => !isAudioOnly(f),
+  async drive(page, f) {
+    await pick(page, [f]);
+    return legacyRun(page, f, "Convert video");
+  },
+  async validate(f, [out]) {
+    const src = input(f);
+    const v = check(out!, { duration: src?.duration, tol: Math.max(0.5, (src?.duration ?? 0) * 0.02), video: true, audio: src?.audio ? true : undefined }, f);
+    if (v.info && src?.display && v.info.display !== src.display) return { valid: false, detail: `${v.detail} — el original se ve ${src.display}` };
+    return v;
+  },
+};
+
+export const legacyExtractAudioCase: BrowserCase = {
+  tool: "extract-audio-from-video formatos viejos (por defecto)",
+  path: "/en/extract-audio-from-video",
+  applies: (f) => !isAudioOnly(f) && f.kind !== "large",
+  async drive(page, f) {
+    await pick(page, [f]);
+    return legacyRun(page, f, "Extract audio");
+  },
+  async validate(f, [out]) {
+    const src = input(f);
+    return check(out!, { duration: src?.duration, tol: Math.max(0.5, (src?.duration ?? 0) * 0.02), audio: true, video: false }, f);
+  },
+};
+
+export const legacyExtractMp3Case: BrowserCase = {
+  tool: "extract-audio-from-video formatos viejos (→ MP3)",
+  path: "/en/extract-audio-from-video",
+  applies: (f) => !isAudioOnly(f) && f.kind !== "large",
+  async drive(page, f) {
+    await pick(page, [f]);
+    await page.getByText("MP3", { exact: true }).click();
+    return legacyRun(page, f, "Extract audio");
+  },
+  async validate(f, [out]) {
+    const src = input(f);
+    const v = check(out!, { duration: src?.duration, tol: Math.max(0.5, (src?.duration ?? 0) * 0.02), audio: true, video: false }, f);
+    return v.info && v.info.audio !== "mp3" ? { valid: false, detail: `${v.detail} — no es MP3` } : v;
+  },
+};
+
+export const legacyAudioConvertCase: BrowserCase = {
+  tool: "audio-converter formatos viejos (→ MP3)",
+  path: "/en/audio-converter",
+  applies: (f) => isAudioOnly(f),
+  async drive(page, f) {
+    await pick(page, [f]);
+    return legacyRun(page, f, "Convert audio");
+  },
+  async validate(f, [out]) {
+    const v = check(out!, { duration: dur(f), tol: 0.5, audio: true, video: false }, f);
+    return v.info && v.info.audio !== "mp3" ? { valid: false, detail: `${v.detail} — no es MP3` } : v;
+  },
+};
+
+export const legacyVideoTrimCase: BrowserCase = {
+  tool: "trim-video formatos viejos (del 25 % al 75 %)",
+  path: "/en/trim-video",
+  applies: (f) => !isAudioOnly(f) && f.kind !== "large" && f.kind !== "broken" && /\.(wmv|avi)$/.test(f.name),
+  async drive(page, f) {
+    await pick(page, [f]);
+    const total = dur(f) ?? 0;
+    const end = page.getByRole("textbox", { name: "End" });
+    try {
+      await end.waitFor({ timeout: 60_000 });
+      await waitValue(end);
+    } catch {
+      const alert = await pageAlert(page);
+      return { error: alert ?? "la página no muestra los campos de tiempo" };
+    }
+    await page.getByRole("textbox", { name: "Start" }).fill(clock(total * 0.25));
+    await end.fill(clock(total * 0.75));
+    return legacyRun(page, f, "Trim video");
+  },
+  async validate(f, [out]) {
+    const total = dur(f) ?? 0;
+    return check(out!, { duration: total * 0.5, tol: Math.max(0.6, total * 0.03), video: true }, f);
+  },
+};
+
+export const legacyCases = [legacyVideoConvertCase, legacyExtractAudioCase, legacyExtractMp3Case, legacyAudioConvertCase, legacyVideoTrimCase];

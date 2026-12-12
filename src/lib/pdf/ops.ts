@@ -1,13 +1,21 @@
 // PDF page operations with pdf-lib. Pure functions over bytes, so they run in
 // the PDF worker and in tests alike.
 import { degrees, PDFDocument } from "pdf-lib";
+import { ConversionError } from "@/lib/convert-error";
 
 export type Progress = (progress: number) => void;
 
 async function load(bytes: Uint8Array) {
   // pdf-lib can read the structure of an encrypted PDF but not its streams:
   // the PDF worker decrypts inputs first (withoutEncryption, B-18).
-  return PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+  try {
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    doc.getPageCount(); // some broken files load and only fail when their page tree is read
+    return doc;
+  } catch {
+    // pdf-lib's own messages ("Failed to parse PDF document...") mean nothing to the user.
+    throw new ConversionError("fileDamaged");
+  }
 }
 
 async function save(doc: PDFDocument) {

@@ -213,6 +213,7 @@
     "pdfHasNoText": "Este PDF é uma imagem digitalizada: não tem texto para passar para o Word.",
     "fileDamaged": "O arquivo está danificado ou incompleto. Tente com outra cópia.",
     "invalidData": "Não conseguimos ler o conteúdo. Verifique se o formato é válido (aspas, vírgulas e chaves).",
+    "noBookContent": "Não encontramos texto para o livro. Verifique se o arquivo tem conteúdo (não apenas scripts ou tags vazias).",
     "tomlUnsupported": "O TOML não consegue representar este conteúdo: ele precisa de um objeto na raiz e não aceita null dentro de listas.",
     "xmlEntitiesBlocked": "Este XML declara entidades ('<!ENTITY>'). Por segurança, elas não são processadas: remova a declaração DOCTYPE e tente de novo.",
     "qrTooLong": "O texto é longo demais para um código QR. Encurte-o ou diminua o nível de correção de erros.",
@@ -1726,12 +1727,12 @@
       "title": "Comprimir vídeo",
       "description": "Diminua o tamanho dos seus vídeos MP4, MOV, MKV ou WebM baixando a qualidade ou a resolução, no seu navegador.",
       "action": "Comprimir vídeo",
-      "about": "Reduza vídeos para mandar pelo WhatsApp ou por e-mail, enviar num formulário ou liberar espaço no celular. Escolha a qualidade (alta, média ou baixa) e, se quiser, uma resolução menor: passar um vídeo de 1080p para 720p costuma reduzir muito o tamanho sem que se note na tela do celular. Vídeos verticais também são respeitados. O resultado sai em MP4 (o mais compatível) ou WebM e mostramos quanto diminuiu. Tudo acontece no seu dispositivo: os vídeos não são enviados a nenhum servidor.",
+      "about": "Reduza vídeos para mandar pelo WhatsApp ou por e-mail, enviar num formulário ou liberar espaço no celular. Escolha a qualidade (alta, média ou baixa) e, se quiser, uma resolução menor: passar um vídeo de 1080p para 720p costuma reduzir muito o tamanho sem que se note na tela do celular. Vídeos verticais também são respeitados. O resultado sai em MP4 (o mais compatível) ou WebM e mostramos quanto diminuiu; se não for possível reduzir, devolvemos o original sem alterações. Tudo acontece no seu dispositivo: os vídeos não são enviados a nenhum servidor.",
       "faq": {
         "q1": "Quais opções escolho?",
         "a1": "Para mandar por mensagem, qualidade média e 720p é um bom equilíbrio. Se ainda ficar grande, tente qualidade baixa ou 480p. Para manter os detalhes, qualidade alta e resolução original.",
         "q2": "Por que às vezes quase não diminui?",
-        "a2": "Se o vídeo já estava muito comprimido (por exemplo, baixado de uma rede social), recomprimir economiza pouco. Nesse caso o resultado avisa que não ficou menor: baixe a resolução para ganhar mais.",
+        "a2": "Se o vídeo já estava muito comprimido (por exemplo, baixado de uma rede social), recomprimir economiza pouco. Nesse caso devolvemos o original sem alterações, com seu formato e resolução, e o resultado avisa: tente uma resolução menor para ganhar mais.",
         "q3": "Quanto tempo leva?",
         "a3": "Cada quadro é decodificado e codificado de novo com o codec do seu navegador: num computador costuma ser mais rápido que a duração do vídeo; em celulares antigos pode demorar mais. Você pode cancelar a qualquer momento.",
         "q4": "Existe algum limite?",
@@ -3219,6 +3220,7 @@
   },
   "MarkupTools": {
     "fullDocument": "Página HTML completa (com título e estilos legíveis)",
+    "largeFile": "Este arquivo tem mais de 1 MB. A conversão pode levar vários segundos e usar muita memória, principalmente no celular: mantenha esta aba aberta até terminar.",
     "sanitizeNote": "O HTML é limpo: scripts, eventos, formulários e links javascript: são removidos, então é seguro publicá-lo.",
     "htmlNote": "Títulos, negrito, listas, tabelas, blocos de código, links e imagens são mantidos; scripts, estilos e formulários são descartados.",
     "pageSize": "Tamanho da página",
@@ -3455,7 +3457,8 @@
     "original": "Original",
     "note": "A resolução é medida no lado mais curto, então também serve para vídeos verticais. Nunca é ampliada. Processado no seu dispositivo.",
     "size": "{width} × {height} px.",
-    "notSmaller": "O resultado não ficou menor que o original: tente uma qualidade ou resolução menor."
+    "notSmaller": "O resultado não ficou menor que o original: tente uma qualidade ou resolução menor.",
+    "kept": "Não foi possível reduzir este vídeo: você recebe o original, sem alterações, com seu formato e resolução."
   },
   "TrimVideoTool": {
     "reading": "Lendo o vídeo…",
@@ -3902,7 +3905,8 @@
     "wordLink": "Precisa editar o texto? Converta o PDF para Word.",
     "quality": "Qualidade das imagens",
     "standard": "Padrão (150 dpi)",
-    "high": "Alta (220 dpi, arquivo maior)"
+    "high": "Alta (220 dpi, arquivo maior)",
+    "sizeWarning": "São {pages} páginas no total. Os arquivos finais podem pesar de uns {min} MB (páginas de texto) a uns {max} MB (páginas com muitas fotos), e a conversão pode levar vários minutos e usar bastante memória."
   },
   "TranscribeTool": {
     "whereNote": "Transcrito no seu navegador com o Whisper: o áudio não sai do seu dispositivo.",

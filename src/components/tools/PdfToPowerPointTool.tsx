@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { conversionSlug } from "@/config/conversion-pages";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { ConversionError, errorCode } from "@/lib/convert-error";
+import { ConversionError, errorCode, unexpectedErrorCode } from "@/lib/convert-error";
+import { quantizedPng } from "@/lib/image/png-indexed";
+import { choosePageFormat, PAGE_PALETTE_COLORS } from "@/lib/pdf/page-format";
 import { buildPptx, type SlideImage } from "@/lib/pdf/pptx";
+import { estimatePptxMb, PPTX_WARN_PAGES } from "@/lib/pdf/pptx-estimate";
 import { canvasToBlob, openPdf, renderPage } from "@/lib/pdf/render";
 import { trackTool } from "@/lib/stats-client";
 import ChoiceGroup from "./ChoiceGroup";
@@ -20,6 +23,21 @@ type Quality = "standard" | "high";
 const DPI: Record<Quality, number> = { standard: 150, high: 220 };
 const PPTX_MIME =
   "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+/** JPEG quality for pages with photos or gradients (phase 22.9: q0.9 doubled the size for no visible gain). */
+const JPEG_QUALITY = 0.78;
+
+/**
+ * A rendered page as the slide's picture: pages of few colors (text, flat
+ * drawings) as a 16-color palette PNG, the rest as JPEG.
+ */
+async function slidePicture(canvas: HTMLCanvasElement): Promise<{ data: Uint8Array; format: "png" | "jpeg" }> {
+  const image = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+  if (choosePageFormat(image) === "png")
+    return { data: new Uint8Array(await quantizedPng(image, PAGE_PALETTE_COLORS)), format: "png" };
+  const blob = await canvasToBlob(canvas, "image/jpeg", JPEG_QUALITY);
+  return { data: new Uint8Array(await blob.arrayBuffer()), format: "jpeg" };
+}
 
 const deckName = (name: string) =>
   `${name.replace(/\.pdf$/i, "") || "presentation"}.pptx`;
@@ -43,6 +61,31 @@ export default function PdfToPowerPointTool() {
   const tu = useTranslations("ToolUi");
   const locale = useLocale() as Locale;
   const [quality, setQuality] = useState<Quality>("standard");
+  const [picked, setPicked] = useState<File[]>([]);
+  const [pages, setPages] = useState(0);
+
+  // Count the pages of the picked files (cheap: nothing is rendered) to warn about the size of long decks.
+  useEffect(() => {
+    let cancelled = false;
+    setPages(0);
+    (async () => {
+      let total = 0;
+      for (const file of picked) {
+        try {
+          const doc = await openPdf(file);
+          total += doc.numPages;
+          void doc.loadingTask.destroy();
+        } catch {
+          // Damaged or locked: the run (or the unlock step) reports it.
+        }
+      }
+      if (!cancelled) setPages(total);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [picked]);
+  const estimate = pages >= PPTX_WARN_PAGES ? estimatePptxMb(pages, quality === "high") : null;
 
   return (
     <ToolShell
@@ -50,6 +93,7 @@ export default function PdfToPowerPointTool() {
       input={{ kind: "files", extensions: ["pdf"], multiple: true }}
       actionLabel={tt("action")}
       zipName="fileflect-pptx.zip"
+      onFilesChange={setPicked}
       filePreview={(file) => <PdfFilePreview file={file} name={file.name} />}
       options={
         <div className="flex flex-col gap-3">
@@ -62,6 +106,11 @@ export default function PdfToPowerPointTool() {
               {t("wordLink")}
             </Link>
           </p>
+          {estimate && (
+            <p role="status" className="rounded-xl bg-surface-2 px-3 py-2 text-sm">
+              {t("sizeWarning", { pages, min: estimate.min, max: estimate.max })}
+            </p>
+          )}
           <ChoiceGroup
             legend={t("quality")}
             value={quality}
@@ -83,7 +132,11 @@ export default function PdfToPowerPointTool() {
               "pdf-to-powerpoint",
               { from: "pdf", to: "pptx", files: [file] },
               async () => {
-                const doc = await openPdf(file);
+                const doc = await openPdf(file).catch((error: unknown) => {
+                  // Anything pdf.js can't parse (a password is its own message) means a damaged file.
+                  // A lost connection or a browser limit keeps its own message.
+                  throw error instanceof ConversionError || unexpectedErrorCode(error) !== "conversionFailed" ? error : new ConversionError("fileDamaged");
+                });
                 try {
                   const slides: SlideImage[] = [];
                   gallery = [];
@@ -98,15 +151,11 @@ export default function PdfToPowerPointTool() {
                       scale: DPI[quality] / 72,
                       maxSide: 4000,
                     });
-                    const jpeg = new Uint8Array(
-                      await (
-                        await canvasToBlob(canvas, "image/jpeg", 0.9)
-                      ).arrayBuffer(),
-                    );
+                    const picture = await slidePicture(canvas);
                     // Free the bitmap right away: long PDFs would otherwise pile up.
                     if (gallery.length < GALLERY_LIMIT) gallery.push({ blob: await slideThumb(canvas), alt: files.length > 1 ? `${deckName(file.name)} · ${tu("pageLabel", { n: i + 1 })}` : tu("pageLabel", { n: i + 1 }) });
                     canvas.width = canvas.height = 0;
-                    slides.push({ jpeg, width, height });
+                    slides.push({ ...picture, width, height });
                     onProgress((f + (i + 1) / doc.numPages) / files.length);
                   }
                   return buildPptx(slides, {

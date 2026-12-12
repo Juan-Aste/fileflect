@@ -17,13 +17,13 @@ Caveats generales: el validador de oficina comprueba que el PDF **abre con pdf.j
 | Herramienta | Calificación | Motivo en una línea |
 |---|---|---|
 | Word, Excel, PowerPoint, OpenDocument, RTF, TXT y CSV → PDF (portada, `/api/convert/document`) | bien (con reserva) | 15/15 archivos sanos dan PDF válido con texto (Word de 125 págs. en 1,6 s, Excel de 50.000 filas en 3 s); los dos rotos fallan con `conversionFailed`. **Gotenberg y la fidelidad visual no se midieron** |
-| PDF → Word (`pdfToDocx`) | sin medir | Sin banco; por código reconstruye párrafos y títulos y avisa que simplifica columnas, tablas e imágenes (hallazgo 4) |
+| PDF → Word (`pdfToDocx`) | regular | Banco `pdfword` (22.15): conserva el 100 % de las palabras (300 págs. de texto en 1,2 s) pero **junta cada tabla en un solo párrafo, mezcla las dos columnas línea a línea y descarta las imágenes**; los escaneos dan `pdfHasNoText`. Sirve para texto corrido, no para maquetados |
 | Markdown a PDF (`markdown-to-pdf`), HTML a PDF (`html-to-pdf`) | sin medir | Necesitan Gotenberg (Chromium); 5 e2e con servicio simulado o real, sin banco |
 | PDF a PDF/A (`pdf-to-pdfa`) | sin medir | Gotenberg (LibreOffice); e2e comprueba PDF/A-1b y mismas páginas; sin validador (veraPDF) |
 | EPUB a HTML o TXT (`epub-converter`) | bien | 400 capítulos en 1,6 s; DRM, cortados, sin container y con entidades XML dan mensaje claro |
 | Crear EPUB (`create-epub`) | bien | EPUB 3 válido (mimetype primero) con Markdown, HTML y TXT; 400 capítulos en 2,6 s (+249 MB); dos mensajes de error a revisar (hallazgo 3) |
 | EPUB a PDF (`epub-to-pdf`) | sin medir | Lee el libro en el navegador e imprime con Gotenberg; DRM/dañado se frenan antes de subir (e2e); sin banco |
-| Imagen a texto (`image-to-text`) | bien | 98,7 %–100 % de parecido en es, en, chino y TIFF de 1 bit; página densa de 60 líneas en 4,9 s; sin texto, rotos y vacío con mensaje claro |
+| Imagen a texto (`image-to-text`) | bien | 98,7 %–100 % de parecido en es, en, chino y TIFF de 1 bit; página densa de 60 líneas en 4,9 s; imágenes de baja resolución (~70 dpi) se amplían antes del OCR (22.6: 21,4 % → 82,5 %); sin texto, rotos y vacío con mensaje claro |
 | OCR de PDF (`ocr-pdf`) | bien | 15 págs. escaneadas en 8–9 s (+315 MB), 97,5 % de parecido; tope 100 págs. antes de empezar; PDF con texto y rotos con mensaje claro |
 | Escanear documento (`scan-document`) | bien (con reserva) | Arma el PDF A4 con todas las fotos sanas (12 MP en 1,9 s); la calidad del enderezado manual solo está en e2e |
 
@@ -40,19 +40,22 @@ Nada salió **mal** ni se encontró una salida corrupta, un cuelgue o un resulta
 - El validador solo confirma que el PDF abre, tiene páginas y texto. Un Word con tablas, columnas, encabezados, fuentes que no están instaladas (Calibri, Arial) o un PowerPoint con SmartArt puede salir con otro aspecto que en Microsoft Office; eso es propio de LibreOffice y no se vio con los archivos de prueba porque son simples (1–2 páginas con texto).
 - Falta: 5–10 documentos reales redistribuibles (plantillas con licencia libre) y comparar a ojo con capturas. Para 21.6, ver si el servicio ya tiene las fuentes métricamente compatibles (Liberation, Carlito, Caladea) instaladas, algo que no se pudo comprobar sin el servicio.
 
-### 3. Dos mensajes poco claros en Crear EPUB
+### 3. Dos mensajes poco claros en Crear EPUB (el primero, arreglado en la Fase 22.5, 2026-12-11)
+- **Después del arreglo:** un HTML sin contenido lanza el código nuevo `noBookContent` («No encontramos texto para el libro…», ×5 idiomas) en vez de `invalidData`; test unitario y e2e. El segundo punto (archivo vacío) quedó verificado en pantalla en 22.18. Lo que sigue es el hallazgo original.
 - Un HTML con solo `<script>` (`script-only.html`) muestra «No pudimos leer el contenido. Revisa que el formato sea válido (comillas, comas y llaves).» (`messages/es.json:215`, clave `invalidData`): es el texto de los formatos de datos (JSON/YAML), no corresponde a un libro. Es un caso raro, pero el mensaje confunde.
-- Un `.md` vacío (0 bytes): el banco no encontró el botón «Crear EPUB» y esperó 5 s. Por el código, el selector de archivos rechaza los archivos vacíos con «El archivo está vacío» (`shell/state.ts:42`, `FileList.tsx:117`). **No lo verifiqué en pantalla**: el banco no leyó ese aviso, por lo que no se debe dar por faltante hasta mirar una captura (igual criterio que en `docs/eval/imagenes.md`).
+- Un `.md` vacío (0 bytes): el banco no encontró el botón «Crear EPUB» y esperó 5 s. Por el código, el selector de archivos rechaza los archivos vacíos con «El archivo está vacío» (`shell/state.ts:42`, `FileList.tsx:117`). **Verificado en pantalla en 22.18** (`capturas/vacio-create-epub.png`: «empty.md: El archivo está vacío.»); el banco no leía ese aviso, por eso lo dio por faltante. Criterio original: no se debe dar por faltante hasta mirar una captura (igual criterio que en `docs/eval/imagenes.md`).
 
-### 4. PDF → Word: se desconoce la calidad
+### 4. PDF → Word: conserva el texto, pierde la maqueta (medido en 22.15)
 - `pdfToDocx` (`src/lib/server/pdf-to-docx.ts`) extrae el texto con pdf.js y rehace párrafos y títulos con la librería `docx`; hasta **300 páginas**, una página de Word por página del PDF. No hace OCR (un PDF escaneado da el error `pdfHasNoText`, que se muestra al usuario) y la propia herramienta avisa que simplifica columnas, tablas e imágenes.
-- No tiene banco ni e2e propio en `gotenberg-tools.spec.ts`. Es la herramienta con más tráfico potencial de «PDF a Word» y la que más compara con competidores: conviene medirla con un PDF de dos columnas, uno con tabla y uno con imágenes (**falta**).
+- Banco `pdfword` (`scripts/eval/families/pdfword.ts`, resultados en `docs/eval/resultados/pdfword.json`): corre `pdfToDocx` en Node sobre PDF generados (`tests/fixtures/eval/pdfword/`) y abre el `.docx` con JSZip. Mide palabras del PDF presentes en el Word, párrafos, tablas reales, imágenes y orden de columnas. **No mide cómo se ve en Microsoft Word**, solo el XML.
+- Resultados: texto simple (3 págs.) y 300 págs. de texto denso (247.500 palabras): 100 % de las palabras, 1,2 s para las 300. **Dos columnas** (2 págs.): 100 % de las palabras pero **mezcladas** (95 cambios de lado en 96 marcas): una línea de la izquierda, una de la derecha, y así. **Tabla** de 4 × 20 con líneas: las 21 filas quedan en **un solo párrafo** (sin tabla de Word, sin saltos entre filas). **Imágenes** (3 fotos): el Word sale con **0 imágenes**; solo queda el texto. **Escaneo**: `PdfHasNoTextError` (no es `ConversionError`, pero la ruta lo traduce al aviso «sin texto»).
+- Motivo de la calificación «regular»: es útil si el PDF es texto corrido; en cuanto hay columnas, tablas o fotos el resultado exige rehacer el documento a mano, aunque la página lo avisa. Las mejoras posibles (agrupar por columnas con `text-layout.ts`, filas con tabs o tablas de `docx`, incrustar las imágenes) son tareas aparte que decide el dueño; no se agregaron a la fase.
 
 ### 5. OCR: memoria y alcance
 - OCR de 15 páginas: **+315–326 MB** de memoria y 8–9 s (≈0,6 s por página, extrapolando linealmente 100 páginas serían ~1 min, **no medido**). El tope es 100 páginas (`OcrPdfTool.tsx:21`) y se avisa antes de empezar (e2e «more than 100 pages is refused before any OCR»).
 - Idiomas: es, en, pt, fr y chino simplificado (`text.ts:8`), con modelo `tessdata_best` entero (4.0.0_best_int). Se midieron es, en y chino; **pt y fr no tienen medición** (solo el mismo motor). No hay japonés, coreano, árabe, ruso ni alemán.
 - Fotos reales (inclinadas, con sombra, de celular) y escritura a mano: **no medidas**. El e2e usa un JPG inclinado y con ruido generado, no un documento real. Tesseract no reconoce escritura manuscrita bien por diseño; no se probó.
-- Un PNG de 0 bytes en Imagen a texto quedó como «la página no ofrece el botón»: igual que en el hallazgo 3, el código lo frena con «El archivo está vacío»; no verificado en pantalla.
+- Un PNG de 0 bytes en Imagen a texto quedó como «la página no ofrece el botón»: igual que en el hallazgo 3, el código lo frena con «El archivo está vacío»; verificado en pantalla en 22.18 (`capturas/vacio-image-to-text.png`).
 
 ### 6. Aviso engañoso menor en OCR de PDF
 - OCR de PDF con un PDF que ya tiene texto: la salida «PDF con texto» responde «Todas las páginas de este PDF ya tienen texto: se puede buscar sin OCR. Usa “PDF a texto”.» (claro), pero la salida `.txt` sí lo procesa (197 caracteres en `document.pdf`). Son dos comportamientos distintos para el mismo archivo y conviene confirmar que es a propósito (el `.txt` extrae el texto digital sin OCR).
@@ -76,6 +79,7 @@ Nada salió **mal** ni se encontró una salida corrupta, un cuelgue o un resulta
 
 ### Imagen a texto
 - PNG de 14,7 KB en español: **98,7 %** de parecido en 1,0 s; JPG inglés 100 %; TIFF de 1 bit 98,7 %; chino 100 % (la corrección `cleanOcrText` quita espacios entre ideogramas). Página de 60 líneas (511 KB): 100 % en 4,9 s, +183 MB.
+- Fase 22.6: si la imagen mide hasta 1.500 px y las líneas de texto son diminutas (banda de tinta < 7 px), se amplía hasta ×3 antes del OCR (`estimateLineHeight`/`ocrEnlargeFactor` en `src/lib/ocr/text.ts`). Con `scripts/eval/alt/ocr.ts` (ahora con los mismos parámetros que la página): la página de ~70 dpi pasa de 21,4 % a 82,5 % (×1,8); las de ~100 y 200 dpi y las imágenes del banco no se tocan (mismo parecido y mismo tiempo). Sigue sin medirse con fotos reales.
 - Imagen sin texto: «No se encontró texto en la imagen. Prueba con una foto más nítida o elige otro idioma.»; PNG cortado y basura: «El archivo está dañado o incompleto.»
 
 ### OCR de PDF

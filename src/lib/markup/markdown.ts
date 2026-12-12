@@ -2,7 +2,7 @@
 // parsing is inert: DOMParser never runs scripts or loads resources).
 // Imported lazily by the two tools only.
 import DOMPurify from "dompurify";
-import { marked } from "marked";
+import { marked, type Token, type Tokens } from "marked";
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
 import { ConversionError } from "@/lib/convert-error";
@@ -25,11 +25,34 @@ export function sanitizeHtml(html: string): string {
   return DOMPurify.sanitize(html, { USE_PROFILES: { html: true }, FORBID_TAGS: ["style", "form", "button", "textarea", "select"] });
 }
 
+/** The visible text of a small HTML snippet (a heading), parsed without scripts or resources. */
+const textOfHtml = (html: string) => new DOMParser().parseFromString(html, "text/html").body.textContent?.trim() ?? "";
+
+/** Text of the first level-1 heading in the tokens (nested ones included), or "" when there is none. */
+function firstH1Text(tokens: Token[]): string {
+  for (const token of tokens) {
+    if (token.type === "heading" && (token as Tokens.Heading).depth === 1) return textOfHtml(marked.parser([token], { gfm: true }));
+    if (token.type === "html") {
+      // Same as the body: only what survives sanitizing counts (not comments or removed tags).
+      const h1 = new DOMParser().parseFromString(DOMPurify.sanitize((token as Tokens.HTML).text, { USE_PROFILES: { html: true } }), "text/html").querySelector("h1");
+      if (h1?.textContent?.trim()) return h1.textContent.trim();
+    }
+    const children = [(token as { tokens?: Token[] }).tokens, ...(((token as { items?: Token[] }).items ?? []) as { tokens?: Token[] }[]).map((item) => item.tokens)];
+    for (const list of children) {
+      const found = list ? firstH1Text(list) : "";
+      if (found) return found;
+    }
+  }
+  return "";
+}
+
 /** Markdown (CommonMark + GitHub tables, task lists, strikethrough) → sanitized HTML. */
 export function markdownToHtml(markdown: string, { fullDocument }: MarkdownToHtmlOptions): string {
-  const body = sanitizeHtml(marked.parse(markdown.replace(/^\uFEFF/, ""), { gfm: true, async: false }) as string);
+  // Lexed once: the title comes from the tokens, so the whole page is never parsed a second time.
+  const tokens = marked.lexer(markdown.replace(/^\uFEFF/, ""), { gfm: true });
+  const body = sanitizeHtml(marked.parser(tokens, { gfm: true }));
   if (!fullDocument) return body;
-  const title = new DOMParser().parseFromString(body, "text/html").querySelector("h1")?.textContent?.trim() || "Document";
+  const title = firstH1Text(tokens) || "Document";
   return `<!doctype html>\n<html>\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${escapeHtml(title)}</title>\n<style>\n${PAGE_CSS}\n</style>\n</head>\n<body>\n${body}</body>\n</html>\n`;
 }
 

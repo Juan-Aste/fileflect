@@ -1,6 +1,6 @@
 // Evaluation bench (phase 21.2). Usage:
 //   npx vite-node --config vitest.config.ts scripts/eval/run.ts [family ...]
-// Writes docs/eval/resultados/<family>.json. Families: pdf, datos, hojas, subtitulos, fuentes, cad, modelos3d, comprimidos, imagenes, utilidades.
+// Writes docs/eval/resultados/<family>.json. Families: pdf, datos, hojas, subtitulos, fuentes, cad, modelos3d, comprimidos, imagenes, utilidades, pdfword, pdftablas, pdfclave.
 import { imageFixtures, pdfFixtures, ROOT } from "./fixtures";
 import { families as nodeFamilies } from "./families/node";
 import { type Case, type EvalFixture, type EvalResult, runCase, writeResults } from "./lib";
