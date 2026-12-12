@@ -4677,3 +4677,9 @@ FASE 20 TERMINADA
 - Tests: 16/16 en `src/lib/video`; lint OK, build OK. CI `check` en verde (1 corrida).
 - Revisión Opus: preset replicado bien; marcó que ignoraba el cambio de códec (corregido) y que pasar bitrate cambia de control por cuantizador a bitrate (comentado). No corregí: el muestreo usa los primeros 100 paquetes, no el recorte.
 - Pendiente: medir un video real con licencia libre (el entorno no puede bajarlo; 22.21 lo cubre en el celular). Duración ~45 min. Siguiente: 22.14.
+
+## 2026-12-12: Fase 22.14 (Sonnet)
+- Banco nuevo `formatos-viejos` (`scripts/eval/families/audiovideo.ts`, `run-browser.ts`; README actualizado): WMV, MPEG-1, AVI, FLV, 3GP, WMA y un AVI de 720p/60 s generados con ffmpeg, 22 casos en Chromium (`docs/eval/resultados/formatos-viejos.json`).
+- Resultado: todo lo que pasa por ffmpeg.wasm sale válido. Convertir a MP4 3–4 s por clip de 6 s; AVI de 60 MB → MP4 de 22 MB en 54 s con +564 MB; recorte y audio → MP3 bien. `audio-video.md`: formatos viejos pasan de «sin medir» a «bien (con una reserva)».
+- Hallazgo: «Extraer audio» con la opción por defecto (Original) falla en WMV/MPG/AVI/FLV (`copyAudioTrack` no usa el rescate de ffmpeg.wasm); con MP3 anda. Agregada la tarea 22.18b [sonnet] para arreglarlo.
+- Solo scripts y docs: sin build/e2e ni revisión Opus. Lint OK. CI `check` en verde (1 corrida). Duración ~45 min. Siguiente: 22.15.

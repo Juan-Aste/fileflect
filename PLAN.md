@@ -778,11 +778,12 @@ Base: `docs/eval/informe-fase21.md`, sección 4. El detalle de cada tarea (archi
 - [x] 22.13 [sonnet] (hecha 2026-12-12: `cappedVideoBitrate` en `src/lib/video/options.ts` + `convert.ts`, tope = min(preset, k × bitrate original × píxeles × razón de códec), tests en `options.test.ts`; falta medir un video real de baja tasa) Comprimir video: tope de bitrate según el original (22.13).
 
 ### Bloque C: medir lo que se puede medir acá
-- [ ] 22.14 [sonnet] Banco de ffmpeg.wasm (22.14).
+- [x] 22.14 [sonnet] (hecha 2026-12-12: familia `formatos-viejos` en `scripts/eval/families/audiovideo.ts` y `run-browser.ts`, `resultados/formatos-viejos.json`, `audio-video.md` hallazgos 6 y 8; formatos viejos «bien», salvo «Extraer audio» en modo original) Banco de ffmpeg.wasm (22.14).
 - [ ] 22.15 [sonnet] Banco de PDF → Word (22.15).
 - [ ] 22.16 [sonnet] Banco de PDF a Excel, Proteger y Desbloquear (22.16).
 - [ ] 22.17 [sonnet] Banco por interfaz de Editar, Firmar y Rellenar (22.17).
 - [ ] 22.18 [sonnet] Arreglos del banco (22.18).
+- [ ] 22.18b [sonnet] Extraer audio con la opción «Original» y formatos viejos (WMV, MPG, AVI, FLV): `copyAudioTrack` en `src/lib/audio/convert.ts` lanza `unsupportedFormat` sin pasar por el rescate de ffmpeg.wasm; que devuelva `null` para esos formatos y la página convierta. Test unitario, e2e en `legacy-media.spec.ts` con la opción por defecto y volver a correr `formatos-viejos` (hallazgo 8 de `audio-video.md`).
 
 ### Bloque D: medición contra fileflect.com y en el celular (D2)
 - [ ] 22.19 [opus] Workflow `.github/workflows/eval-prod.yml`, **solo `workflow_dispatch`** (sin `push`, `pull_request` ni `schedule`), con una entrada `base_url` que por defecto es `https://fileflect.com`. Corre con Playwright, contra esa URL, las familias del banco que el entorno de la tarea no pudo correr: Hojas de cálculo (Convertir, Unir, Separar, JSON → Excel, Excel → CSV, Excel → JSON), Office → PDF por Gotenberg (Word, Excel, PowerPoint, OpenDocument), Markdown/HTML/EPUB → PDF, PDF a PDF/A (con veraPDF en el runner si se puede instalar con licencia compatible; si no, solo que abra) y Transcribir audio (tiempo, memoria, peso del modelo y WER con 2–3 audios generados). Con cuidado: como mucho 3 archivos por herramienta, uno detrás del otro, sin archivos de más de 20 MB contra el servidor, y respetando los límites diarios del sitio (si responde que se alcanzó el límite, se anota y se sigue). Guarda los JSON y capturas como artefacto de la corrida (`actions/upload-artifact`). Nada de claves: el sitio es público. Documentar en `docs/eval/README.md` cómo lanzarlo (Actions → eval-prod → Run workflow). La tarea no lo lanza.
