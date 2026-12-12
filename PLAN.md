@@ -774,7 +774,7 @@ Base: `docs/eval/informe-fase21.md`, sección 4. El detalle de cada tarea (archi
 - [x] 22.9 [opus] (hecha 2026-12-12: PNG con paleta de 16 a 4 bits en páginas de pocos colores, JPEG q78 en el resto; `large-300-pages.pdf` 129 MB → 4,8 MB en el banco; sección «22.9: aplicado» de `alternativas.md`) PDF a PowerPoint: formato por página (22.9).
 - [x] 22.10 [sonnet] (hecha 2026-12-12: `src/lib/pdf/pptx-estimate.ts` + aviso en `PdfToPowerPointTool.tsx` desde 50 páginas, textos ×5, `pptx-estimate.test.ts` y e2e; la memoria ya estaba medida en 22.9: +1.746 → +278 MB, los canvas ya se liberaban por página) PDF a PowerPoint: aviso de peso y memoria (22.10).
 - [x] 22.11 [opus] (hecha 2026-12-12: `src/lib/pdf/compress.ts` deshace predictores PNG y TIFF (`unPngPredictor`, `unTiffPredictor`), 10 tests nuevos en `compress.test.ts`; `predictor-photo.pdf` 100 % → 3 %) Comprimir PDF: Flate con predictor PNG (22.11).
-- [ ] 22.12 [sonnet] Comprimir PDF: imágenes repetidas (22.12).
+- [x] 22.12 [sonnet] (hecha 2026-12-12: `dedupeImages` en `src/lib/pdf/compress.ts`, 4 tests nuevos en `compress.test.ts`; `document-images.pdf` ×10 30 % → 5 %) Comprimir PDF: imágenes repetidas (22.12).
 - [ ] 22.13 [sonnet] Comprimir video: tope de bitrate según el original (22.13).
 
 ### Bloque C: medir lo que se puede medir acá

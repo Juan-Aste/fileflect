@@ -4664,3 +4664,9 @@ FASE 20 TERMINADA
 - Banco `compress-pdf`: `predictor-photo.pdf` 100 % → 3 % (68 KB; Ghostscript 2 %); las demás filas idénticas, nunca agranda. `pdf.md` sigue «regular» (CMYK, 1 bit y repetidas pendientes: 22.12).
 - Tests: 13/13 en `compress.test.ts` (cinco filtros PNG contra sharp, parámetros malos, nunca más grande); lint OK. CI `check` en verde (1 corrida). Revisé el diff yo (no lo escribí). Sin build/e2e: no cambió ninguna pantalla.
 - Límite: datos con bytes de relleno al final se saltan. Duración ~25 min. Siguiente: 22.12.
+
+## 2026-12-12: Fase 22.12 (Sonnet)
+- Comprimir PDF unifica imágenes idénticas (bytes + diccionario) antes de guardar, con rondas para que las máscaras `/SMask` se unan primero (`dedupeImages`, `src/lib/pdf/compress.ts`). `document-images.pdf` unido 10 veces: 30 % → 5 % (cota de Ghostscript 16 %). CMYK sigue fuera.
+- Tests: 17/17 en `compress.test.ts` (4 nuevos: páginas apuntan a una sola copia, tamaño, no une casi iguales, máscaras); lint OK. `tables.test.ts` falla solo por el xlsx local. CI `check` en verde (1 corrida). Sin build/e2e: no cambió ninguna pantalla.
+- Revisión Opus: sin errores; corregí un comentario y una línea inútil. Nota: `imagesRecompressed` no cuenta duplicados (no se muestra en la UI).
+- `pdf.md` y `alternativas.md` actualizados (sigue «regular»). Duración ~40 min. Siguiente: 22.13.

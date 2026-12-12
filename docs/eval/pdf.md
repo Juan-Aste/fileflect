@@ -19,7 +19,7 @@ Caveats generales: los tiempos y la memoria del banco de Node (`rssDeltaMb`) son
 | Rotar PDF (`rotate-pdf`) | bien | Rotación aplicada en todas las páginas de los 5 PDF válidos; 56 MB en 0,15 s |
 | Organizar PDF (`organize-pdf`) | bien | Mismo resultado; mantiene el tamaño del original |
 | Eliminar / Extraer páginas | sin medir | Mismo motor y pantalla que Organizar; cubiertos por e2e, no por el banco |
-| Comprimir PDF (`compress-pdf`) | **regular** | Excelente con fotos (56 MB → 3,1 MB) y, desde 22.11, con Flate con predictor; por diseño no toca CMYK, Indexed, 1 bit ni imágenes que no sean de 8 bits (escaneos típicos), ni unifica imágenes repetidas |
+| Comprimir PDF (`compress-pdf`) | **regular** | Excelente con fotos (56 MB → 3,1 MB) y, desde 22.11, con Flate con predictor; por diseño no toca CMYK, Indexed, 1 bit ni imágenes que no sean de 8 bits (escaneos típicos) (desde 22.12 sí unifica imágenes repetidas: unido 10 veces baja de 30 % a 5 %) |
 | PDF a texto (`pdf-to-text`) | bien | 300 págs. → 1,26 M caracteres en 0,9 s; los escaneos dicen que hace falta OCR |
 | Numerar páginas (`pdf-page-numbers`) | bien | El texto «N / M» está en la última página de los 7 PDF válidos |
 | Marca de agua (`pdf-watermark`) | bien | Salida válida en los 7 PDF válidos, 300 págs. en 0,16 s |
