@@ -4719,3 +4719,16 @@ FASE 20 TERMINADA
 - Incierto: la imagen `verapdf/cli` en Docker (opcional; si no arranca, PDF/A se valida con pdf.js y qpdf); la comprobación de fechas en ODS puede dar «MAL» sin ser falla del sitio. La familia `hojas` no se pudo correr acá (sin SheetJS 0.20.3).
 - Para el dueño: lanzar `eval-prod` desde Actions → eval-prod → Run workflow. Luego 22.20 analiza la corrida.
 - Duración ~45 min.
+
+## 2026-12-12: Fase 22.21 y 22.28 (Sonnet)
+- 22.21: `docs/eval/celular.md` con 5 pruebas (foto de 12 MP, audio largo, video 1080p, PDF largo a PowerPoint, Markdown grande), qué anotar y tabla vacía. Solo docs.
+- 22.20, 22.22, 22.23 y 22.24 quedan en `[!]`: no hay corrida de `eval-prod`, la tabla del celular está vacía y no existe `tests/fixtures/eval/fondo-reales/`.
+- 22.28: último commit con código (`5823d13`) con CI `check` en verde; PR 24 (dev → main) en borrador. El CI completo no lo dispara esta tarea: corre cuando el dueño marque «Ready for review». No se tocaron familias del banco en esta ejecución, así que las calificaciones de `docs/eval/` no cambian. Duración ~10 min.
+
+## FASE 22 TERMINADA (2026-12-12)
+Pendiente del dueño:
+- Lanzar `eval-prod` (Actions → eval-prod → Run workflow); después se reactiva 22.20.
+- Hacer las 5 pruebas de `docs/eval/celular.md` y completar la tabla (reactiva 22.22).
+- Dejar ≥ 10 fotos con máscara en `tests/fixtures/eval/fondo-reales/` (reactiva 22.23 y 22.24).
+- Marcar el PR 24 «Ready for review», esperar el CI completo en verde y mergear.
+Se puede desactivar la tarea programada; si querés seguir con las `[!]`, dejala activa y reactivará lo que esté listo.

@@ -796,4 +796,4 @@ Base: `docs/eval/informe-fase21.md`, sección 4. El detalle de cada tarea (archi
 - [!] 22.24 [opus] (depende de 22.23) Matting en la banda (c3) calibrado (informe 22.24), partida en 2–3 tareas al empezar. Depende de 22.23: si 22.23 está en `[!]`, esta también.
 
 ### Cierre
-- [ ] 22.28 [sonnet] Verificación final de la Fase 22 (informe 22.28), con las tareas `[!]` listadas en «Pendiente del dueño» de PROGRESS.md.
+- [x] 22.28 [sonnet] (hecha 2026-12-12: CI `check` en verde en dev, PR 24 en borrador, pendientes del dueño listados en PROGRESS.md; el CI completo corre cuando el dueño marque el PR listo) Verificación final de la Fase 22 (informe 22.28), con las tareas `[!]` listadas en «Pendiente del dueño» de PROGRESS.md.
