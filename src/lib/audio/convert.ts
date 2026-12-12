@@ -25,7 +25,7 @@ import {
   type AudioCodec,
 } from "mediabunny";
 import { ConversionError, InputFileError } from "@/lib/convert-error";
-import { legacyFallback, splitProgress, type LegacyHooks } from "@/lib/legacy-media/fallback";
+import { isLegacyFile, legacyFallback, splitProgress, type LegacyHooks } from "@/lib/legacy-media/fallback";
 import { aiffToWav, isAiff, wavToAiff } from "./aiff";
 import { isIncompleteMp4 } from "./mp4";
 import { audioPlan, MAX_AUDIO_SECONDS, type AudioOptions } from "./options";
@@ -397,6 +397,9 @@ export async function copyAudioTrack(file: Blob, { signal, onProgress }: { signa
     try {
       await input.getFormat();
     } catch {
+      // Old containers (WMV, MPG, AVI, FLV…) can't be copied: null sends the caller to the
+      // conversion, whose FFmpeg WASM fallback reads them.
+      if (await isLegacyFile(file)) return null;
       throw new ConversionError("unsupportedFormat");
     }
     const track = await input.getPrimaryAudioTrack().catch(() => {

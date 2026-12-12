@@ -149,6 +149,18 @@ test.describe("old formats (FFmpeg WASM fallback)", () => {
     const [left, right] = a.tones();
     expect(Math.abs(left! - 440), `left ${left} Hz`).toBeLessThan(15);
     expect(Math.abs(right! - 660), `right ${right} Hz`).toBeLessThan(15);
+
+    // The default option ("Original") can't copy an old container: it converts to MP3 instead of failing.
+    await page.getByRole("button", { name: "Start over" }).click();
+    await page.locator('input[type="file"]').first().setInputFiles(wmv);
+    await page.getByText("Original (no re-encoding)").click();
+    const kept = fileOf(await runTool(page, "Extract audio"));
+    expect(kept.name).toBe("talk.mp3");
+    const k = probe(kept.buf, kept.name);
+    expect(k).toMatchObject({ audio: "mp3", video: undefined });
+    const [kl, kr] = k.tones();
+    expect(Math.abs(kl! - 440), `left ${kl} Hz`).toBeLessThan(15);
+    expect(Math.abs(kr! - 660), `right ${kr} Hz`).toBeLessThan(15);
   });
 
   test("the /es/avi-a-mp4 page converts an AVI and links its translations", { tag: "@xb" }, async ({ page, browserName }) => {

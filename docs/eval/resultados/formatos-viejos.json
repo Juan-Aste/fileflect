@@ -8,9 +8,9 @@
       "kind": "rare",
       "inputBytes": 1015331,
       "outcome": "ok",
-      "ms": 4136,
+      "ms": 3316,
       "outputBytes": 271814,
-      "rssDeltaMb": 304.4,
+      "rssDeltaMb": 307.7,
       "validation": {
         "valid": true,
         "detail": "video.mp4 (0.26 MB): mov h264 aac 320x240 48000 Hz 1 canal(es), 6.06 s · original 44100 Hz 1 canal(es)",
@@ -34,11 +34,22 @@
       "fixture": "video.wmv",
       "kind": "rare",
       "inputBytes": 1015331,
-      "outcome": "error",
-      "error": "Mensaje en pantalla: This format can't be converted this way.",
-      "cleanError": true,
-      "ms": 414,
-      "rssDeltaMb": 49.7
+      "outcome": "ok",
+      "ms": 1831,
+      "outputBytes": 144978,
+      "rssDeltaMb": 193.2,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp3 (0.14 MB): mp3 mp3 44100 Hz 1 canal(es), 6.06 s · original 44100 Hz 1 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 1,
+          "duration": 6.060408,
+          "decodeErrors": ""
+        }
+      }
     },
     {
       "tool": "extract-audio-from-video formatos viejos (→ MP3)",
@@ -46,9 +57,9 @@
       "kind": "rare",
       "inputBytes": 1015331,
       "outcome": "ok",
-      "ms": 2316,
+      "ms": 1892,
       "outputBytes": 144978,
-      "rssDeltaMb": 196.8,
+      "rssDeltaMb": 198.2,
       "validation": {
         "valid": true,
         "detail": "video.mp3 (0.14 MB): mp3 mp3 44100 Hz 1 canal(es), 6.06 s · original 44100 Hz 1 canal(es)",
@@ -68,9 +79,9 @@
       "kind": "rare",
       "inputBytes": 1015331,
       "outcome": "ok",
-      "ms": 4301,
+      "ms": 3599,
       "outputBytes": 143396,
-      "rssDeltaMb": 234.5,
+      "rssDeltaMb": 236.7,
       "validation": {
         "valid": true,
         "detail": "video.mp4 (0.14 MB): mov h264 aac 320x240 48000 Hz 1 canal(es), 3.14 s · original 44100 Hz 1 canal(es)",
@@ -95,9 +106,9 @@
       "kind": "rare",
       "inputBytes": 991232,
       "outcome": "ok",
-      "ms": 4124,
-      "outputBytes": 275560,
-      "rssDeltaMb": 203.4,
+      "ms": 3396,
+      "outputBytes": 275382,
+      "rssDeltaMb": 228,
       "validation": {
         "valid": true,
         "detail": "video.mp4 (0.26 MB): mov h264 aac 320x240 48000 Hz 1 canal(es), 6.04 s · original 44100 Hz 1 canal(es)",
@@ -121,11 +132,22 @@
       "fixture": "video.mpg",
       "kind": "rare",
       "inputBytes": 991232,
-      "outcome": "error",
-      "error": "Mensaje en pantalla: This format can't be converted this way.",
-      "cleanError": true,
-      "ms": 405,
-      "rssDeltaMb": 48.4
+      "outcome": "ok",
+      "ms": 1803,
+      "outputBytes": 144978,
+      "rssDeltaMb": 196.9,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp3 (0.14 MB): mp3 mp3 44100 Hz 1 canal(es), 6.06 s · original 44100 Hz 1 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 1,
+          "duration": 6.060408,
+          "decodeErrors": ""
+        }
+      }
     },
     {
       "tool": "extract-audio-from-video formatos viejos (→ MP3)",
@@ -133,9 +155,9 @@
       "kind": "rare",
       "inputBytes": 991232,
       "outcome": "ok",
-      "ms": 2444,
+      "ms": 2070,
       "outputBytes": 144978,
-      "rssDeltaMb": 198.1,
+      "rssDeltaMb": 197.1,
       "validation": {
         "valid": true,
         "detail": "video.mp3 (0.14 MB): mp3 mp3 44100 Hz 1 canal(es), 6.06 s · original 44100 Hz 1 canal(es)",
@@ -155,9 +177,9 @@
       "kind": "rare",
       "inputBytes": 1106358,
       "outcome": "ok",
-      "ms": 4069,
+      "ms": 3368,
       "outputBytes": 272335,
-      "rssDeltaMb": 206.3,
+      "rssDeltaMb": 212.1,
       "validation": {
         "valid": true,
         "detail": "video.mp4 (0.26 MB): mov h264 aac 320x240 48000 Hz 1 canal(es), 6.08 s · original 44100 Hz 1 canal(es)",
@@ -181,11 +203,22 @@
       "fixture": "video.avi",
       "kind": "rare",
       "inputBytes": 1106358,
-      "outcome": "error",
-      "error": "Mensaje en pantalla: This format can't be converted this way.",
-      "cleanError": true,
-      "ms": 395,
-      "rssDeltaMb": 55.6
+      "outcome": "ok",
+      "ms": 1922,
+      "outputBytes": 145605,
+      "rssDeltaMb": 204.8,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp3 (0.14 MB): mp3 mp3 44100 Hz 1 canal(es), 6.09 s · original 44100 Hz 1 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 1,
+          "duration": 6.086531,
+          "decodeErrors": ""
+        }
+      }
     },
     {
       "tool": "extract-audio-from-video formatos viejos (→ MP3)",
@@ -193,9 +226,9 @@
       "kind": "rare",
       "inputBytes": 1106358,
       "outcome": "ok",
-      "ms": 2306,
+      "ms": 1916,
       "outputBytes": 145605,
-      "rssDeltaMb": 207.5,
+      "rssDeltaMb": 202,
       "validation": {
         "valid": true,
         "detail": "video.mp3 (0.14 MB): mp3 mp3 44100 Hz 1 canal(es), 6.09 s · original 44100 Hz 1 canal(es)",
@@ -215,9 +248,9 @@
       "kind": "rare",
       "inputBytes": 1106358,
       "outcome": "ok",
-      "ms": 4219,
-      "outputBytes": 138837,
-      "rssDeltaMb": 239.1,
+      "ms": 3547,
+      "outputBytes": 138949,
+      "rssDeltaMb": 234.7,
       "validation": {
         "valid": true,
         "detail": "video.mp4 (0.13 MB): mov h264 aac 320x240 48000 Hz 1 canal(es), 3.03 s · original 44100 Hz 1 canal(es)",
@@ -242,9 +275,9 @@
       "kind": "rare",
       "inputBytes": 1003154,
       "outcome": "ok",
-      "ms": 4092,
-      "outputBytes": 272088,
-      "rssDeltaMb": 234.7,
+      "ms": 3298,
+      "outputBytes": 272366,
+      "rssDeltaMb": 229.1,
       "validation": {
         "valid": true,
         "detail": "video.mp4 (0.26 MB): mov h264 aac 320x240 48000 Hz 1 canal(es), 6.08 s · original 44100 Hz 1 canal(es)",
@@ -268,11 +301,22 @@
       "fixture": "video.flv",
       "kind": "rare",
       "inputBytes": 1003154,
-      "outcome": "error",
-      "error": "Mensaje en pantalla: This format can't be converted this way.",
-      "cleanError": true,
-      "ms": 396,
-      "rssDeltaMb": 53.1
+      "outcome": "ok",
+      "ms": 1880,
+      "outputBytes": 145605,
+      "rssDeltaMb": 196.4,
+      "validation": {
+        "valid": true,
+        "detail": "video.mp3 (0.14 MB): mp3 mp3 44100 Hz 1 canal(es), 6.09 s · original 44100 Hz 1 canal(es)",
+        "info": {
+          "format": "mp3",
+          "audio": "mp3",
+          "sampleRate": 44100,
+          "channels": 1,
+          "duration": 6.086531,
+          "decodeErrors": ""
+        }
+      }
     },
     {
       "tool": "extract-audio-from-video formatos viejos (→ MP3)",
@@ -280,9 +324,9 @@
       "kind": "rare",
       "inputBytes": 1003154,
       "outcome": "ok",
-      "ms": 2358,
+      "ms": 1827,
       "outputBytes": 145605,
-      "rssDeltaMb": 201,
+      "rssDeltaMb": 195.6,
       "validation": {
         "valid": true,
         "detail": "video.mp3 (0.14 MB): mp3 mp3 44100 Hz 1 canal(es), 6.09 s · original 44100 Hz 1 canal(es)",
@@ -302,9 +346,9 @@
       "kind": "rare",
       "inputBytes": 367038,
       "outcome": "ok",
-      "ms": 3114,
+      "ms": 2733,
       "outputBytes": 155855,
-      "rssDeltaMb": 202.1,
+      "rssDeltaMb": 197.5,
       "validation": {
         "valid": true,
         "detail": "video.mp4 (0.15 MB): mov h264 aac 176x144 48000 Hz 1 canal(es), 6.08 s · original 22050 Hz 1 canal(es)",
@@ -329,9 +373,9 @@
       "kind": "rare",
       "inputBytes": 367038,
       "outcome": "ok",
-      "ms": 657,
+      "ms": 593,
       "outputBytes": 37710,
-      "rssDeltaMb": 54.2,
+      "rssDeltaMb": 51.6,
       "validation": {
         "valid": true,
         "detail": "video.m4a (0.04 MB): mov aac 22050 Hz 1 canal(es), 6.00 s · original 22050 Hz 1 canal(es)",
@@ -351,9 +395,9 @@
       "kind": "rare",
       "inputBytes": 367038,
       "outcome": "ok",
-      "ms": 1043,
+      "ms": 851,
       "outputBytes": 146232,
-      "rssDeltaMb": 69.8,
+      "rssDeltaMb": 60.1,
       "validation": {
         "valid": true,
         "detail": "video.mp3 (0.14 MB): mp3 mp3 44100 Hz 1 canal(es), 6.11 s · original 22050 Hz 1 canal(es)",
@@ -373,9 +417,9 @@
       "kind": "rare",
       "inputBytes": 106144,
       "outcome": "ok",
-      "ms": 2125,
+      "ms": 1767,
       "outputBytes": 144978,
-      "rssDeltaMb": 165.9,
+      "rssDeltaMb": 169.6,
       "validation": {
         "valid": true,
         "detail": "audio.mp3 (0.14 MB): mp3 mp3 44100 Hz 2 canal(es), 6.06 s · original 44100 Hz 2 canal(es)",
@@ -395,12 +439,12 @@
       "kind": "large",
       "inputBytes": 59953660,
       "outcome": "ok",
-      "ms": 53954,
-      "outputBytes": 22150066,
-      "rssDeltaMb": 563.9,
+      "ms": 46507,
+      "outputBytes": 22157763,
+      "rssDeltaMb": 562.9,
       "validation": {
         "valid": true,
-        "detail": "large-720p-60s.mp4 (21.12 MB): mov h264 aac 1280x720 48000 Hz 1 canal(es), 60.07 s · original 44100 Hz 1 canal(es)",
+        "detail": "large-720p-60s.mp4 (21.13 MB): mov h264 aac 1280x720 48000 Hz 1 canal(es), 60.07 s · original 44100 Hz 1 canal(es)",
         "info": {
           "format": "mov,mp4,m4a,3gp,3g2,mj2",
           "video": "h264",
@@ -424,8 +468,8 @@
       "outcome": "error",
       "error": "Mensaje en pantalla: This format can't be converted this way.",
       "cleanError": true,
-      "ms": 1693,
-      "rssDeltaMb": 100.2
+      "ms": 1019,
+      "rssDeltaMb": 133.2
     },
     {
       "tool": "extract-audio-from-video formatos viejos (por defecto)",
@@ -435,8 +479,8 @@
       "outcome": "error",
       "error": "Mensaje en pantalla: This format can't be converted this way.",
       "cleanError": true,
-      "ms": 325,
-      "rssDeltaMb": 29.1
+      "ms": 1267,
+      "rssDeltaMb": 136.6
     },
     {
       "tool": "extract-audio-from-video formatos viejos (→ MP3)",
@@ -446,8 +490,8 @@
       "outcome": "error",
       "error": "Mensaje en pantalla: This format can't be converted this way.",
       "cleanError": true,
-      "ms": 1867,
-      "rssDeltaMb": 106.7
+      "ms": 1246,
+      "rssDeltaMb": 92.1
     }
   ]
 }
