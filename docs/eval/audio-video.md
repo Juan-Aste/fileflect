@@ -31,7 +31,7 @@ Caveats generales: los videos y audios sanos son sintéticos (tonos, barras de c
 | Sincronizar subtítulos (`subtitle-sync`) | bien | Desfase y 25 → 23,976 fps exactos; conserva el formato; 50.000 subtítulos en 0,3 s |
 | Transcribir audio (`audio-to-text`) | sin medir | Whisper en el navegador (modelo descargado); 4 e2e; sin medición de calidad (WER) ni de tiempo (hallazgo 5) |
 | Escuchar (`text-to-speech`) | sin medir | Voces del navegador; la «Voz IA (nube)» necesita clave; sin banco |
-| Formatos viejos (AVI, WMV, FLV, 3GP, AMR…) | sin medir | Camino con ffmpeg.wasm (~31 MB) solo si WebCodecs no abre el archivo; sin banco (hallazgo 6) |
+| Formatos viejos (AVI, WMV, FLV, 3GP, AMR…) | bien (con una reserva) | Fase 22.14: WMV, MPG, AVI, FLV, 3GP y WMA → MP4 o MP3 válidos en 2–4 s (6 s de clip, +165–305 MB); un AVI de 720p y 60 s (60 MB) → MP4 de 22 MB en 54 s, +564 MB. Reserva: «Extraer audio» con la opción por defecto (original) falla en WMV, MPG, AVI y FLV (hallazgo 8) |
 
 ## Hallazgos concretos, lo más urgente primero
 
@@ -59,8 +59,12 @@ Nada salió **mal**: ninguna salida corrupta ni cuelgue con un archivo sano, y t
 ### 5. Transcribir audio: sin medición de calidad ni de tiempo
 - Usa Whisper en el navegador; el modelo se descarga al primer uso y tiene tope de **30 minutos** por audio (`MAX_TRANSCRIBE_SECONDS`, `model.ts:74`); los e2e cubren TXT, SRT y VTT, un modelo «preciso» con 36 s de español en dos ventanas, la descarga fallida y archivos que no son audio. La red del entorno está bloqueada, así que no se pudo bajar el modelo: **no hay WER, tiempo por minuto de audio ni memoria** medidos. Es lo que más se parece a la voz IA que se sacó en 21.1 (descarga grande): verificar cuánto pesa el modelo y si el sitio lo avisa antes de bajarlo.
 
-### 6. Formatos viejos (ffmpeg.wasm), sin medir
-- Si mediabunny no abre el archivo y parece AVI, WMV/WMA, FLV, MPEG-1/2, VOB, 3GP, RealMedia, AMR o AC-3, la página baja ffmpeg.wasm (~31 MB) (`src/lib/legacy-media/*`). Es el camino más frágil (CPU de un solo hilo, mucha memoria) y no está en el banco. Para medirlo hacen falta archivos de esos formatos redistribuibles (se generan con ffmpeg).
+### 6. Formatos viejos (ffmpeg.wasm): medidos en la Fase 22.14
+- Banco `formatos-viejos` (`docs/eval/resultados/formatos-viejos.json`, 22 casos en Chromium; archivos generados con ffmpeg, no se suben): WMV, MPEG-1, AVI, FLV y 3GP de 6 s y un WMA, más un AVI de 1280×720 y 60 s (60 MB). Todo lo que se corrió con ffmpeg.wasm dio una salida válida (ffmpeg decodifica sin avisos, duración y tamaño de imagen iguales, audio presente):
+  - Convertir video → MP4: 3–4 s por clip de 6 s (+200–305 MB); el AVI grande tardó 54 s con **+564 MB** (el límite de 20 minutos no se probó).
+  - Recortar 25–75 % (WMV y AVI): 3,0–3,1 s correctos. Extraer audio → MP3 y Convertir audio (WMA) → MP3: 1–2 s, bien.
+  - Archivo que no es video con extensión `.wmv`: mensaje «This format can't be converted this way.» (claro, aunque genérico).
+- El punto de la reserva está en el hallazgo 8.
 
 ### 7. Convertir a MP3 siempre sale a 44,1 kHz (por diseño, menor)
 - Un WAV, MP3, M4A o AIFF de 22,05 kHz sale como MP3 de **44.100 Hz** (`audioPlan` fija `sampleRate: 44100` para MP3), y a M4A conserva los 22,05 kHz. No es un error: es el formato MP3 estándar y se puede cambiar con «Ajustar audio» (verificado: mono y 22,05 kHz exactos). Solo hay que saber que el archivo sube de frecuencia sin ganar calidad.
@@ -89,3 +93,6 @@ Nada salió **mal**: ninguna salida corrupta ni cuelgue con un archivo sano, y t
 - Candidatos baratos: que Comprimir video devuelva el original si el resultado no es más chico (como Comprimir imagen), corregir el mensaje del M4A cortado (hallazgo 4) y mirar los dos avisos de timestamps con un clip real (hallazgo 3).
 - A medir antes de decidir nada más: memoria con audio de 1 hora y video de 1080p largo en un celular real, Transcribir audio (WER, tiempo y tamaño del modelo) y el camino de ffmpeg.wasm para AVI/WMV/FLV.
 - Para 21.6: Comprimir video es la única candidata a alternativa; comparar el bitrate objetivo y la tasa de compresión de mediabunny/WebCodecs contra ffmpeg.wasm (los builds con x264 son GPL: **no usarlos sin aprobación del dueño**) y contra codificadores con licencia permisiva; con el banco actual el 1080p de 30 s (patrón sintético) sirve de línea base.
+
+### 8. Extraer audio: la opción «original» falla con formatos viejos (regular)
+- Con la opción por defecto («Original»), «Extraer audio» da «This format can't be converted this way.» en WMV, MPG, AVI y FLV, pero con MP3 elegido los mismos archivos salen bien. Causa: `copyAudioTrack` (`src/lib/audio/convert.ts`, ~línea 399) lanza `unsupportedFormat` apenas mediabunny no abre el archivo, sin pasar por el rescate de ffmpeg.wasm que sí usan `convertAudio` y `openAudio`. 3GP funciona porque mediabunny lo lee. Un arreglo chico: que la copia devuelva `null` (y la página convierta) cuando el archivo es de un formato viejo. Tarea 22.18b.
