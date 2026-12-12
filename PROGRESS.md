@@ -4658,3 +4658,9 @@ FASE 20 TERMINADA
 - Tests: unitarios de la estimación, e2e (corto sin aviso, largo con aviso, calidad alta) en verde; lint, typecheck y build OK. CI `check` en verde (1 corrida).
 - Revisión Opus: el texto decía «este PDF» con varios archivos y repetía «calidad estándar» aun estando elegida; corregido. No corrí families/clickable/a11y completos.
 - Duración ~65 min. Siguiente: 22.11 (Opus).
+
+## 2026-12-12: Fase 22.11 (Opus, verificada por Sonnet)
+- Comprimir PDF recomprime imágenes Flate con predictor PNG (10–15) y TIFF (2), con `DecodeParms` directo, indirecto o en arreglo de 1 elemento; datos o parámetros raros se dejan intactos (`src/lib/pdf/compress.ts`).
+- Banco `compress-pdf`: `predictor-photo.pdf` 100 % → 3 % (68 KB; Ghostscript 2 %); las demás filas idénticas, nunca agranda. `pdf.md` sigue «regular» (CMYK, 1 bit y repetidas pendientes: 22.12).
+- Tests: 13/13 en `compress.test.ts` (cinco filtros PNG contra sharp, parámetros malos, nunca más grande); lint OK. CI `check` en verde (1 corrida). Revisé el diff yo (no lo escribí). Sin build/e2e: no cambió ninguna pantalla.
+- Límite: datos con bytes de relleno al final se saltan. Duración ~25 min. Siguiente: 22.12.

@@ -185,7 +185,7 @@ El script de Node da lo mismo (124,9 → 4,6 MB con `large-300-pages.pdf`). **A 
 | `large-300-pages.pdf` (texto) | 100 % | 98 % | 190 % | **49 %**, 3,1 s |
 | `form-sample.pdf` | 63 % | 63 % | 91 % | **49 %** |
 | CMYK: foto JPEG CMYK 2400×1800 | **100 % (no la toca)** | 100 % | 100 % | **3 %**, 2,7 s |
-| Flate con predictor PNG (foto) | **100 % (no la toca)** | 167 % | 100 % | **2 %** |
+| Flate con predictor PNG (foto) | ~~100 % (no la toca)~~ → **3 %** desde 22.11 | 167 % | 100 % | **2 %** |
 | Escaneo A4 de 1 bit, Flate | 100 % | 99 % | 100 % | 85 % |
 | `document-images.pdf` unido 10 veces (imágenes repetidas) | 30 % | 100 % | 102 % | **16 %** |
 | `document.docx` exportado con LibreOffice | 91 % | 89 % | 97 % | 100 % |
@@ -205,6 +205,23 @@ Candidatos y licencias:
 4. Escaneos de 1 bit y fuentes: Ghostscript solo ganó 15 % en el de 1 bit; recomprimir a JBIG2 o CCITT es trabajo grande y no lo justifica.
 
 **Recomendación.** Implementar las alternativas 1 y 2, y la 3 solo con un PDF CMYK real para comparar los colores. Esfuerzo **M**, riesgo bajo; no agregan dependencias. Ghostscript queda como opción que decide el dueño: «compresión fuerte» opcional, que se carga solo si se pide, con build propio de una versión actual. Esfuerzo **L**, por la compilación, la licencia y la seguridad. **No verificado:** PDF reales de oficina y de escáner (todos los de esta tabla son sintéticos).
+
+
+#### 22.11: aplicado (2026-12-12)
+
+**Qué cambió.** `sourceImage` (`src/lib/pdf/compress.ts`) ahora acepta Flate con `/DecodeParms`: directo, por referencia indirecta o dentro de un arreglo de un elemento (un `null` cuenta como sin parámetros).
+- `/Predictor` 10–15 (PNG): se deshace el filtro de cada fila (None, Sub, Up, Average, Paeth) con la función nueva `unPngPredictor`. `/Predictor` 2 (TIFF, 8 bits): `unTiffPredictor`. `/Predictor` 1 o ausente: igual que antes.
+- `Colors`, `BitsPerComponent` y `Columns` (por defecto 1, 8 y 1, como dice la especificación) tienen que coincidir con la imagen (componentes del espacio de color, 8 bits, `Width`). Si no coinciden, si los datos quedan cortos o sobran, si una fila trae un tipo de filtro desconocido o si el Flate está roto, la imagen se deja como está (`null`, sin excepción). CMYK, Indexed, 16 bits y 1 bit siguen sin tocarse.
+- Al reemplazar la imagen, `compressPdf` ya borraba `/DecodeParms`; las demás claves (por ejemplo `/SMask`) se mantienen. Tests nuevos en `compress.test.ts`: los cinco filtros PNG en RGB y gris, parámetros directos, indirectos y en arreglo, TIFF, filas reales de un PNG de sharp, parámetros incoherentes o datos cortados (se dejan) y salida nunca más grande.
+
+**Resultado** (`scripts/eval/alt/compress-pdf.ts`, vuelto a correr antes y después; `alternativas-compress-pdf.json`):
+
+| Archivo | Sitio antes | Sitio ahora |
+|---|---|---|
+| Flate con predictor PNG (foto 2400×1800, 2.501 KB) | 100 % (no la toca), 6 ms | **3 %** (68 KB), 231 ms |
+| Resto de la tabla | — | sin cambios (mismos KB en todas las filas) |
+
+Ghostscript `/ebook` deja el mismo archivo en 2 % (38 KB). La diferencia es la resolución: el sitio guarda a 1600 px de lado y Ghostscript a 150 DPI. pdf.js abre la salida con las mismas páginas. **No verificado:** PDF reales de oficina con predictor; el de la tabla es sintético (filtro Up en todas las filas).
 
 ---
 
@@ -257,7 +274,7 @@ Candidatos y licencias:
 | 4 | Markdown → HTML | Título desde los tokens, tope o aviso de tamaño; opcional: sin DOMPurify y con HTML escapado | Medido: DOMPurify 5,9 de 7,4 s en Chromium; la variante escapada tarda ~1–2 s | S (S/M opcional) | Bajo (medio opcional) | No | Si el HTML incrustado pasa a verse como texto |
 | 5 | PDF a PowerPoint | PNG con paleta en páginas de pocos colores y JPEG q75–80 en el resto; aviso de peso | **Aplicado en 22.9:** 129 MB → 4,8 MB (texto, banco en Chromium); falta el aviso (22.10) | M | Bajo | gifenc (ya en el sitio) | — |
 | 6 | OCR | Ampliar imágenes de baja resolución antes del OCR | Medido: 65,9 % → 82,7 % | S | Bajo | No | — |
-| 7 | Comprimir PDF | Predictor PNG, imágenes duplicadas y CMYK en el motor propio | Cota con Ghostscript: 2–16 % en esos casos; **sin prototipo** | M | Bajo (CMYK: color) | No | — |
+| 7 | Comprimir PDF | Predictor PNG, imágenes duplicadas y CMYK en el motor propio | **Predictor aplicado en 22.11:** 100 % → 3 %; duplicados y CMYK sin prototipo (cota con Ghostscript: 3–16 %) | M | Bajo (CMYK: color) | No | — |
 | 8 | PDF a PowerPoint | Salida «editable» con LibreOffice en el servidor | Medido: 0,6 MB, 16.500 textos editables, 16–19 s; fidelidad visual no medida | L | Medio (privacidad, servidor) | LibreOffice (servicio propio, no Gotenberg) | Sí: el archivo sale del navegador |
 | 9 | Comprimir PDF | Ghostscript WASM como «compresión fuerte» opcional | Medido: PDF de texto 49 %, CMYK 3 %, pero agranda los chicos | L | Medio/alto (versión vieja, 16 MB) | Ghostscript (AGPL, build propio) | Sí: AGPL, descarga de 16 MB, mantenimiento |
 | — | OCR | PaddleOCR (ONNX) | Sin medir; datos de entrenamiento sin aclarar | L | Alto (licencia del modelo) | Sí | Sí, solo si Tesseract queda corto con fotos reales |

@@ -19,7 +19,7 @@ Caveats generales: los tiempos y la memoria del banco de Node (`rssDeltaMb`) son
 | Rotar PDF (`rotate-pdf`) | bien | Rotación aplicada en todas las páginas de los 5 PDF válidos; 56 MB en 0,15 s |
 | Organizar PDF (`organize-pdf`) | bien | Mismo resultado; mantiene el tamaño del original |
 | Eliminar / Extraer páginas | sin medir | Mismo motor y pantalla que Organizar; cubiertos por e2e, no por el banco |
-| Comprimir PDF (`compress-pdf`) | **regular** | Excelente con fotos (56 MB → 3,1 MB), pero por diseño no toca CMYK, Indexed, con predictor, 1 bit ni imágenes que no sean de 8 bits (escaneos típicos) |
+| Comprimir PDF (`compress-pdf`) | **regular** | Excelente con fotos (56 MB → 3,1 MB) y, desde 22.11, con Flate con predictor; por diseño no toca CMYK, Indexed, 1 bit ni imágenes que no sean de 8 bits (escaneos típicos), ni unifica imágenes repetidas |
 | PDF a texto (`pdf-to-text`) | bien | 300 págs. → 1,26 M caracteres en 0,9 s; los escaneos dicen que hace falta OCR |
 | Numerar páginas (`pdf-page-numbers`) | bien | El texto «N / M» está en la última página de los 7 PDF válidos |
 | Marca de agua (`pdf-watermark`) | bien | Salida válida en los 7 PDF válidos, 300 págs. en 0,16 s |
@@ -47,7 +47,7 @@ Caveats generales: los tiempos y la memoria del banco de Node (`rssDeltaMb`) son
 ### 2. Comprimir PDF: solo recomprime ciertas imágenes (regular)
 - Con fotos funciona muy bien: `large-12-photos.pdf` 56,0 MB → 3,09 MB (6 %) en 1,2 s con 12 imágenes recomprimidas; `document-images.pdf` 28,7 KB → 8,8 KB (31 %).
 - Con PDF de solo texto, el motor devuelve prácticamente lo mismo: 300 págs. de texto → 100 % del original (0 imágenes recomprimidas); `document.pdf` → 65 % por reescribir la estructura. Es correcto y la página lo avisa («alreadyOptimized»), pero el usuario con un PDF de texto pesado (fuentes incrustadas, objetos duplicados) no consigue reducción.
-- Límite del motor, visto en el código (`sourceImage` en `src/lib/pdf/compress.ts`): solo toca imágenes **de 8 bits por componente, RGB o gris** con filtro DCT o Flate **sin predictor**. Quedan sin tocar CMYK, Indexed/paleta, máscaras, imágenes de 1 bit (el formato típico de un escaneo en blanco y negro), JPEG2000, JBIG2/CCITT y los Flate con predictor (los que escriben muchos programas de oficina). Hay que medir el efecto con un PDF real de cada tipo: ningún archivo de prueba actual los tiene (`scan.pdf` es JPEG de 320×240; salió a 78 %).
+- Límite del motor, visto en el código (`sourceImage` en `src/lib/pdf/compress.ts`): solo toca imágenes **de 8 bits por componente, RGB o gris** con filtro DCT o Flate **sin predictor**. Quedan sin tocar CMYK, Indexed/paleta, máscaras, imágenes de 1 bit (el formato típico de un escaneo en blanco y negro), JPEG2000, JBIG2/CCITT y los Flate con predictor (los que escriben muchos programas de oficina). **Desde 22.11** los Flate con predictor PNG o TIFF de 8 bits sí se recomprimen: la foto sintética del banco de `alternativas.md` (sección 5) pasa de 100 % a 3 %. Hay que medir el efecto con un PDF real de cada tipo: ningún archivo de prueba actual los tiene (`scan.pdf` es JPEG de 320×240; salió a 78 %).
 - Compromiso a tener presente: «Recomendado» (1600 px, calidad 65) y «Fuerte» (1100 px, calidad 45) son con pérdida; solo se midió «Recomendado».
 
 ### 3. Errores crudos con PDF roto: el mensaje depende de la herramienta (arreglado en la Fase 22.5, 2026-12-11)
