@@ -4651,3 +4651,10 @@ FASE 20 TERMINADA
 - Tests: unitarios de empaquetado, detector y pptx mixto; e2e de pdf-to-powerpoint, image-tools y scan-tools en Chromium. Lint y typecheck OK. `tables.test.ts` falla solo por el xlsx local. CI `check` en verde (1 corrida).
 - Revisión: la hizo otro modelo al escribirlo y la verifiqué leyendo el diff; sin problemas. No corrí families/clickable.
 - Límite conocido: un degradado gris chico (<8 % de la página) iría a paleta. Duración ~25 min. Siguiente: 22.10.
+
+## 2026-12-12: Fase 22.10 (Sonnet)
+- PDF a PowerPoint avisa (`role="status"`, ×5 idiomas) desde 50 páginas en total: «Son N páginas… pesar entre ~X MB (texto) y ~Y MB (fotos)…», con rango medido (16 KB–600 KB por página a 150 ppp; ×2,15 en calidad alta). Se cuentan las páginas al elegir el archivo, sin renderizar (`pptx-estimate.ts`).
+- Memoria: ya medida en 22.9 (banco `pdf-imagenes`, 300 págs.: +1.746 → +278 MB); los canvas ya se liberan página a página, así que armar el zip por partes no hace falta.
+- Tests: unitarios de la estimación, e2e (corto sin aviso, largo con aviso, calidad alta) en verde; lint, typecheck y build OK. CI `check` en verde (1 corrida).
+- Revisión Opus: el texto decía «este PDF» con varios archivos y repetía «calidad estándar» aun estando elegida; corregido. No corrí families/clickable/a11y completos.
+- Duración ~65 min. Siguiente: 22.11 (Opus).
