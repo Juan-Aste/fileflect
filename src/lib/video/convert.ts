@@ -30,7 +30,7 @@ import { ConversionError, InputFileError } from "@/lib/convert-error";
 import { isLegacyFile, legacyFallback, splitProgress, type LegacyHooks } from "@/lib/legacy-media/fallback";
 import { assertComplete, ensureEncoder, planarData } from "@/lib/audio/convert";
 import { validRange, type TrimRange } from "@/lib/audio/time";
-import { encodersFor, JOIN_AUDIO_RATE, MAX_JOIN_SHORT_SIDE, MAX_VIDEO_SECONDS, scaledSize, SPEED_AUDIO_RATE, speedFrameRate, videoPlan, type VideoQuality, type VideoSpeed, type VideoTarget } from "./options";
+import { cappedVideoBitrate, encodersFor, JOIN_AUDIO_RATE, MAX_JOIN_SHORT_SIDE, MAX_VIDEO_SECONDS, scaledSize, SPEED_AUDIO_RATE, speedFrameRate, videoPlan, type VideoQuality, type VideoSpeed, type VideoTarget } from "./options";
 
 const outputFormat: Record<VideoTarget, () => Mp4OutputFormat | MovOutputFormat | WebMOutputFormat | MkvOutputFormat> = {
   mp4: () => new Mp4OutputFormat({ fastStart: "in-memory" }),
@@ -173,6 +173,12 @@ export async function convertVideo(
       process: (sample: AudioSample) => relabel(sample, SPEED_AUDIO_RATE, sample.timestamp / speed),
     };
 
+    // "Compress video" never asks for more bitrate than a share of what the source already uses.
+    const sourceStats = edit?.quality && !plan.copyVideo ? await video.computePacketStats(100).catch(() => null) : null;
+    const videoBitrate = edit?.quality && sourceStats
+      ? cappedVideoBitrate(plan.video, video.codec, edit.quality, { width: video.displayWidth, height: video.displayHeight, bitrate: sourceStats.averageBitrate }, { width, height })
+      : undefined;
+
     const output = new Output({ format: outputFormat[target](), target: new BufferTarget() });
     const conversion = await Conversion.init({
       input,
@@ -181,7 +187,7 @@ export async function convertVideo(
       // The same codec as the source copies the packets; any other is encoded (high quality unless chosen).
       video: {
         codec: plan.video,
-        ...(plan.copyVideo ? {} : { quality: new Quality(edit?.quality ?? "high") }),
+        ...(plan.copyVideo ? {} : { quality: videoBitrate ? new Quality({ bitrate: videoBitrate }) : new Quality(edit?.quality ?? "high") }),
         ...(width !== video.displayWidth || height !== video.displayHeight ? { width, height, fit: "fill" as const } : {}),
         ...speedVideo,
       },

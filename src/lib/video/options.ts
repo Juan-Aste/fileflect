@@ -69,6 +69,43 @@ export const videoMime: Record<VideoTarget, string> = { mp4: "video/mp4", webm: 
 export const videoQualities = ["high", "medium", "low"] as const;
 export type VideoQuality = (typeof videoQualities)[number];
 
+/**
+ * Bitrate (bits/s) mediabunny's quality presets give a video encoder: 3 Mbps at 1080p scaled by pixels
+ * and by the codec's efficiency, times a factor per level (0.75, 0.5 and 0.25 on its 0-1 scale).
+ * Mirrors mediabunny 1.62 so a source-based cap can be compared with it. (mediabunny may encode a level by
+ * quantizer instead and use this figure only as an estimate; giving an explicit bitrate switches to bitrate control.)
+ */
+const presetFactor: Record<VideoQuality, number> = { high: 0.3 * Math.exp(2.5538 * 0.75), medium: 0.3 * Math.exp(2.5538 * 0.5), low: 0.3 * Math.exp(2.5538 * 0.25) };
+const codecEfficiency: Partial<Record<VideoCodec, number>> = { avc: 1, hevc: 0.6, vp9: 0.6, av1: 0.4, vp8: 1.2 };
+export function presetVideoBitrate(codec: VideoCodec, width: number, height: number, quality: VideoQuality): number {
+  const scale = Math.pow((width * height) / (1920 * 1080), 0.95);
+  return Math.ceil((3_000_000 * scale * (codecEfficiency[codec] ?? 1) * presetFactor[quality]) / 1000) * 1000;
+}
+
+/** Share of the source's bitrate (per pixel) each "Compress video" level may use at most. */
+const sourceShare: Record<VideoQuality, number> = { high: 0.8, medium: 0.5, low: 0.3 };
+const MIN_VIDEO_BITRATE = 150_000;
+
+/**
+ * Bitrate cap for "Compress video": the preset's bitrate, but never more than a share of what the source
+ * already uses (scaled by the change in pixels), so an already-small video isn't re-encoded bigger.
+ * Returns undefined when the preset is already lower (or the source bitrate is unknown): keep the preset.
+ */
+export function cappedVideoBitrate(
+  codec: VideoCodec,
+  sourceCodec: VideoCodec | null,
+  quality: VideoQuality,
+  source: { width: number; height: number; bitrate: number },
+  output: { width: number; height: number },
+): number | undefined {
+  if (!(source.bitrate > 0) || source.width <= 0 || source.height <= 0) return undefined;
+  const preset = presetVideoBitrate(codec, output.width, output.height, quality);
+  // A more efficient source codec needs more bits in a less efficient output codec (and the reverse).
+  const codecRatio = (codecEfficiency[codec] ?? 1) / (codecEfficiency[sourceCodec ?? codec] ?? 1);
+  const cap = Math.max(MIN_VIDEO_BITRATE, Math.round((sourceShare[quality] * source.bitrate * codecRatio * (output.width * output.height)) / (source.width * source.height) / 1000) * 1000);
+  return cap < preset ? cap : undefined;
+}
+
 /** Resolutions offered by "Compress video": the shorter side, so vertical phone videos count too. */
 export const videoResolutions = [1080, 720, 480, 360] as const;
 

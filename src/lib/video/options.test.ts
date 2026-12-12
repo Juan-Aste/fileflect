@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VideoCodec } from "mediabunny";
 import { tools } from "@/config/tools";
-import { gifFrameTimes, gifSize, MAX_GIF_FRAMES, MAX_SPEED_FPS, scaledSize, SPEED_AUDIO_RATE, speedFrameRate, videoExtension, videoPlan, videoSpeeds, videoTargets } from "./options";
+import { cappedVideoBitrate, gifFrameTimes, gifSize, MAX_GIF_FRAMES, MAX_SPEED_FPS, presetVideoBitrate, scaledSize, SPEED_AUDIO_RATE, speedFrameRate, videoExtension, videoPlan, videoSpeeds, videoTargets } from "./options";
 
 const all = () => true;
 const noH264 = (codec: VideoCodec) => codec !== "avc";
@@ -79,5 +79,35 @@ describe("video speed", () => {
     expect(speedFrameRate(60, 2)).toBe(MAX_SPEED_FPS / 2);
     expect(speedFrameRate(30, 4)).toBe(15);
     expect(speedFrameRate(25, 0.5)).toBeUndefined();
+  });
+});
+
+describe("cappedVideoBitrate", () => {
+  const hd = { width: 1920, height: 1080 };
+  it("matches mediabunny's presets (medium H.264 1080p ≈ 3.2 Mbps)", () => {
+    expect(presetVideoBitrate("avc", 1920, 1080, "medium")).toBe(3_227_000);
+    expect(presetVideoBitrate("vp9", 1920, 1080, "medium")).toBe(1_937_000);
+  });
+  it("caps by the source: a 1 Mbps 1080p video can't get 3 Mbps at medium", () => {
+    expect(cappedVideoBitrate("avc", "avc", "medium", { ...hd, bitrate: 1_000_000 }, hd)).toBe(500_000);
+    expect(cappedVideoBitrate("avc", "avc", "high", { ...hd, bitrate: 1_000_000 }, hd)).toBe(800_000);
+    expect(cappedVideoBitrate("avc", "avc", "low", { ...hd, bitrate: 1_000_000 }, hd)).toBe(300_000);
+  });
+  it("keeps the preset when the source is big or the bitrate is unknown", () => {
+    expect(cappedVideoBitrate("avc", "avc", "medium", { ...hd, bitrate: 20_000_000 }, hd)).toBeUndefined();
+    expect(cappedVideoBitrate("avc", "avc", "medium", { ...hd, bitrate: 0 }, hd)).toBeUndefined();
+    expect(cappedVideoBitrate("avc", "avc", "medium", { ...hd, bitrate: Number.NaN }, hd)).toBeUndefined();
+  });
+  it("scales with the output size and never goes below the floor", () => {
+    expect(cappedVideoBitrate("avc", "avc", "medium", { ...hd, bitrate: 1_000_000 }, { width: 1280, height: 720 })).toBe(222_000);
+    expect(cappedVideoBitrate("avc", "avc", "low", { width: 640, height: 360, bitrate: 100_000 }, { width: 640, height: 360 })).toBe(150_000);
+  });
+});
+
+describe("cappedVideoBitrate across codecs", () => {
+  const hd = { width: 1920, height: 1080 };
+  it("gives H.264 more bits than an HEVC source used, and VP9 fewer than H.264", () => {
+    expect(cappedVideoBitrate("avc", "hevc", "medium", { ...hd, bitrate: 1_000_000 }, hd)).toBe(833_000);
+    expect(cappedVideoBitrate("vp9", "avc", "medium", { ...hd, bitrate: 1_000_000 }, hd)).toBe(300_000);
   });
 });
